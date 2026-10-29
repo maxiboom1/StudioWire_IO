@@ -1,6 +1,6 @@
 # StudioWire IO — Multi-Device "Sheet" View: Concept Document
 
-**Status:** Superseded research input. The maintained [v0.2.9.x View Editor decision and prompt set](../0.2.9.xx/README.md) replaces the user-facing term "Sheet" with "View" and is authoritative for implementation. In particular, the earlier live per-port line proposal is superseded by neutral, custom-labeled, View-only manual cable-group lines that do not reference ports, cables, or engineering direction.
+**Status:** Historical, superseded research; not agent instructions or an approved implementation backlog. The [current product specification](../specifications/PRODUCT_SPEC.md) and [data model](../specifications/DATA_MODEL.md) define the maintained View behavior. Manual lines may use port/I/O Range IDs as presentation anchors, but never assert engineering connectivity. The earlier automatic live per-port line proposal below is superseded. All agent instructions live in the [central rule index](../agent-rules/README.md).
 
 **Context at time of writing:** v0.2.8.8, 246/246 tests passing, clean build. This concept does not require changes to the core domain model (`Device`, `Port`, `PortGroup`, `Cable`, `Endpoint`). It is purely an additive presentation layer.
 

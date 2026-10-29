@@ -1,4 +1,11 @@
 
+Historical research note, not agent instructions or an approved implementation backlog.
+Folders, rack unassignment, device deletion and multi-device Views have since been implemented.
+The old 28 RU suggestion below is superseded by the current 48 RU default.
+Current product behavior: docs/specifications/PRODUCT_SPEC.md. Agent instructions: docs/agent-rules/README.md.
+
+Original discussion follows unchanged:
+
 List of future implementations:
 
 1. We need to implement sub-location separation: 

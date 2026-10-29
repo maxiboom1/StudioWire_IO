@@ -25,7 +25,10 @@ const checks = [
     () => JSON.parse(read('docs/samples/sample-project.studiowire.json')).schemaVersion,
   ],
   ['README current release', () => match(read('README.md'), /repository contains the v([0-9.]+)/)],
-  ['DATA_MODEL current schema', () => match(read('docs/DATA_MODEL.md'), /current schema version `([^`]+)`/)],
+  [
+    'DATA_MODEL current schema',
+    () => match(read('docs/specifications/DATA_MODEL.md'), /current schema version `([^`]+)`/),
+  ],
   ['source package target', () => match(read('tools/package-source.mjs'), /const target = '([^']+)'/)],
 ];
 
@@ -41,7 +44,7 @@ if (!read('src/components/layout/LeftTree.tsx').includes('STUDIOWIRE_CURRENT_VER
   failures.push('visible app version must import STUDIOWIRE_CURRENT_VERSION');
 }
 
-if (read('AGENTS.md').includes('V0_2_5') || read('README.md').includes('V0_2_5')) {
+if (read('docs/agent-rules/README.md').includes('V0_2_5') || read('README.md').includes('V0_2_5')) {
   failures.push('current instructions must not reference V0_2_5 document names');
 }
 

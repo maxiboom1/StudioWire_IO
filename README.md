@@ -1,153 +1,62 @@
 # StudioWire IO
 
-StudioWire IO is a local broadcast engineering project editor. It manages structured project data for settings, locations, racks, devices, port groups, generated ports, planned cable numbers, project Views, validation, and JSON import/export. 
+StudioWire IO is a local broadcast engineering project editor. Structured project data describes equipment, ports, connections and cable numbering; technical views present that data.
 
-This repository contains the v0.2.9.10 React, TypeScript, Vite, Tailwind CSS, and shadcn/ui app. It runs entirely in the browser with local autosave and JSON import/export.
+This repository contains the v0.2.9.10 React, TypeScript, Vite, Tailwind CSS and shadcn/ui app. It runs entirely in the browser with localStorage autosave and JSON import/export. The application and current project schema are both `0.2.9.10`.
 
-## Install
+## Agent Instructions
+
+All maintained agent rules are centralized in [docs/agent-rules/README.md](docs/agent-rules/README.md). The root [AGENTS.md](AGENTS.md) bootstrap directs agent sessions to that index before repository work. It separates reusable coding practices from StudioWire-specific product, data, architecture, validation and review policies.
+
+## Current State
+
+The local editor supports:
+
+- Project settings, categories, connector catalogs, compatibility groups and cable prefixes.
+- Locations, Folders, racks, standard devices and fixed-1RU terminal blocks.
+- Buffered inspectors, guarded navigation/deletion, device cloning, rack assignment and reusable device templates.
+- I/O interfaces, generated ports, planned cable allocation, reserved number gaps and independent cable/device-body labels.
+- Direct device connections, device-to-terminal-block segments, terminal-block patches and disconnection.
+- A cable register with per-column filtering, plus structural and relational validation.
+- Persistent A3/A4 Views with live device/TB/rack placements, manual port/range-anchored lines, Text, Areas and I/O Ranges.
+- View selection, collective movement, grid snapping, orthogonal route/Flex editing and transient 50-entry canvas undo/redo.
+- JSON export/import and retained migration support from `0.2.8.25` through the staged View versions.
+
+View lines are presentation data; drawing a line does not establish an engineering connection. Current exports use project schema `0.2.9.10`. Device templates use their separate `0.2.0` format, with `0.1.0` import support.
+
+Printing, prewire packages, Excel, Bartender, Visio and SVG/PDF document exports are not implemented. Device images/pinouts await an asset contract. Authentication, backend/database storage and multi-user collaboration are outside this local release line.
+
+The approved development policy is current-format-only; removing the existing runtime legacy support is a separate pending implementation step. See [Versions and compatibility](docs/agent-rules/studiowire/versions-and-compatibility.md).
+
+The maintained acceptance scope is documented in [V0_2_ACCEPTANCE.md](docs/specifications/V0_2_ACCEPTANCE.md). It records supported behavior and verification coverage; it is not a claim that checks were freshly run for every documentation edit.
+
+## Install And Run
 
 ```bash
 npm install
-```
-
-## Run the Dev Server
-
-```bash
 npm run dev
 ```
 
-Vite will print a local URL, typically `http://localhost:5173/`.
+Vite prints the local development URL, typically `http://localhost:5173/`.
 
-## Build
+## Build And Validate
 
 ```bash
 npm run build
-```
-
-## Quality Gates
-
-- `npm run format` / `npm run format:check`: Prettier formatting.
-- `npm run lint`: ESLint over source, tools, config, and E2E tests.
-- `npm run typecheck`: TypeScript project check.
-- `npm run test:run`: unit and contract tests.
-- `npm run coverage`: single-worker V8 coverage with thresholds protecting import, migration, persistence, reducer, connection, and validation modules.
-- `npm run check:dev`: normal feature-development validation without release packaging, clean extraction, Playwright install, or mandatory E2E.
-- `npm run validate:fixtures`: current, legacy, and invalid fixture contract checks.
-- `npm run check:scale`: synthetic multi-thousand-port validation, persistence, export, and import check.
-- `npm run version:check`: package/schema/sample/docs/UI version synchronization.
-- `npm run test:e2e`: Playwright browser tests.
-- `npm run package:source`: create and inspect `.source-package/StudioWire_IO-<version>.zip`.
-- `npm run clean` / `npm run clean:check`: remove and verify generated artifact hygiene.
-
-## Test And Validate
-
-```bash
 npm run check:dev
-npm run validate:project -- docs/samples/sample-project.studiowire.json
-npm run summary -- docs/samples/sample-project.studiowire.json
 ```
 
-`npm run check:dev` is the normal feature-development gate. Use `npm run check`, `npm run check:release`, `npm run check:full`, `npm run test:e2e`, and `npm run package:source` for stabilization, release, or prompt-specific verification. Release packaging and clean-extraction verification are not expected after every UI or product feature, and Playwright E2E is valuable but not required for every visual polish task.
+The available development, stabilization and release checks are described in [Validation gates](docs/agent-rules/studiowire/validation-gates.md). Their exact definitions are in [package.json](package.json).
 
-## UI Stack
+## Documentation
 
-- React, TypeScript, and Vite provide the app runtime.
-- Tailwind CSS is the styling engine.
-- shadcn/ui is the preferred component system for reusable interface primitives.
-- Custom CSS is reserved for global tokens, shell/layout glue, app-specific engineering visuals, and small exceptions that are not cleanly covered by shadcn/ui.
-
-## Versioning Rule
-
-StudioWire IO uses versioned Codex changes.
-
-- Every Codex implementation/change prompt must specify a new app version.
-- Every Codex implementation/change must bump the app/package version and current project schema version together.
-- Active and future versions use exactly four numeric components, such as `0.2.7.2` or `0.3.0.0`.
-- These are internal app/product versions for this local project; StudioWire IO is not being published to npm as a package.
-- Active StudioWire IO versions use four numeric components, and the app version and current `schemaVersion` must always be identical, even for UI-only or documentation releases.
-- Every version bump must update `package.json`, `package-lock.json` when present or affected, the TypeScript current-version constant, JSON Schema metadata, generated/sample project data, and this README Version Changelog section.
-- Before the first public/released schema, dev-to-dev schema compatibility is not guaranteed. Compatibility is preserved from the first declared released baseline forward.
-- Each prompt normally corresponds to one final user-published version.
-- GPT-5.5 Pro reviews only after the user says `version published`.
-
-## Review Workflow
-
-StudioWire IO review is controlled by the user and can use an uploaded source archive, a pushed feature branch, or the latest pushed repository state.
-
-- Codex does not use Git.
-- Codex edits files, updates required docs/version/changelog entries, and runs non-Git validation commands only.
-- The user prepares the chosen review source after Codex finishes.
-- After publishing or uploading, the user tells GPT-5.5 Pro which review source is ready.
-- If review finds a problem, the fix is made as the next versioned change.
-- Public history is not rewritten.
-
-## Current Release Supports
-
-- Browser-only project editing with localStorage autosave.
-- Project settings for project info, connector catalog, category connector assignments, connector compatibility groups, and cable prefixes.
-- Location, folder, rack, device, and terminal-block inspectors with buffered editing, guarded navigation, and safe deletion rules.
-- Device creation, metadata editing, folder assignment, independent cable/device-body I/O labels with pattern or per-row manual control, new-interface append, rack unassign, and standard-device hard delete.
-- Terminal block creation and editing as fixed 1RU rack objects with unnumbered rear/front port faces.
-- Port group definitions during device creation.
-- Generated port records and planned cable records.
-- Crosspoint creation from Device and TB views, including direct device links, device/TB segments, and TB front-to-front patches.
-- Crosspoint disconnect from the shared picker, restoring affected cable slots to planned state.
-- Cable register viewing and filtering.
-- Planned cable numbering with three-digit minimum formatting, preserved legacy four-digit records, project numbering ledgers, and reusable released allocations.
-- Reserved cable number gaps that require confirmation and cannot be reused.
-- Validation in the UI and from CLI tools.
-- Persistent project-level View records for named A4/A3 layouts, live device/rack references, manual lines, and annotations.
-- A flat, location-independent Views navigator with Add, Rename, guarded Delete, buffered metadata/page settings, and View validation-issue routing.
-- An exact ISO A3/A4 portrait/landscape View workspace with a 2.5 mm grid, 3 CSS px/mm at 100%, zoom/reset, Fit Page, and Fit Width controls.
-- Live device, terminal-block, and rack placement with deterministic virtual-grid insertion, navigator drop, transient modifier/marquee multi-selection, atomic collective move/delete, keyboard grid movement, missing-source and out-of-page diagnostics, and focused Inspectors.
-- A View-wide 70/80/90/100% Device Size control that proportionally scales every device/TB renderer and preserves logical alignment cells; the virtual grid stays invisible behind the existing paper pattern.
-- Compact read-only technical blocks that resolve current I/O labels, cable numbers, connection destinations, TB faces, rack contents, and source-deletion impact without exposing engineering edit controls.
-- View drawing tools for port/I/O Range anchored orthogonal lines, text headings, visual Area rectangles stored as `kind: 'group'`, and standard-device-attached I/O Ranges. Lines use fixed technical color/width presets, route-constrained labels, parallel segment movement, Shift-drag Flex paths, bend/Flex removal, route reset, and endpoint reconnection through the existing source squares; these marks cannot change cables, ports, numbering, racks, or locations.
-- View-local 50-entry undo/redo for canvas mutations, with transactional collective gestures, redo invalidation, keyboard shortcuts, accessible focus/instructions, and lifecycle-safe reset when a View or project is replaced. View CRUD, page settings, imports, and source-record edits remain outside this transient history.
-- Populated page-format confirmation that reports the exact number of placements, lines, and annotations which would extend outside the target page while preserving every stored coordinate.
-- JSON import/export: current exports use schema version `0.2.9.10`. Version `0.2.8.25` migrates by adding `views: []`; staged versions advance through `0.2.9.04`, whose legacy boundary-anchored View lines are deliberately removed and reported before adopting the `.05` port/range line shape. The `.05 -> .06` and `.06 -> .07` migrations are shape-preserving; `.07 -> .08` adds presentation-only device-port labels and the three-digit default; `.08 -> .09` adds nullable Flex identities to existing manual waypoints without changing coordinates or engineering data; `.09 -> .10` is shape-preserving.
-
-## Release Gates
-
-Run release/stabilization gates from a clean checkout or clean source-package extraction:
-
-- `npm run check:dev`: normal feature-development validation without E2E, Playwright browser install, source packaging, or clean extraction.
-- `npm run check`: script hierarchy guard, format check, lint, typecheck, build, coverage-backed unit/contract/migration tests, fixture validation, version synchronization, cleanup, and cleanliness check.
-- `npm run check:release`: `check`, synthetic scale check, Chromium browser bootstrap, and Playwright E2E.
-- `npm run package:source`: creates and inspects `StudioWire_IO-<version>.zip`, extracts it outside the repository, runs `npm ci`, installs Chromium, runs `check:release`, validates the packaged sample, prints the packaged summary, verifies version sync, and removes the extraction.
-- `npm run check:full`: `check:release`, `package:source`, final cleanup, and cleanliness check. It does not call itself indirectly.
-- Startup recovery tries the active autosave key and known legacy keys in order; corrupt storage records do not block fallback recovery, and autosave failures leave the in-memory project exportable.
-- Standard-device deletion removes child ports, port groups, owned planned cables, rack placement, and owned allocated cable-number ranges; reserved gaps remain unavailable.
-
-## Current Release Intentionally Does Not Support
-
-- Prewire export.
-- Excel export.
-- Bartender export.
-- Visio export.
-- Authentication or user accounts.
-- Backend services or database storage.
-- Multi-user collaboration.
-- View printing and View document export.
-
-## Screenshots
-
-Screenshots are intentionally not committed yet. For review, run the dev server and capture:
-
-- `docs/screenshots/app-shell.png`: main editor shell with project tree, workspace, inspector, and validation panel.
-- `docs/screenshots/add-device-modal.png`: Add Device modal showing port groups and cable numbering preview.
-- `docs/screenshots/validation-panel.png`: validation panel after running Validate.
-
-Recommended capture flow:
-
-```bash
-npm run dev
-```
-
-Open the Vite URL, usually `http://localhost:5173/`, load the sample project, and use the browser screenshot tool.
-
-See `docs/ROADMAP.md` for planned version boundaries.
-See `docs/V0_2_ACCEPTANCE.md` for the maintained v0.2 release acceptance gate.
+- [Agent rules and reading index](docs/agent-rules/README.md).
+- [Product specification](docs/specifications/PRODUCT_SPEC.md).
+- [Data model](docs/specifications/DATA_MODEL.md).
+- [Domain validation specification](docs/specifications/VALIDATION_RULES.md).
+- [Device collection format and workflow](docs/specifications/DEVICE_COLLECTION.md).
+- [Acceptance scope and verification matrix](docs/specifications/V0_2_ACCEPTANCE.md).
+- [Roadmap and version boundaries](docs/planning/ROADMAP.md).
 
 ## Version Changelog
 
@@ -465,7 +374,7 @@ Final v0.2 closeout and release-readiness release.
 - Bumped app and project schema version to `0.2.8.0`.
 - Added an explicit identity migration from `0.2.7.3` and retained all documented legacy imports.
 - Formalized v0.2 completion without prewire export; prewire and document/export packages are future `0.3.0.0` scope.
-- Added `docs/V0_2_ACCEPTANCE.md` and mapped release acceptance to automated commands/tests with optional manual visual checks.
+- Added `docs/specifications/V0_2_ACCEPTANCE.md` and mapped release acceptance to automated commands/tests with optional manual visual checks.
 - Added a synthetic multi-thousand-port scale/persistence/import/export check and included it in `check:full`.
 - Changed source packaging to create and inspect `StudioWire_IO-0.2.8.0.zip` with lockfile, docs, samples, source, tools, schema, and config.
 - Expanded Playwright lifecycle coverage for current-schema export/import, direct connections, device/TB segments, TB front-to-front patches, disconnect/reconnect, validation, reload, and failure paths.
