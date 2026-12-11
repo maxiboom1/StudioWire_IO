@@ -1,8 +1,11 @@
 import { ChevronDown, GripVertical, X } from 'lucide-react';
 import { normalizeHexColor } from '../../domain/colors';
+import { summarizeChannelDirections } from '../../domain/connectorTopology';
 import { getConnectorsForCategory } from '../../domain/connectorCompatibility';
 import { DEFAULT_IO_PORT_LABEL_PATTERN } from '../../domain/portLabels';
 import type { Category, Settings } from '../../domain/types';
+import type { PortDirection } from '../../domain/types';
+import { ChannelDirectionsEditor } from './ChannelDirectionsEditor';
 import type { DevicePortGroupDraft } from '../../state/projectTypes';
 import { ConnectorIcon } from '../common/ConnectorIcon';
 import { resolveConnectorIconKey } from '../common/connectorVisuals';
@@ -179,6 +182,7 @@ export function PortGroupEditor({
                     <SelectItem value="input">Input</SelectItem>
                     <SelectItem value="output">Output</SelectItem>
                     <SelectItem value="bidirectional">Bidirectional</SelectItem>
+                    {group.direction === 'mixed' ? <SelectItem value="mixed">Mixed</SelectItem> : null}
                   </SelectContent>
                 </Select>
               </div>
@@ -202,21 +206,45 @@ export function PortGroupEditor({
                 </Select>
               </div>
               <div className="form-field">
-                <Label htmlFor={`port-group-count-${group.localId}`}>Count</Label>
+                <Label htmlFor={`port-group-count-${group.localId}`}>
+                  {currentConnectorType?.mode === 'multi' ? 'Connector quantity' : 'Count'}
+                </Label>
                 <Input
                   readOnly={lockedFields}
                   id={`port-group-count-${group.localId}`}
                   min="1"
                   type="number"
-                  value={group.count}
+                  value={
+                    currentConnectorType?.mode === 'multi'
+                      ? (group.connectorCount ?? Number(group.count) / currentConnectorType.channelCount)
+                      : group.count
+                  }
                   onChange={(event) =>
                     onUpdate(group.localId, {
-                      count: event.target.value === '' ? '' : Number(event.target.value),
+                      count:
+                        event.target.value === ''
+                          ? ''
+                          : Number(event.target.value) *
+                            (currentConnectorType?.mode === 'multi' ? currentConnectorType.channelCount : 1),
+                      connectorCount: event.target.value === '' ? undefined : Number(event.target.value),
                     })
                   }
                 />
               </div>
             </div>
+            {currentConnectorType?.mode === 'multi' ? (
+              <ChannelDirectionsEditor
+                group={group}
+                channelsPerConnector={currentConnectorType.channelCount}
+                locked={lockedFields}
+                onChange={(channelDirections: PortDirection[]) =>
+                  onUpdate(group.localId, {
+                    channelDirections,
+                    direction: summarizeChannelDirections(channelDirections),
+                  })
+                }
+              />
+            ) : null}
             <div className="port-group-row port-group-row-secondary">
               <div className="form-field">
                 <Label>Mode</Label>

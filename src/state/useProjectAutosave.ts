@@ -22,7 +22,7 @@ export const defaultProjectAutosaveServices = {
   createTimers: createWindowTimerApi,
 };
 
-export function useProjectAutosave(project: ProjectRoot, dispatch: ProjectDispatch): void {
+export function useProjectAutosave(project: ProjectRoot, dispatch: ProjectDispatch, blocked = false): void {
   const controllerRef = useRef<ProjectAutosaveController | null>(null);
 
   if (!controllerRef.current) {
@@ -38,12 +38,12 @@ export function useProjectAutosave(project: ProjectRoot, dispatch: ProjectDispat
     controllerRef.current?.initializeStorage();
   }, []);
 
-  useEffect(() => controllerRef.current?.scheduleProject(project), [project]);
+  useEffect(() => controllerRef.current?.scheduleProject(project, blocked), [project, blocked]);
 }
 
 export interface ProjectAutosaveController {
   initializeStorage: () => void;
-  scheduleProject: (project: ProjectRoot) => () => void;
+  scheduleProject: (project: ProjectRoot, blocked?: boolean) => () => void;
 }
 
 export function createProjectAutosaveController(
@@ -75,8 +75,13 @@ export function createProjectAutosaveController(
         },
       });
     },
-    scheduleProject: (project) => {
-      if (!storage) {
+    scheduleProject: (project, blocked = false) => {
+      if (blocked) activeSaveId++;
+      if (!storage && !blocked) {
+        const result = dependencies.getStorage();
+        if (result.ok) storage = result.storage;
+      }
+      if (!storage || blocked) {
         return () => undefined;
       }
 

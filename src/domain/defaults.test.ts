@@ -21,6 +21,12 @@ describe('project settings defaults', () => {
       id: 'connector-dvi',
       name: 'DVI',
       iconKey: 'generic',
+      mode: 'single',
+      channelCount: 1,
+    });
+    expect(settings.connectorTypes.find((connector) => connector.id === 'connector-db25')).toMatchObject({
+      mode: 'multi',
+      channelCount: 8,
     });
     expect(settings.categoryConnectorAssignments).toHaveLength(20);
     expect(

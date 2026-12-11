@@ -1,27 +1,27 @@
 # StudioWire IO Validation Rules
 
-**Policy transition:** This document describes the unchanged `0.2.9.10` implementation, including existing legacy behavior. The approved [development policy](../agent-rules/studiowire/versions-and-compatibility.md) is current-format-only; runtime legacy removal is a separate pending step. Legacy descriptions here are implementation facts, not commitments to retain support.
+Validation runs against `ProjectRoot` and returns `ValidationIssue[]`. It stores issues only when invoked through the application's Validate action; validation itself does not repair topology or mutate the supplied project.
 
-Validation runs against `ProjectRoot` data. It returns `ValidationIssue[]` and only mutates project state when the UI stores the returned issues after the user clicks Validate.
+Project imports accept only current `0.2.10.3`, templates only independent current `0.4.0`. Syntax, version and exact structural validation precede relational validation. No defaults, legacy-field stripping or migration hides malformed payloads. Structural rejection preserves the working project; relational issues on structurally valid data remain inspectable.
 
-Current-version `0.2.9.10` JSON imports are structurally validated exactly as supplied before any migration or cleanup. Version `0.2.8.25` is the retained compatibility baseline and migrates only by adding `views: []` at `0.2.9.00`; staged versions advance to `.04`, the `.04 -> .05` migration removes and reports legacy boundary-anchored View lines, and `.05 -> .06 -> .07` is shape-preserving. The `.07 -> .08` migration adds presentation-only device-port label state and changes LabelRules to the three-digit default without rewriting existing cable records. The `.08 -> .09` migration adds `flexPathId: null` to every existing manual View-line waypoint while preserving its coordinates and all other project data; `.09 -> .10` is shape-preserving. Earlier internal schemas are not maintained import baselines, and current imports report schema errors for legacy-only fields at the offending path.
+Rejected active autosaves remain unchanged and recovery blocks writes, including after New Project, Load Sample and Import. Read/access failures also block overwrite; only explicit acknowledged replacement resumes it. Readable original contents download without parsing or formatting.
 
 Port label generation resolves `{I/O NAME}` and its supported `{NAME}` alias from the parent `PortGroup.name`. Device metadata changes must not alter labels that use either interface-name token. `{DEVICE}` remains the explicit token for patterns that use the device label prefix, and `{0}` is the unpadded 1-based index. Device-port presentation labels are validated independently and never change `Port.label` or cable data.
 
 ## Device Collection Rules
 
-Bundled device templates are validated independently from project JSON. Current exports use device-template schema `0.2.0`; `0.1.0` templates remain loadable and default to Cable Label Pattern presentation. Template paths must be `collections/devices/<Manufacturer>/<Category>/<Model>/*.studiowire-device.json`. Path manufacturer, category, and model segments must match the template metadata after trimming and case folding. A collection may contain only one entry for each normalized manufacturer/category/model combination.
+Bundled device templates are validated independently from project JSON. Current templates require schema `0.4.0`; older versions are rejected without migration. Template paths must be `collections/devices/<Manufacturer>/<Category>/<Model>/*.studiowire-device.json`. Path manufacturer, category, and model segments must match the template metadata after trimming and case folding. A collection may contain only one entry for each normalized manufacturer/category/model combination.
 
 Template objects reject unknown properties. This prevents project IDs, placement data, cable prefixes, cable numbers, allocations, planned cable references, and cable records from entering the collection format.
 
-Compatibility validation reports all mismatches before a template can fill Add Device. Category and connector names are matched after trimming and case folding. A template is incompatible when a required category or connector is missing or ambiguous, when a connector is not assigned to the required category, or when the matched category has no configured project cable prefix. Compatibility validation does not modify project settings and does not partially load templates.
+Compatibility validation reports all mismatches before a template can fill Add Device. Category and connector names are matched after trimming and case folding. A template is incompatible when a required category or connector is missing or ambiguous, when a connector is not assigned to the required category, or when the matched category has no configured project cable prefix. Compatibility additionally requires matching expected connector mode/capacity and resolving any card family by semantic name. Counts, ordered channel directions and summarized direction must agree. Compatibility does not modify Settings or partially load templates.
 
 ## Implemented Rules
 
 - `duplicate-object-id`: object IDs must not collide across project data objects.
 - `duplicate-cable-number`: cable numbers must be unique per project.
 - `planned-cable-duplicate`: planned cables must not duplicate another planned cable number.
-- `cable-number-format-invalid`: cable numbers must use uppercase `PREFIX-001` formatting with at least three digits; legacy four-or-more-digit numbers remain valid.
+- `cable-number-format-invalid`: cable numbers must use uppercase `PREFIX-001` formatting with at least three digits; current-format values with four or more digits remain valid.
 - `cable-index-mismatch`: `Cable.prefix` and `Cable.index` must match the parsed cable number.
 - `duplicate-cable-prefix-value`: cable prefix values must be unique.
 - `invalid-cable-prefix-format`: cable prefixes must contain uppercase letters only.
@@ -55,13 +55,13 @@ Compatibility validation reports all mismatches before a template can fill Add D
 - `view-placement-rack-missing`: a rack placement must reference an existing rack.
 - `view-line-placement-missing`: both endpoints of a View line must reference placements in the same View.
 - `view-line-port-missing`: a port endpoint must reference a port that still exists on its placed source device.
-- `view-line-port-invalid`: a port endpoint must resolve to a rendered row of a standard-device placement; TB/rack/missing-source/empty-row anchors are invalid.
+- `view-line-port-invalid`: a port endpoint must resolve to a rendered row of a device/card/frame-I/O placement; TB/rack/missing-source/empty-row anchors are invalid.
 - `view-line-range-missing`: an I/O Range endpoint must reference an annotation that still exists in the same View.
 - `view-line-range-invalid`: an I/O Range endpoint must match its placement and resolve to valid rendered rows on a standard device.
 - `view-line-self-reference`: a View line must connect two different placements; parallel lines between the same pair remain valid.
 - `view-line-style-invalid`: line color, width, label orientation, and normalized label position must use the fixed supported values and finite `0..1` range.
 - `view-line-flex-invalid`: each non-null Flex path ID must be non-empty and identify exactly four consecutive waypoints in one line; those points must form a non-zero orthogonal U-shaped detour that returns to one source axis. Flex groups cannot overlap or nest.
-- `view-port-range-placement-missing`: an I/O Range must reference a standard-device placement in the same View.
+- `view-port-range-placement-missing`: an I/O Range must reference a device/card/frame-I/O placement in the same View.
 - `view-port-range-port-missing`: both I/O Range endpoint ports must still exist on the referenced source device.
 - `view-port-range-invalid`: both endpoints must resolve to the selected rendered side of the standard device.
 - `view-port-range-overlap`: I/O Ranges on the same placement side cannot share a rendered row; opposite sides are independent.
@@ -102,7 +102,7 @@ The `0.2.9.06` populated-format predictor reuses these same bounds, endpoint, ro
 - `port-group-device-label-mode-invalid`: device-port label mode must be `pattern` or `manual`.
 - `port-group-device-label-pattern-overrides`: pattern-mode groups must not retain manual port overrides.
 - `port-group-device-label-manual-incomplete`: every port in a manual group must contain one non-empty presentation-label override, and no foreign port may be included.
-- `device-invalid-port-direction`: standard device port groups must use input, output, or bidirectional.
+- `device-invalid-port-direction`: standard-equipment groups use input, output, bidirectional or mixed; actual child channels never use mixed.
 - `terminal-block-face-groups-required`: terminal blocks must have exactly one rear and one front group.
 - `terminal-block-invalid-port-direction`: terminal block groups and ports must use rear or front.
 - `terminal-block-face-mismatch`: terminal block rear and front groups must have matching count, category, and connector type.
@@ -131,7 +131,7 @@ The `0.2.9.06` populated-format predictor reuses these same bounds, endpoint, ro
 - `planned-cable-label-bottom-mismatch`: planned input cable `labelBottom` must equal the destination endpoint label.
 - `connected-cable-endpoints-required`: connected cables must reference two different project ports.
 - `connection-category-mismatch`: connected cable endpoints must share a category.
-- `connection-connector-group-mismatch`: connected cable endpoints with different connector types must use connectors in the same compatibility group.
+- `connection-connector-group-mismatch`: differing single-channel connector types require one category-scoped compatibility group; multi-channel child endpoints use category/direction compatibility instead of shell mating.
 - `connection-segment-invalid`: a connected cable segment must be valid for the selected endpoint directions/faces.
 - `multiple-active-connections`: one port must not have more than one active connected cable.
 - `connection-chain-direction-invalid`: a resolved chain through terminal blocks must not link incompatible standard device port directions.
@@ -145,6 +145,30 @@ The `0.2.9.06` populated-format predictor reuses these same bounds, endpoint, ro
 - `planned-cable-without-ledger-range`: planned cables must be covered by an allocated ledger range.
 - `reserved-gap-reused`: reserved gap numbers must not be used by cables or allocated ranges.
 
+## Engineering Model Rules
+
+| Code                                   | Requirement                                                                                                                                                                       |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `connector-channel-count-invalid`      | Single-channel capacity is one; Multi-channel capacity is a safe integer of at least two.                                                                                         |
+| `connector-topology-count-mismatch`    | Total channels equal physical connector count times capacity and generated child count.                                                                                           |
+| `connector-direction-summary-mismatch` | Parent direction summarizes the ordered child directions, including Mixed when needed.                                                                                            |
+| `connector-channel-membership-invalid` | Child indices are contiguous in connector-major/channel-major order and category/connector references match the parent interface.                                                 |
+| `device-invalid-channel-direction`     | Device/card/frame channels use input, output or bidirectional.                                                                                                                    |
+| `terminal-block-multi-connector`       | TBs support single-channel connectors only.                                                                                                                                       |
+| `cable-type-category-missing`          | A cable type references an existing category.                                                                                                                                     |
+| `cable-type-name-invalid`              | Type name is nonempty and unique within its category after trim/case folding.                                                                                                     |
+| `cable-type-general-invalid`           | General is exactly the protected category default; ordinary entries cannot masquerade as General.                                                                                 |
+| `category-general-cable-type-required` | Each category has exactly one General type.                                                                                                                                       |
+| `cable-category-missing`               | Cable category resolves even when retired endpoints are unknown.                                                                                                                  |
+| `cable-type-category-mismatch`         | Selected type resolves in the cable category.                                                                                                                                     |
+| `cable-endpoint-category-mismatch`     | Every known endpoint channel shares the cable category.                                                                                                                           |
+| `frame-type-name-invalid`              | Frame family names are nonempty and unique after trim/case folding.                                                                                                               |
+| `frame-configuration-invalid`          | Frame/card family, equipment kind, slot capacity/span, mounting and assignment are coherent; installed cards match family, fit without overlap and inherit frame location/folder. |
+
+All catalog IDs participate in project-wide duplicate-ID checks. Channel occupancy is per Port: modifying one connection leaves sibling channels intact. No physical pin assignments, electrical checks or duplicate trunk allocations exist.
+
+UI/domain commands reject deleting referenced cable/frame types, editing mode/capacity of a referenced connector, deleting occupied frames, or changing frame family/capacity so existing cards become invalid. Catalog name/icon edits preserve IDs; cable type assignment preserves numbering, endpoints and View data. Retired cable type rows are read-only and retain history. Slot moves/unassignment preserve device/port identity, wiring and allocations; replacement never transfers them to another identity.
+
 ## Numbering Rules
 
 Cable numbers are unique project data. Allocating a later first number creates a `reserved_gap` range for skipped numbers, and the UI asks for confirmation before committing that reservation.
@@ -153,11 +177,11 @@ When a port group has `createPlannedCables` set to `false`, StudioWire IO does n
 
 Reserved gaps remain unavailable. Deleting a standard device removes that device's owned allocated ranges and planned cables, so those released cable numbers can be suggested and reallocated again.
 
-Terminal blocks may create planned cable numbers for FRONT ports only. REAR ports remain unnumbered. Terminal block front planned cables use `tb_port` side A endpoints.
+Terminal-block creation allocates no planned cable numbers for either face. A TB front-to-front patch without a planned owner allocates one connection-owned category number at connection time and retires it on disconnect.
 
 When a connection is created, at least one selected endpoint must already have a planned cable slot. If both selected endpoints have planned cable numbers, the lower cable number becomes the active `connected` cable and the higher number is marked `retired`.
 
-Connection endpoints must share a category. Exact connector type equality is directly compatible when both connectors are assigned to the endpoint category. Different connector types must belong to the endpoint category and the same category-scoped compatibility group.
+Connection endpoints share a category and both parent connectors are assigned to it. Two simple endpoints require an exact connector match or shared category group. Multi-channel endpoints are routed channels and do not require shell-type equality; actual channel direction still applies. This performs no pin/electrical verification.
 
 ## UI Behavior
 

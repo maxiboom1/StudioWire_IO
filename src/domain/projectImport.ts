@@ -1,12 +1,9 @@
 import { formatImportErrors, importFailure } from './import/formatErrors';
-import { migrateProjectToCurrent } from './import/migrations';
-import { preflightProjectShape } from './import/preflight';
 import { isSupportedSchemaVersion, readSupportedSchemaVersion } from './import/schemaVersion';
 import { validateCurrentStructuralProject } from './import/structuralValidation';
 import type { ProjectImportResult } from './import/types';
 import type { ProjectRoot } from './types';
 import { validateProject } from './validators';
-import { STUDIOWIRE_CURRENT_VERSION } from './version';
 
 export type {
   ProjectImportError,
@@ -43,36 +40,7 @@ export function importProjectValue(payload: unknown): ProjectImportResult {
       return importFailure([versionResult.error]);
     }
 
-    if (versionResult.version === STUDIOWIRE_CURRENT_VERSION) {
-      const structuralResult = validateCurrentStructuralProject(payload);
-
-      if (!structuralResult.ok) {
-        return importFailure(structuralResult.errors);
-      }
-
-      const validationIssues = validateProject(structuralResult.project);
-
-      return {
-        ok: true,
-        project: structuralResult.project,
-        validationIssues,
-        removedViewLineCount: 0,
-      };
-    }
-
-    const preflightErrors = preflightProjectShape(payload, { requireViews: false });
-
-    if (preflightErrors.length > 0) {
-      return importFailure(preflightErrors);
-    }
-
-    const migrationResult = migrateProjectToCurrent(payload, versionResult.version);
-
-    if (!migrationResult.ok) {
-      return importFailure(migrationResult.errors);
-    }
-
-    const structuralResult = validateCurrentStructuralProject(migrationResult.project);
+    const structuralResult = validateCurrentStructuralProject(payload);
 
     if (!structuralResult.ok) {
       return importFailure(structuralResult.errors);
@@ -84,7 +52,7 @@ export function importProjectValue(payload: unknown): ProjectImportResult {
       ok: true,
       project: structuralResult.project,
       validationIssues,
-      removedViewLineCount: migrationResult.removedViewLineCount,
+      removedViewLineCount: 0,
     };
   } catch (error) {
     return importFailure([

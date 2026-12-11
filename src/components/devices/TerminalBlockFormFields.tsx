@@ -17,7 +17,9 @@ export function TerminalBlockFormFields({
   racks: ProjectRoot['racks'];
   setForm: (form: TerminalBlockFormValue) => void;
 }) {
-  const connectors = getConnectorsForCategory(project.settings, form.categoryId);
+  const connectors = getConnectorsForCategory(project.settings, form.categoryId).filter(
+    (connector) => connector.mode !== 'multi',
+  );
 
   return (
     <div className="form-grid two">

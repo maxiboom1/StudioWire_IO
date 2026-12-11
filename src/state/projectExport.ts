@@ -5,14 +5,18 @@ export function serializeProjectJson(project: ProjectRoot): string {
 }
 
 export function downloadProjectJson(project: ProjectRoot): void {
-  const blob = new Blob([serializeProjectJson(project)], {
+  downloadRawProjectJson(serializeProjectJson(project), 'project.studiowire.json');
+}
+
+export function downloadRawProjectJson(raw: string, fileName: string): void {
+  const blob = new Blob([raw], {
     type: 'application/json',
   });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
 
   anchor.href = url;
-  anchor.download = 'project.studiowire.json';
+  anchor.download = fileName;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

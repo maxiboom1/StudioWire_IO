@@ -224,7 +224,11 @@ describe('SettingsWorkspace connector workflows', () => {
     expect(commands.addConnectorType).not.toHaveBeenCalled();
     await user.type(screen.getByPlaceholderText('New connector'), ' Optical ');
     await user.click(screen.getByRole('button', { name: 'Add Connector' }));
-    expect(commands.addConnectorType).toHaveBeenCalledWith({ name: 'Optical' });
+    expect(commands.addConnectorType).toHaveBeenCalledWith({
+      name: 'Optical',
+      mode: 'single',
+      channelCount: 1,
+    });
     expect(screen.getByPlaceholderText('New connector')).toHaveProperty('value', '');
   });
 

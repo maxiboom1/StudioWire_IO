@@ -6,14 +6,18 @@ import { CONNECTOR_ICON_OPTIONS } from '../common/connectorVisuals';
 
 export function ConnectorsPanel({
   connectorTypes,
+  usedConnectorIds,
   onAddConnectorType,
   onUpdateConnectorType,
 }: {
   connectorTypes: ConnectorType[];
+  usedConnectorIds?: ReadonlySet<string>;
   onAddConnectorType: (input: ConnectorTypeInput) => string;
   onUpdateConnectorType: (id: string, updates: ConnectorTypeUpdates) => void;
 }) {
   const [newConnectorName, setNewConnectorName] = useState('');
+  const [newMode, setNewMode] = useState<ConnectorType['mode']>('single');
+  const [newChannelCount, setNewChannelCount] = useState(2);
 
   function handleAddConnector(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,7 +26,11 @@ export function ConnectorsPanel({
       return;
     }
 
-    onAddConnectorType({ name: newConnectorName.trim() });
+    onAddConnectorType({
+      name: newConnectorName.trim(),
+      mode: newMode,
+      channelCount: newMode === 'multi' ? newChannelCount : 1,
+    });
     setNewConnectorName('');
   }
 
@@ -33,12 +41,14 @@ export function ConnectorsPanel({
         <span>{connectorTypes.length}</span>
       </div>
       <div className="settings-table">
-        <div className="settings-table-row settings-table-head">
+        <div className="settings-table-row settings-table-head connector-catalog-row">
           <span>Connector</span>
           <span>Icon</span>
+          <span>Mode</span>
+          <span>Channels</span>
         </div>
         {connectorTypes.map((connectorType) => (
-          <div className="settings-table-row" key={connectorType.id}>
+          <div className="settings-table-row connector-catalog-row" key={connectorType.id}>
             <input
               aria-label={`${connectorType.name} connector name`}
               defaultValue={connectorType.name}
@@ -68,6 +78,36 @@ export function ConnectorsPanel({
                 ))}
               </select>
             </div>
+            <select
+              aria-label={`${connectorType.name} connector mode`}
+              value={connectorType.mode}
+              disabled={usedConnectorIds?.has(connectorType.id)}
+              onChange={(event) =>
+                onUpdateConnectorType(connectorType.id, {
+                  mode: event.target.value as ConnectorType['mode'],
+                  channelCount: event.target.value === 'single' ? 1 : 2,
+                })
+              }
+            >
+              <option value="single">Single-channel</option>
+              <option value="multi">Multi-channel</option>
+            </select>
+            <input
+              aria-label={`${connectorType.name} channel count`}
+              type="number"
+              min={connectorType.mode === 'multi' ? 2 : 1}
+              key={`${connectorType.id}-${connectorType.channelCount}`}
+              defaultValue={connectorType.channelCount}
+              disabled={connectorType.mode === 'single' || usedConnectorIds?.has(connectorType.id)}
+              title={
+                usedConnectorIds?.has(connectorType.id)
+                  ? 'Channel settings are locked while used by device I/O.'
+                  : undefined
+              }
+              onBlur={(event) =>
+                onUpdateConnectorType(connectorType.id, { channelCount: Number(event.target.value) })
+              }
+            />
           </div>
         ))}
       </div>
@@ -77,6 +117,23 @@ export function ConnectorsPanel({
           value={newConnectorName}
           onChange={(event) => setNewConnectorName(event.target.value)}
         />
+        <select
+          aria-label="New connector mode"
+          value={newMode}
+          onChange={(event) => setNewMode(event.target.value as ConnectorType['mode'])}
+        >
+          <option value="single">Single-channel</option>
+          <option value="multi">Multi-channel</option>
+        </select>
+        {newMode === 'multi' ? (
+          <input
+            aria-label="New connector channel count"
+            type="number"
+            min="2"
+            value={newChannelCount}
+            onChange={(event) => setNewChannelCount(Number(event.target.value))}
+          />
+        ) : null}
         <button type="submit">Add Connector</button>
       </form>
     </section>

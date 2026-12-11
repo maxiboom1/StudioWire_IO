@@ -37,7 +37,7 @@ export function ViewPlacementBlock({
   const sourceName = source?.name ?? (placement.sourceType === 'device' ? 'Missing device' : 'Missing rack');
   const label = placement.labelOverride ?? sourceName;
   const isTechnicalDevice =
-    placement.sourceType === 'device' && source && 'kind' in source && source.kind === 'device';
+    placement.sourceType === 'device' && source && 'kind' in source && source.kind !== 'terminal_block';
   const isTerminalBlock =
     placement.sourceType === 'device' && source && 'kind' in source && source.kind === 'terminal_block';
   const isDiagramDevice = isTechnicalDevice || isTerminalBlock;

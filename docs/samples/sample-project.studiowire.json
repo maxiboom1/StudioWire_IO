@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.2.9.10",
+  "schemaVersion": "0.2.10.3",
   "project": {
     "id": "project-demo-studio",
     "name": "Demo Studio",
@@ -56,91 +56,191 @@
         "color": "#2563EB"
       }
     ],
+    "cableTypes": [
+      {
+        "id": "cable-type-general-category-video",
+        "categoryId": "category-video",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-audio",
+        "categoryId": "category-audio",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-network",
+        "categoryId": "category-network",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-reference",
+        "categoryId": "category-reference",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-rf",
+        "categoryId": "category-rf",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-control",
+        "categoryId": "category-control",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-av",
+        "categoryId": "category-av",
+        "name": "General",
+        "isGeneral": true
+      }
+    ],
+    "frameTypes": [
+      {
+        "id": "frame-type-1",
+        "name": "openGear"
+      },
+      {
+        "id": "frame-type-2",
+        "name": "LYNX"
+      },
+      {
+        "id": "frame-type-3",
+        "name": "Evertz"
+      },
+      {
+        "id": "frame-type-4",
+        "name": "Generic"
+      },
+      {
+        "id": "frame-type-5",
+        "name": "Calrec modular I/O"
+      }
+    ],
     "connectorTypes": [
       {
         "id": "connector-bnc",
         "name": "BNC",
-        "iconKey": "bnc"
+        "iconKey": "bnc",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-micro-bnc",
         "name": "Micro BNC",
-        "iconKey": "bnc"
+        "iconKey": "bnc",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-minidin",
         "name": "MiniDIN",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-sdi-din",
         "name": "SDI DIN",
-        "iconKey": "bnc"
+        "iconKey": "bnc",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-hdmi",
         "name": "HDMI",
-        "iconKey": "hdmi"
+        "iconKey": "hdmi",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-xlr",
         "name": "XLR",
-        "iconKey": "xlr"
+        "iconKey": "xlr",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-pl",
         "name": "PL",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-rca",
         "name": "RCA",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-rj45",
         "name": "RJ45",
-        "iconKey": "rj45"
+        "iconKey": "rj45",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-db25",
         "name": "DB25",
-        "iconKey": "db25"
+        "iconKey": "db25",
+        "mode": "multi",
+        "channelCount": 8
       },
       {
         "id": "connector-madi-bnc",
         "name": "MADI BNC",
-        "iconKey": "bnc"
+        "iconKey": "bnc",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-madi-fiber",
         "name": "MADI Fiber",
-        "iconKey": "fiber"
+        "iconKey": "fiber",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-sfp",
         "name": "SFP",
-        "iconKey": "sfp"
+        "iconKey": "sfp",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-fiber",
         "name": "Fiber",
-        "iconKey": "fiber"
+        "iconKey": "fiber",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-gpio",
         "name": "GPIO",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-other",
         "name": "Other",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-dvi",
         "name": "DVI",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       }
     ],
     "categoryConnectorAssignments": [
@@ -417,6 +517,12 @@
     {
       "id": "device-router-1",
       "kind": "device",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
       "name": "Router 1",
       "code": "RTR1",
       "manufacturer": "Example Systems",
@@ -438,6 +544,12 @@
     {
       "id": "device-multiviewer-1",
       "kind": "device",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
       "name": "Multiviewer 1",
       "code": "MV1",
       "manufacturer": "Example Vision",
@@ -466,16 +578,17 @@
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "count": 4,
+      "connectorCount": 4,
       "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
       "cablePrefix": "V",
       "firstCableNumber": 1,
       "lastCableNumber": 4,
       "numberingRangeId": "range-v-router-outputs",
       "createPlannedCables": true,
       "locked": false,
-      "colorOverride": null,
-      "devicePortLabelPattern": null,
-      "devicePortLabelMode": "pattern"
+      "colorOverride": null
     },
     {
       "id": "port-group-multiviewer-inputs",
@@ -485,16 +598,17 @@
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "count": 4,
+      "connectorCount": 4,
       "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
       "cablePrefix": "V",
       "firstCableNumber": null,
       "lastCableNumber": null,
       "numberingRangeId": null,
       "createPlannedCables": false,
       "locked": false,
-      "colorOverride": null,
-      "devicePortLabelPattern": null,
-      "devicePortLabelMode": "pattern"
+      "colorOverride": null
     }
   ],
   "ports": [
@@ -503,116 +617,134 @@
       "deviceId": "device-router-1",
       "portGroupId": "port-group-router-outputs",
       "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
       "name": "OUT 1",
       "label": "OUT-001",
+      "devicePortLabelOverride": null,
       "direction": "output",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "plannedCableId": "cable-v-001",
-      "notes": "",
-      "devicePortLabelOverride": null
+      "notes": ""
     },
     {
       "id": "port-group-router-outputs-port-0002",
       "deviceId": "device-router-1",
       "portGroupId": "port-group-router-outputs",
       "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
       "name": "OUT 2",
       "label": "OUT-002",
+      "devicePortLabelOverride": null,
       "direction": "output",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "plannedCableId": "cable-v-002",
-      "notes": "",
-      "devicePortLabelOverride": null
+      "notes": ""
     },
     {
       "id": "port-group-router-outputs-port-0003",
       "deviceId": "device-router-1",
       "portGroupId": "port-group-router-outputs",
       "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
       "name": "OUT 3",
       "label": "OUT-003",
+      "devicePortLabelOverride": null,
       "direction": "output",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "plannedCableId": "cable-v-003",
-      "notes": "",
-      "devicePortLabelOverride": null
+      "notes": ""
     },
     {
       "id": "port-group-router-outputs-port-0004",
       "deviceId": "device-router-1",
       "portGroupId": "port-group-router-outputs",
       "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
       "name": "OUT 4",
       "label": "OUT-004",
+      "devicePortLabelOverride": null,
       "direction": "output",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "plannedCableId": "cable-v-004",
-      "notes": "",
-      "devicePortLabelOverride": null
+      "notes": ""
     },
     {
       "id": "port-group-multiviewer-inputs-port-0001",
       "deviceId": "device-multiviewer-1",
       "portGroupId": "port-group-multiviewer-inputs",
       "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
       "name": "IN 1",
       "label": "IN-001",
+      "devicePortLabelOverride": null,
       "direction": "input",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "plannedCableId": null,
-      "notes": "",
-      "devicePortLabelOverride": null
+      "notes": ""
     },
     {
       "id": "port-group-multiviewer-inputs-port-0002",
       "deviceId": "device-multiviewer-1",
       "portGroupId": "port-group-multiviewer-inputs",
       "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
       "name": "IN 2",
       "label": "IN-002",
+      "devicePortLabelOverride": null,
       "direction": "input",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "plannedCableId": null,
-      "notes": "",
-      "devicePortLabelOverride": null
+      "notes": ""
     },
     {
       "id": "port-group-multiviewer-inputs-port-0003",
       "deviceId": "device-multiviewer-1",
       "portGroupId": "port-group-multiviewer-inputs",
       "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
       "name": "IN 3",
       "label": "IN-003",
+      "devicePortLabelOverride": null,
       "direction": "input",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "plannedCableId": null,
-      "notes": "",
-      "devicePortLabelOverride": null
+      "notes": ""
     },
     {
       "id": "port-group-multiviewer-inputs-port-0004",
       "deviceId": "device-multiviewer-1",
       "portGroupId": "port-group-multiviewer-inputs",
       "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
       "name": "IN 4",
       "label": "IN-004",
+      "devicePortLabelOverride": null,
       "direction": "input",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
       "plannedCableId": null,
-      "notes": "",
-      "devicePortLabelOverride": null
+      "notes": ""
     }
   ],
   "cables": [
     {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
       "id": "cable-v-001",
       "number": "V-001",
       "prefix": "V",
@@ -634,6 +766,8 @@
       "notes": ""
     },
     {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
       "id": "cable-v-002",
       "number": "V-002",
       "prefix": "V",
@@ -655,6 +789,8 @@
       "notes": ""
     },
     {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
       "id": "cable-v-003",
       "number": "V-003",
       "prefix": "V",
@@ -676,6 +812,8 @@
       "notes": ""
     },
     {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
       "id": "cable-v-004",
       "number": "V-004",
       "prefix": "V",

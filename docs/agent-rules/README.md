@@ -30,6 +30,7 @@ These files contain general practices without StudioWire entities, versions, rep
 | [Versions and compatibility](studiowire/versions-and-compatibility.md) | Version synchronization, development policy and production baseline |
 | [Validation gates](studiowire/validation-gates.md)                     | Existing commands, gate layers and cleanup                          |
 | [Review and Git](studiowire/review-and-git.md)                         | Owner control, review roles and Git restrictions                    |
+| [Workflow artifacts](studiowire/workflow-artifacts.md)                 | Verbatim owner prompt archives and planning document locations      |
 
 ## Canonical Product Specifications
 

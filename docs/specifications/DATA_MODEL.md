@@ -1,26 +1,26 @@
 # StudioWire IO Data Model
 
-**Policy transition:** This document describes the unchanged `0.2.9.10` implementation, including existing legacy behavior. The approved [development policy](../agent-rules/studiowire/versions-and-compatibility.md) is current-format-only; runtime legacy removal is a separate pending step. Legacy descriptions here are implementation facts, not commitments to retain support.
+Project data is the source of truth. StudioWire IO imports and exports one JSON document using current schema version `0.2.10.3`. Application and project schema versions match and use four numeric components. The independent current device-template schema is `0.4.0`.
 
-Project data is the source of truth. StudioWire IO imports and exports a single JSON document using current schema version `0.2.9.10`. Version `0.2.8.25` is the retained compatibility baseline for the View model: importing or restoring that version first adds `views: []` at `0.2.9.00`, then advances through the staged chain to `0.2.9.04`. The `0.2.9.04 -> 0.2.9.05` migration deliberately removes and reports legacy boundary-anchored View lines before adopting port/range endpoints; `.05 -> .06 -> .07` is shape-preserving. The `.07 -> .08` migration adds presentation-only device-port fields and three-digit LabelRules while preserving every existing cable string, cable ID, ledger, reference, View line, and annotation. The `.08 -> .09` migration adds `flexPathId: null` to existing manual View-line waypoints without changing their coordinates or any engineering record; `.09 -> .10` is shape-preserving and only refines transient route editing.
+Development imports accept only these current formats. Unsupported versions are rejected without migration or mutation; rejected autosave contents remain recoverable. See [versions and compatibility](../agent-rules/studiowire/versions-and-compatibility.md).
 
-Active StudioWire IO app and project schema versions always match and use four numeric components.
-
-IDs are stable strings. References use IDs, not display names. Dates use ISO 8601 strings.
+IDs are stable strings. References use IDs, not display names. Dates use ISO 8601 strings. Connector channels have no pin-level representation or electrical compatibility semantics.
 
 ## Device Templates
 
-Device templates are bundled application catalog data, not part of `ProjectRoot`. New exports use independent template schema version `0.2.0`; `0.1.0` remains import-compatible. Templates live under `collections/devices/<Manufacturer>/<Category>/<Model>/*.studiowire-device.json`.
+Device templates are bundled catalog data, not part of `ProjectRoot`. The current-only `0.4.0` format lives under `collections/devices/<Manufacturer>/<Category>/<Model>/*.studiowire-device.json`.
 
-A template contains Device Name, Device sub-name, manufacturer, model, primary category name, optional rack height, and ordered I/O interfaces. Each I/O interface contains I/O Name, direction, category name, connector name, count, Cable Label Pattern, nullable Device Port Label Pattern, nullable index-ordered manual device-label array, and an effective `#RRGGBB` color. Template schema `0.2.0` stores this presentation state without project IDs or allocations; `0.1.0` imports default it to the cable-label mirror.
+The device definition contains name, sub-name, manufacturer, model, category name, nullable rack height, `equipmentType`, nullable `frameTypeName` and positive `slotSpan`. Standalone devices have no family and span one; cards require a family name and do not have independent rack height. Frame templates and frame cloning are deferred.
 
-Templates use semantic category and connector names because project IDs are local to one project. They never store object IDs, locations, folders, rack placement, cable prefixes, cable numbers, numbering ranges, planned cable IDs, or cable records. Loading a template resolves names against project settings, derives cable prefixes from matched categories, allocates fresh proposed ranges through the normal Add Device workflow, and populates the form without creating a device.
+Each ordered I/O interface contains name, summarized direction, category and connector names, total `count`, physical `connectorCount`, expected `connectorMode`, `channelsPerConnector`, index-ordered `channelDirections`, Cable Label Pattern, nullable Device Port Label Pattern, nullable index-ordered manual labels and effective hex color. Count equals connector count times channels per connector; the direction array has one actual direction per generated row. All counts, directions and manual-label lengths must agree.
+
+Templates use semantic names rather than project-local IDs. Loading resolves categories, connectors, expected connector capacity and frame family against Settings, derives project cable prefixes and fresh ranges, and populates Add Device for review. Templates never contain project IDs, placements, cable records, physical cable-type choices, cable numbers, allocations or frame/slot instance assignments.
 
 ## ProjectRoot
 
 Top-level project object:
 
-- `schemaVersion`: current fixed string `0.2.9.10`.
+- `schemaVersion`: current fixed string `0.2.10.3`.
 - `project`: `ProjectInfo`.
 - `settings`: `Settings`.
 - `locations`: `Location[]`.
@@ -53,6 +53,8 @@ Fields:
 
 Fields:
 
+- `cableTypes`: `CableType[]`
+- `frameTypes`: `FrameType[]`
 - `categories`: `Category[]`
 - `connectorTypes`: `ConnectorType[]`
 - `categoryConnectorAssignments`: `CategoryConnectorAssignment[]`
@@ -66,14 +68,14 @@ Default categories are VIDEO, Audio, Network, Reference, RF, Control, and AV. Ea
 
 Connector types are a global catalog, for example BNC, XLR, PL, RJ45, and HDMI. Each connector has an `iconKey` selecting a fixed in-app CSS-drawn connector symbol. Connector icons are app-owned CSS drawings, not user-provided image assets, file paths, or stored SVG. Categories assign the connector types that are valid for that category. A port can select only connector types assigned to its category.
 
-Direct connections are strict by default: endpoints must share a category and the same connector type. Connector compatibility groups are the advanced override for direct cross-connector connections inside one category. If two different connector types are members of the same category-scoped group, they can be connected directly. Connectors in different categories or different groups require conversion somewhere else in the design.
+All connected channels share a category and their parent connector types must be assigned to that category. Two single-channel connectors require an exact type match or a shared category-scoped compatibility group. If either endpoint is a channel of a multi-channel connector, its shell type does not restrict the other endpoint's connector type; actual channel direction and category still apply. This represents an independently routed channel, not a verified physical shell mating or pinout.
 
 Default connector assignments follow the maintained operator baseline. VIDEO includes BNC, Micro BNC, and SDI DIN. Audio includes BNC, XLR, PL, RCA, RJ45, DB25, MADI BNC, MADI Fiber, and SFP. Network includes RJ45, SFP, and Fiber; Reference and RF use BNC; Control uses GPIO and RJ45; and AV uses DVI. MiniDIN, HDMI, and Other remain available in the global connector catalog without default category assignments.
 
-The default Video connector group exists with no members. The default Audio connector group contains XLR, PL, and RCA. An empty group does not make different connector types compatible.
+The default Video connector group exists with no members. The default Audio connector group contains XLR, PL, and RCA. An empty group does not make differing single-channel connector types compatible.
 
 Cable numbers use a minimum three-digit `PREFIX-001` format. Examples include `V-001`, `A-021`,
-`N-100`, `RF-001`, `V-1023`, and `V-10000`. Imported legacy numbers with four or more digits remain
+`N-100`, `RF-001`, `V-1023`, and `V-10000`. Current-format stored numbers with four or more digits remain
 valid and are not rewritten; new allocations use the current three-digit minimum while the numbering
 ledger continues to reserve numeric indices independently from their displayed padding.
 
@@ -93,8 +95,10 @@ Fields:
 - `id`
 - `name`
 - `iconKey`: `bnc`, `xlr`, `rj45`, `fiber`, `sfp`, `hdmi`, `db25`, or `generic`
+- `mode`: `single` or `multi`
+- `channelCount`: positive integer; exactly one for single and at least two for multi
 
-Connector type names must be unique in the global connector catalog.
+Names are trimmed and case-insensitively unique in the global catalog. The catalog stores connector capacity, not a signal protocol or direction; DB25 defaults to eight independently routable channels. Users may add connector names such as D15 or D47 with their desired capacity. Mode/capacity edits are blocked while any I/O uses the connector. Renaming or icon changes preserve its ID and topology.
 
 ## CategoryConnectorAssignment
 
@@ -114,7 +118,7 @@ Fields:
 - `categoryId`
 - `name`
 
-Compatibility group names must be unique within a category. Connectors in the same category and group are directly compatible; connectors in different groups require conversion somewhere else in the design.
+Compatibility group names are unique within a category. They permit differing single-channel connector types assigned to that category. Multi-channel child connections follow category/direction rules and do not assert physical shell mating.
 
 ## ConnectorCompatibilityGroupMember
 
@@ -133,6 +137,18 @@ Fields:
 - `id`
 - `prefix`
 - `name`
+
+## CableType
+
+Fields: `id`, `categoryId`, `name`, `isGeneral`.
+
+Names are trimmed and case-insensitively unique within a category. Every category has exactly one protected General type, created with the category. General means physical specification unspecified. It does not bypass category or connector validation. Type category membership is immutable; referenced types, including references from retired cables, cannot be deleted. Renaming preserves the ID. There is no connector-specific restriction list, length, manufacturer field or electrical suitability model in this release.
+
+## FrameType
+
+Fields: `id`, `name`.
+
+Frame family names are nonempty and case-insensitively unique. Defaults are openGear, LYNX, Evertz, Generic and Calrec modular I/O. Assignment matches stable family IDs exactly. Generic is not a wildcard. Referenced families cannot be deleted. These project-local entries are editable; a locked vendor collection is deferred.
 
 ## RackDefaults
 
@@ -186,45 +202,28 @@ Fields:
 
 ## Device
 
-Devices use a `kind` discriminator.
+Devices use `kind: device | terminal_block | frame`. Required shared fields:
 
-Fields:
+- Identity/metadata: `id`, `name`, `categoryId`, `status`, `notes`, `createdAt`, `updatedAt`.
+- Location: `locationId`, nullable `subLocationId`.
+- Presentation/placement: `labelPrefix`, `mountType: rack | non_rack | virtual | frame`, nullable `rackId`, `rackSizeRu`, `rackBottomRu`.
+- Equipment: `equipmentType: standalone | frame_card`, nullable `frameTypeId`, nullable `slotCount`, positive `slotSpan`, nullable `frameId`, nullable `frameStartSlot`.
 
-- `id`
-- `name`
-- `kind`: `device` or `terminal_block`
-- `code` for standard devices
-- `manufacturer` for standard devices
-- `model` for standard devices
-- `categoryId`
-- `locationId`
-- `subLocationId`
-- `role` for standard devices
-- `labelPrefix`
-- `mountType`: `rack`, `non_rack`, or `virtual`
-- `rackId`
-- `rackSizeRu`
-- `rackBottomRu`
-- `status`
-- `notes`
-- `createdAt`
-- `updatedAt`
+Standard devices and frames additionally contain `code`, `manufacturer`, `model`, and `role`. Terminal blocks omit these fields; current imports reject them on a TB.
 
-Current devices use `planned` or `connected` status. Standard-device deletion is a hard delete: the device, its child port groups, its child ports, its device-owned planned cables, and its device-owned allocated numbering ranges are removed. Any surviving connected cable slots affected by the deleted device are reset to planned state where they still have a surviving owner port. Released allocated numbers may be suggested and reallocated again; reserved gaps remain blocked.
+Ordinary standalone devices and terminal blocks have no frame family, no slot count or assignment, and `slotSpan: 1`. A location is required even for unassigned, virtual and non-rack equipment. Folder membership must belong to that location. Standard rack unassignment clears rack ID/bottom RU and preserves mount height and identity. TBs stay rack-mounted, require rack/bottom RU and have fixed height one.
 
-`locationId` is required for all devices and terminal blocks and must reference an existing location. `subLocationId` is optional and may be `null`; when set, it must reference a folder inside the same location. Virtual and non-rack devices are still assigned to a location even when they are not rack-mounted.
+A frame is `kind: frame`, `equipmentType: standalone`, has a valid family and positive `slotCount`, span one and no parent frame/slot assignment. It supports ordinary equipment metadata, optional rack placement and its own port groups. Frames cannot contain frames or be assigned as cards.
 
-Rack-mounted devices and terminal blocks can move between folders inside their rack's current location. Moving them to another location is blocked until they are released from the rack. Moving a rack to another location updates mounted items to that location and clears any folder assignment that does not belong to the new location.
+A card is `kind: device`, `equipmentType: frame_card`, has a valid family, positive `slotSpan`, null `slotCount` and no independent rack ID, RU position or RU height. Unassigned cards use non-rack mounting, keep their location/folder and may have planned wiring. Assignment sets `frameId`, positive 1-based `frameStartSlot`, mounting `frame`, and copies the frame location/folder. Consecutive occupied slots must fit and not overlap another card; family IDs must match exactly. Effective rack context derives from the frame and does not allocate duplicate RU.
 
-Standard devices use `kind: "device"` and may be virtual, non-rack, or rack-mounted. Rack-mounted standard devices can be unassigned from a rack, which clears `rackId` and `rackBottomRu`, changes `mountType` to `non_rack`, preserves `rackSizeRu`, and keeps the rack's current location when the rack exists. Imported older devices without `kind` are normalized to standard devices.
+Moving or unassigning a card preserves its device/port IDs, cables, labels and numbering. Moving a frame or its rack propagates valid location/folder context to installed cards atomically; installed cards cannot be moved independently through location/rack workflows. Occupied frames cannot be deleted. Family/capacity edits are blocked if they would invalidate installed cards. Replacing a card means unassigning/deleting one identity and assigning another; wiring is never implicitly transferred.
 
-Terminal blocks use `kind: "terminal_block"` and are stored in the same `devices` array. They omit `code`, `manufacturer`, `model`, and `role`; current-version imports reject those standard-device fields on terminal blocks. Terminal blocks are always rack-mounted, must reference a rack and bottom RU, and must have `rackSizeRu: 1`.
-
-Terminal block edits preserve existing port IDs by rear/front face and connector index. Increasing count appends matching ports. Reducing count is blocked while a removed port is referenced by a cable. TB deletion removes the TB, its groups, and its ports while restoring any surviving standard-device planned cable owner affected by a connection.
+Standard-device deletion removes its groups, ports, device-owned planned cables and allocated ranges, and removes attached View references. Surviving owner cables reset to planned; their category/type metadata survives. Released allocations may be reused, while reserved gaps remain blocked. Empty frames use the same source-safe topology cleanup. TB deletion preserves surviving owner slots; TB edits retain IDs by face/index, append matching ports on count increase, and reject removing referenced ports.
 
 ## ProjectView
 
-Views are project-owned presentation records. They arrange live references to existing devices, terminal blocks, and racks on an ISO page and store drawing-only annotations. A View never owns or copies engineering records and cannot create, remove, renumber, connect, or disconnect ports or physical cables.
+Views are project-owned presentation records. Standard-device row/anchor rules also cover frame cards and frame-owned I/O; the names-only slot layout belongs exclusively to the Frame workspace. They arrange live references to existing devices, terminal blocks, and racks on an ISO page and store drawing-only annotations. A View never owns or copies engineering records and cannot create, remove, renumber, connect, or disconnect ports or physical cables.
 
 Fields:
 
@@ -335,10 +334,11 @@ Fields:
 - `id`
 - `deviceId`
 - `name`
-- `direction`: `input`, `output`, `bidirectional`, `rear`, or `front`
+- `direction`: summarized `input`, `output`, `bidirectional`, `mixed`, `rear`, or `front`
 - `categoryId`
 - `connectorTypeId`
-- `count`
+- `count`: total generated channel count
+- `connectorCount`: physical connector quantity
 - `portLabelPattern`
 - `devicePortLabelPattern`: string or `null`
 - `devicePortLabelMode`: `pattern` or `manual`
@@ -366,7 +366,9 @@ mode every group port has a non-empty override, pattern changes do not overwrite
 to Pattern clears every override in the group together. These fields never alter engineering connectivity,
 cable endpoint labels, cable numbers, or numbering ledgers.
 
-Standard devices use `input`, `output`, or `bidirectional` groups. Terminal blocks use exactly one `rear` group and one `front` group with matching count, category, and exact connector type.
+Standard devices and frames may use uniform input/output/bidirectional groups or `mixed` groups. Every actual Port retains input/output/bidirectional direction. All channels share the interface category and parent connector reference. Expansion is connector-major then channel-major: two eight-channel connectors produce 16 ordered channels. `count = connectorCount * ConnectorType.channelCount`; physical identity is group ID plus connector index. No separate trunk cable or fitted connector type is assigned to a child channel.
+
+Terminal blocks use exactly one rear and one front group with matching count, category and connector type, and support single-channel connectors only. Existing I/O topology remains locked during normal edits; labels/colors are editable and new interfaces may be appended.
 
 Both terminal-block groups always use `createPlannedCables: false`, null allocation fields, and ports with `plannedCableId: null`.
 
@@ -384,7 +386,9 @@ Fields:
 - `id`
 - `deviceId`
 - `portGroupId`
-- `index`
+- `index`: 1-based position in the complete interface
+- `connectorIndex`: 1-based physical connector within the interface
+- `channelIndex`: 1-based channel within that connector
 - `name`
 - `label`
 - `devicePortLabelOverride`: string or `null`
@@ -398,6 +402,8 @@ Fields:
 
 Fields:
 
+- `categoryId`
+- `cableTypeId`
 - `id`
 - `number`
 - `prefix`
@@ -424,7 +430,9 @@ Terminal block ports never generate planned cables or reserve numbering ranges. 
 
 Connected cables use `sideAEndpoint` and `sideBEndpoint` as neutral physical ends. When two ports are connected, the selected/clicked port is written to side A and the chosen target is written to side B. If both ports have planned cable numbers, the lower cable number becomes `connected` and the higher cable becomes `retired`.
 
-Connected cable endpoints must share a category, and each endpoint connector must be assigned to that category. Exact connector type matches are directly compatible. Different connector types must be members of the same category-scoped compatibility group.
+Cable category must resolve and match every known endpoint channel. The selected cable type must belong to that category. New allocations use the category's General type; assignment is edited only in the Cables workspace for planned/connected records. Retired rows retain read-only type history. A cable's category/type stays attached to its numbered record through connect, retirement, reconnect and disconnect. When lower-number ownership wins a connection, its type wins as well; the retired record retains its previous choice. Type changes never renumber or alter connectivity.
+
+Endpoint categories and parent connector assignments must agree. Single-to-single uses exact type or category compatibility group; multi-channel endpoints use the channel rules described under Settings.
 
 ## NumberingLedger
 
@@ -484,6 +492,8 @@ Fields:
 
 ## Import And Persistence
 
-Browser import, startup recovery, CLI validation, project summaries, and fixture checks use the same staged import pipeline. The runtime structural validator introduced in `0.2.7.1` is the authoritative project boundary: JSON syntax parsing, safe schema-version inspection, compatible-version migration, current JSON Schema validation, and relational validation. Structural errors block import and preserve the open project. Relational validation issues are normal `ValidationIssue[]` data and may be imported when the structure is valid. Version `0.2.8.25` migrates by adding an empty Views collection at `0.2.9.00`; previous stages advance to `0.2.9.04`, the `.04 -> .05` step removes/counts legacy boundary lines and preserves all other records, and `.05 -> .06` preserves the current shape before structural validation.
+Browser import, startup recovery, CLI validation and fixture checks share the current-only import pipeline: syntax parsing, safe version inspection, exact current JSON Schema validation and relational validation. No migration or default insertion occurs. Structural errors reject file import and preserve the working project. Structurally valid relational errors remain inspectable validation issues.
 
-Views are stored in the normal project JSON and the same compact autosave under `studiowire.io.project.current`; no separate View file or storage key exists. Startup recovery also checks known legacy keys in order, so a corrupt newer record does not block a valid older record. A restored `0.2.8.25` autosave is migrated to the current schema in memory and written back through the normal autosave lifecycle. Storage read, write, remove, quota, and security failures must not crash the app; failed autosave leaves the in-memory project exportable.
+All project engineering and View data use the same compact autosave key, `studiowire.io.project.current`. No legacy keys are read. A valid current active record restores normally. An unsupported/corrupt record, including an empty stored string, remains byte-for-byte untouched. A read/access failure also blocks automatic writes because existing contents cannot be assessed.
+
+Recovery information and the overwrite guard are transient state outside `ProjectRoot`. The top-bar recovery dialog downloads readable original contents without parsing/reformatting; unreadable contents require restoring storage access/reloading or explicit replacement. New Project, Load Sample and successful Import can change the working project but preserve the guard. Only the explicit acknowledgement and Replace stored project and resume action removes the guard. Quota/security/read/write errors remain controlled; in-memory project JSON export stays available.

@@ -1,6 +1,16 @@
-import type { ProjectCommands } from '../state/projectContextTypes';
+import type { ProjectCommands, ProjectContextValue } from '../state/projectContextTypes';
 
 type ViewCommandName =
+  | 'addCableType'
+  | 'renameCableType'
+  | 'deleteCableType'
+  | 'assignCableType'
+  | 'addFrameType'
+  | 'updateFrameType'
+  | 'deleteFrameType'
+  | 'assignFrameCard'
+  | 'unassignFrameCard'
+  | 'deleteFrame'
   | 'addView'
   | 'updateView'
   | 'deleteView'
@@ -15,7 +25,20 @@ type ViewCommandName =
   | 'removeViewAnnotation'
   | 'replaceViewCanvas';
 
-export const noopViewCommands: Pick<ProjectCommands, ViewCommandName> = {
+export const noopViewCommands: Pick<ProjectCommands, ViewCommandName> &
+  Pick<ProjectContextValue, 'downloadStoredProjectRecovery' | 'resumeAutosave'> = {
+  downloadStoredProjectRecovery: () => undefined,
+  resumeAutosave: () => undefined,
+  addCableType: () => 'cable-type-test',
+  renameCableType: () => undefined,
+  deleteCableType: () => undefined,
+  assignCableType: () => undefined,
+  addFrameType: () => 'frame-type-test',
+  updateFrameType: () => undefined,
+  deleteFrameType: () => undefined,
+  assignFrameCard: () => undefined,
+  unassignFrameCard: () => undefined,
+  deleteFrame: () => undefined,
   addView: () => 'view-test',
   updateView: () => undefined,
   deleteView: () => undefined,

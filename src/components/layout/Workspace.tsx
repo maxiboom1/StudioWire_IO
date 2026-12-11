@@ -8,6 +8,7 @@ import { RackWorkspace } from '../racks/RackWorkspace';
 import { SettingsWorkspace } from '../settings/SettingsWorkspace';
 import { ViewWorkspace } from '../views/ViewWorkspace';
 import { ProjectWorkspace } from './ProjectWorkspace';
+import { FrameWorkspace } from '../frames/FrameWorkspace';
 import type { ViewCanvasSelection } from '../views/viewEditorTypes';
 
 export function Workspace({
@@ -16,12 +17,14 @@ export function Workspace({
   onViewCanvasSelectionChange,
   onAddDevice,
   onAddTerminalBlock,
+  onOpenDevice = () => undefined,
 }: {
   selection: SelectionState;
   viewCanvasSelection: ViewCanvasSelection | null;
   onViewCanvasSelectionChange: (selection: ViewCanvasSelection | null) => void;
   onAddDevice: (locationId: string) => void;
   onAddTerminalBlock: (locationId: string | null) => void;
+  onOpenDevice?: (id: string) => void;
 }) {
   const { project } = useProject();
   const selected = resolveSelection(project, selection);
@@ -77,6 +80,9 @@ export function Workspace({
 
   if (selected.value.kind === 'terminal_block') {
     return <TerminalBlockWorkspace device={selected.value} />;
+  }
+  if (selected.value.kind === 'frame') {
+    return <FrameWorkspace key={selected.value.id} frame={selected.value} onOpenDevice={onOpenDevice} />;
   }
 
   return <DeviceWorkspace device={selected.value} />;

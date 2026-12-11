@@ -1,5 +1,5 @@
 {
-  "templateSchemaVersion": "0.2.0",
+  "templateSchemaVersion": "0.4.0",
   "templateType": "device",
   "device": {
     "name": "Mixer RP1",
@@ -7,7 +7,10 @@
     "manufacturer": "Calrec",
     "model": "RP-1",
     "categoryName": "Audio",
-    "rackSizeRu": 2
+    "rackSizeRu": 2,
+    "equipmentType": "standalone",
+    "frameTypeName": null,
+    "slotSpan": 1
   },
   "ioInterfaces": [
     {
@@ -19,7 +22,11 @@
       "portLabelPattern": "{I/O NAME}-{00}",
       "color": "#DC2626",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 8,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["input", "input", "input", "input", "input", "input", "input", "input"]
     },
     {
       "name": "MIX A.OUT",
@@ -30,7 +37,11 @@
       "portLabelPattern": "{I/O NAME}-{00}",
       "color": "#DC2626",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 8,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["output", "output", "output", "output", "output", "output", "output", "output"]
     },
     {
       "name": "MIX EMB-1 IN",
@@ -41,7 +52,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#2563EB",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["input"]
     },
     {
       "name": "MIX EMB-1 OUT",
@@ -52,7 +67,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#2563EB",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["output"]
     },
     {
       "name": "MIX EMB-2 IN",
@@ -63,7 +82,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#2563EB",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["input"]
     },
     {
       "name": "MIX EMB-2OUT",
@@ -74,7 +97,11 @@
       "portLabelPattern": "{I/O NAME}-{000}",
       "color": "#2563EB",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["output"]
     },
     {
       "name": "MIX W/C",
@@ -85,7 +112,11 @@
       "portLabelPattern": "{I/O NAME}-{00}",
       "color": "#7C3AED",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 2,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["input", "input"]
     },
     {
       "name": "MIX AES3",
@@ -96,7 +127,11 @@
       "portLabelPattern": "{I/O NAME}-{00}",
       "color": "#7C3AED",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 2,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["input", "input"]
     },
     {
       "name": "MIX REF",
@@ -107,7 +142,11 @@
       "portLabelPattern": "{I/O NAME}-{00}",
       "color": "#7C3AED",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 2,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["input", "input"]
     },
     {
       "name": "MIX ETH",
@@ -118,7 +157,11 @@
       "portLabelPattern": "{I/O NAME}-{00}",
       "color": "#059669",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 2,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["bidirectional", "bidirectional"]
     },
     {
       "name": "MIX METERS",
@@ -129,7 +172,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#2563EB",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["output"]
     },
     {
       "name": "MIX GUI",
@@ -140,7 +187,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#2563EB",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["output"]
     },
     {
       "name": "HYDRA PRI",
@@ -151,7 +202,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#DC2626",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["bidirectional"]
     },
     {
       "name": "HYDRA SEC",
@@ -162,7 +217,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#DC2626",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["bidirectional"]
     }
   ]
 }

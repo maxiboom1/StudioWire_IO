@@ -218,7 +218,7 @@ function validateViewLineEndpoint(
       ? project.devices.find((candidate) => candidate.id === placement.sourceId)
       : null;
   if (endpoint.kind === 'port') {
-    if (!device || device.kind !== 'device') {
+    if (!device || device.kind === 'terminal_block') {
       issues.push(
         issue(
           'error',
@@ -274,7 +274,7 @@ function validateViewLineEndpoint(
     annotation.kind !== 'port_range' ||
     annotation.placementId !== endpoint.placementId ||
     !device ||
-    device.kind !== 'device' ||
+    device.kind === 'terminal_block' ||
     !getViewPortRangeBounds(project, view, annotation)
   ) {
     issues.push(
@@ -391,7 +391,7 @@ function validatePortRange(
     placement?.sourceType === 'device'
       ? project.devices.find((candidate) => candidate.id === placement.sourceId)
       : null;
-  if (!placement || !device || device.kind !== 'device') {
+  if (!placement || !device || device.kind === 'terminal_block') {
     issues.push(
       issue(
         'error',

@@ -6,8 +6,10 @@ import type {
   ConnectorCompatibilityGroupMember,
   ConnectorType,
   Device,
+  FrameType,
   Location,
   PortDirection,
+  PortGroupDirection,
   ProjectInfo,
   ProjectRoot,
   ProjectView,
@@ -17,6 +19,7 @@ import type {
   ViewLine,
   ViewPlacement,
 } from '../domain/types';
+import type { StoredProjectRecovery } from './projectStorage';
 
 export interface ProjectState {
   project: ProjectRoot;
@@ -24,10 +27,17 @@ export interface ProjectState {
   importError: string | null;
   persistenceState?: 'saving' | 'saved' | 'unsaved' | 'failed';
   projectLifecycleRevision?: number;
+  persistenceBlocked?: boolean;
+  storageRecovery?: StoredProjectRecovery;
 }
 
 export interface DeviceDraft {
   id?: string;
+  kind?: 'device' | 'frame';
+  equipmentType?: Device['equipmentType'];
+  frameTypeId?: string | null;
+  slotCount?: number | null;
+  slotSpan?: number;
   name: string;
   code: string;
   manufacturer: string;
@@ -46,10 +56,12 @@ export interface DeviceDraft {
 
 export interface DevicePortGroupDraft {
   name: string;
-  direction: PortDirection;
+  direction: PortGroupDirection;
   categoryId: string;
   connectorTypeId: string;
   count: number;
+  connectorCount?: number;
+  channelDirections?: PortDirection[];
   portLabelPattern: string;
   devicePortLabelPattern?: string | null;
   devicePortLabels?: string[] | null;
@@ -86,6 +98,10 @@ export interface TerminalBlockEditInput {
 }
 
 export interface DeviceUpdate {
+  equipmentType?: Device['equipmentType'];
+  frameTypeId?: string | null;
+  slotCount?: number | null;
+  slotSpan?: number;
   name: string;
   manufacturer?: string;
   model?: string;
@@ -128,6 +144,17 @@ export interface EditDeviceInput {
 }
 
 export type ProjectAction =
+  | { type: 'ADD_CABLE_TYPE'; payload: import('../domain/types').CableType }
+  | { type: 'RENAME_CABLE_TYPE'; payload: { id: string; name: string } }
+  | { type: 'DELETE_CABLE_TYPE'; payload: { id: string } }
+  | { type: 'ASSIGN_CABLE_TYPE'; payload: { cableId: string; cableTypeId: string } }
+  | { type: 'ADD_FRAME_TYPE'; payload: FrameType }
+  | { type: 'UPDATE_FRAME_TYPE'; payload: { id: string; name: string } }
+  | { type: 'DELETE_FRAME_TYPE'; payload: { id: string } }
+  | { type: 'ASSIGN_FRAME_CARD'; payload: { cardId: string; frameId: string; startSlot: number } }
+  | { type: 'UNASSIGN_FRAME_CARD'; payload: { cardId: string } }
+  | { type: 'DELETE_FRAME'; payload: { id: string } }
+  | { type: 'RESUME_AUTOSAVE' }
   | { type: 'NEW_PROJECT' }
   | { type: 'LOAD_SAMPLE_PROJECT' }
   | {
@@ -161,7 +188,10 @@ export type ProjectAction =
   | { type: 'ADD_CONNECTOR_TYPE'; payload: ConnectorType }
   | {
       type: 'UPDATE_CONNECTOR_TYPE';
-      payload: { id: string; updates: Partial<Pick<ConnectorType, 'name' | 'iconKey'>> };
+      payload: {
+        id: string;
+        updates: Partial<Pick<ConnectorType, 'name' | 'iconKey' | 'mode' | 'channelCount'>>;
+      };
     }
   | { type: 'ADD_CABLE_PREFIX'; payload: CablePrefix }
   | { type: 'ADD_LOCATION'; payload: Location }

@@ -1,10 +1,12 @@
-# StudioWire IO Product Spec v0.2.9.10
+# StudioWire IO Product Spec v0.2.10.3
 
-StudioWire IO v0.2.9.10 is the current local, frontend-only broadcast engineering project editor. The application edits structured project data and validates that data before it is saved or exported as JSON.
+StudioWire IO v0.2.10.3 is the current local, frontend-only broadcast engineering project editor. The application edits structured project data and validates that data before it is saved or exported as JSON.
 
 Drawings, spreadsheets, and CAD artifacts are not source documents. They are generated views or future v0.3.0.0 exports of the project data.
 
-Project Views are persistent presentation data inside the normal project JSON, not engineering source records. Version `0.2.9.10` refines manual line editing with route-axis-aware grid snapping, reversible segment movement, canonical collapsed-elbow cleanup, and quiet pointer selection while preserving guaranteed orthogonal rendering and grouped Visio-style Flex paths. It retains independent device-body labels, shared rack/TB presentation, three-digit new cable-number formatting, and endpoint reconnection. All drawing content belongs only to its View and cannot create, remove, connect, disconnect, or renumber engineering records.
+Version `0.2.10.3` completes the engineering-model phase: configurable multi-channel physical connectors, per-channel wiring and cable numbers, category-specific physical cable types, and modular frames/cards with slot/family validation. The model stops at channel level; it does not model pins or electrical suitability.
+
+Project Views remain persistent presentation data inside normal project JSON. Their manual lines cannot create, remove, connect, disconnect or renumber engineering records. Existing orthogonal routing, Flex paths, canvas history and shared live rendering remain available.
 
 ## Application Layout
 
@@ -31,12 +33,12 @@ The left tree is the primary project navigator. It shows the hierarchy of:
 - Project settings.
 - Locations.
 - Folders within locations.
-- A flat mixed list of racks, devices, and terminal blocks under each location or folder.
+- A flat mixed list of racks, frames, cards, devices, and terminal blocks under each location or folder.
 - A separate flat Views section that is independent from Locations and remains visible when no locations exist.
 
 Selecting an item in the tree opens it in the center workspace and exposes editable fields in the right inspector.
 
-The Locations section includes an Add Location action using the standard app modal layout. Each location branch includes Add Rack, Add Device, Add Folder, and Add TB actions. Racks, devices, and terminal blocks can be dragged between folders or back to the parent location when the move is valid. The Views section provides Add View plus per-View Rename and Delete actions without participating in location drag/drop.
+The Locations section includes an Add Location action using the standard app modal layout. Each location branch includes Add Rack, Add Device, Add Frame, Add Folder, and Add TB actions. Racks, devices, and terminal blocks can be dragged between folders or back to the parent location when the move is valid. The Views section provides Add View plus per-View Rename and Delete actions without participating in location drag/drop.
 
 ### Center Workspace
 
@@ -92,8 +94,10 @@ Project settings define global configuration used by the rest of the project:
 - Cable prefixes.
 - Cable numbering ranges.
 - Numbering ledger behavior.
+- Frame families, with project-local add/rename/delete and reference guards.
+- Cable types under vertical category tabs, with a protected General default in each category.
 
-Settings are part of project data and must be included in JSON import/export. Imports use staged syntax, schema-version, structural, migration, and relational validation; failed structural imports preserve the open project.
+Settings are project data included in JSON import/export. Tabs are Project, Connectors, Categories, Connector Groups, Frames and Cables. Imports use syntax, current-version, strict structural and relational validation; failed structural imports preserve the open project. No migration is performed.
 
 New projects start with the maintained operator settings baseline: VIDEO, Audio, Network, Reference, RF, Control, and AV categories; V, A, N, R, RF, C, and AV cable prefixes; the global broadcast connector catalog including DVI; the documented category assignments; an empty Video connector group; an Audio connector group containing XLR, PL, and RCA; 48 RU racks; and `PREFIX-001` cable labels with a three-digit minimum.
 
@@ -126,7 +130,7 @@ Rack placement validation checks device rack positions against rack height and d
 
 ## Devices
 
-Devices represent project equipment. A device may be assigned to a location directly or placed in a rack.
+Devices represent standalone equipment, frame cards and frames. Standalone equipment and frames may be placed directly in a location or rack; cards mount in compatible frames or remain unassigned.
 
 Each device has:
 
@@ -142,7 +146,7 @@ Each device has:
 
 Device creation can generate I/O interfaces, ports, planned cables, and ledger allocations in one workflow.
 
-Add/Edit Device uses General and I/O tabs. General exposes Device Name, Device sub-name, Manufacturer, Device model, Category, Location, Folder, and optional Mount height (RU). Label Prefix, Role, and Notes are not shown in Add/Edit Device.
+Add/Edit Device uses General and I/O tabs. General exposes Device Name, Device sub-name, Manufacturer, Device model, Category, Location, Folder and equipment capability. Standalone equipment may have Mount height (RU); Frame Card equipment selects its frame family and slot span. Add Frame includes family, slot count and mount height. Label Prefix, Role, and Notes are not shown in Add/Edit Device.
 
 All I/O interfaces are collapsed by default in Add Device, Clone and Edit, and Edit Device, including interfaces loaded from Device Collection or appended during the current session.
 
@@ -150,13 +154,13 @@ Add Device also includes a Device Collection tab. The bundled collection follows
 
 Standard devices can be exported as device-template JSON from the navigator. Export resolves project IDs to semantic names, stores effective interface colors, excludes placement and cable allocation data, and reports the intended `collections/devices` path. Bundled collection additions require an application restart or rebuild.
 
-Standard devices also provide a `Clone and Edit` navigator action. It opens Add Device with the source hardware and ordered I/O definition prefilled, retains the source Location and Folder as editable defaults, clears rack placement and runtime identity, and proposes fresh category-derived cable ranges. The draft still passes through the normal Add Device validation and does not create anything until the operator submits it.
+Standard devices also provide a `Clone and Edit` navigator action. It opens Add Device with the source hardware and ordered I/O definition prefilled, retains the source Location and Folder as editable defaults, clears rack/frame placement and runtime identity, preserves card capability/family/span and connector topology, and proposes fresh category-derived cable ranges. The draft still passes through the normal Add Device validation and does not create anything until the operator submits it.
 
-Normal devices can be edited after creation. Existing I/O interface count, direction, connector, prefix, planned-cable mode, and cable range stay locked; users may edit interface names, Cable Label Patterns, Device Port Label Patterns, and per-row manual device labels, and may append new I/O interfaces with the same allocation rules used during creation.
+Normal devices can be edited after creation. Existing I/O connector quantity, total channel count, per-channel directions, connector, prefix, planned-cable mode, and cable range stay locked; users may edit interface names, Cable Label Patterns, Device Port Label Patterns, and per-row manual device labels, and may append new I/O interfaces with the same allocation rules used during creation.
 
 Rack-mounted standard devices can be unassigned from their rack without deleting the device. This clears rack assignment and RU placement, preserves mount height, and keeps the device in the rack's location. Terminal blocks are not unassigned through this workflow.
 
-Terminal blocks are modeled as a device kind with fixed 1RU rack placement and matching rear/front port faces. TB creation does not create planned cables or reserve cable numbers. A TB front-to-front patch receives a category-default cable number when the connection is made.
+Terminal blocks are modeled as a device kind with fixed 1RU rack placement and matching rear/front port faces and single-channel connector types only. TB creation does not create planned cables or reserve cable numbers. A TB front-to-front patch receives a category-default cable number when the connection is made.
 
 Creating or clearing a crosspoint is a normal project edit and must keep the current device or terminal-block workspace selected. Only explicit project lifecycle replacement—New Project, Import Project, or Load Sample—returns navigation to the project summary and clears stale transient editor state.
 
@@ -180,13 +184,37 @@ Each port group has:
 - Planned cable creation flag.
 - Locked state.
 
-Generated ports must match the declared count.
+The form distinguishes physical connector quantity from total generated channels. Settings defines Single-channel (one channel) and Multi-channel (at least two) connector modes. Referenced mode/capacity is locked. Users may add D15, D47 or other names with the generic icon and a configured capacity. One eight-channel DB25 produces eight channel rows and, with planned numbering enabled, eight numbered cables; two produce sixteen.
+
+Channels share the interface category and may have distinct input/output/bidirectional directions. The interface summarizes a common direction or Mixed. Child channels identify their parent physical connector and channel ordinal; they do not represent additional fitted connector types. Wiring one channel leaves sibling channels available.
+
+Device and View diagrams show shared connector/fanout groups on each occupied side and separate numbered channel rows. Mixed connectors may span both sides using the same physical identity. Existing crosspoint pickers select target channels. Cable-table connector cells identify the shell and channel, such as `DB25 #1 / Ch 3`. No separate numbered trunk cable is created.
 
 New I/O interfaces default to `{I/O NAME}-{000}` Cable Label Patterns. A blank Device Port Label Pattern mirrors that cable-facing label; a separate pattern changes only the device-body presentation. `{0}` is unpadded, while `{00}` and `{000}` remain padded. Editing one device row freezes all current labels in that interface for independent manual editing; Reset to Pattern clears every override. Device label operations never alter `Port.label`, cable endpoints, cable tables, connectivity, or numbering.
 
 New Add/Edit Device interfaces derive their cable prefix from the selected category's `defaultCablePrefix`. Existing locked interfaces preserve their stored prefix.
 
+## Frames And Cards
+
+Settings > Frames stores editable project family names, initially openGear, LYNX, Evertz, Generic and Calrec modular I/O. Family IDs match exactly; Generic is not a wildcard. Referenced families cannot be deleted. A locked vendor collection is deferred.
+
+Add Frame provides Frame name/sub-name, Manufacturer, Model, Category, family, slot count, Location, Folder, optional mount height and the normal I/O tab for onboard network/reference/GPIO interfaces. The Frame workspace defaults to a numbered slot diagram showing assigned card names or Empty. Slot tiles have no connector drawings. Occupied slots offer Open Device and Unassign Card; empty slots offer compatible cards and validated assignment. The I/O tab shows the frame's own engineering diagram.
+
+Cards remain individually selectable devices with ordinary I/O workspaces, inspectors and View placements. Frame Card capability requires a family and positive consecutive slot span. Assignment validates family, frame identity, bounds and occupancy; existing cards can move atomically. Installed cards derive location/folder and effective rack context from their frame and consume no independent RU. Unassignment retains identity, wiring and current location/folder.
+
+Moving a frame or rack propagates card location/folder. Installed cards cannot be moved independently to another rack/folder/location. Occupied frames cannot be deleted; family/capacity edits must leave installed cards valid. Replacing a card never transfers wiring between identities. Frame cloning/template export, rear modules and backplanes remain deferred.
+
+## Physical Cable Types
+
+Settings > Cables has vertical category tabs. Users add named physical specifications such as Percon VK7 or Canare L 2.5 within a category. Every category has a protected General default for an unspecified cable specification; manufacturer need not be known. Names are unique within a category. Entries may be renamed; referenced entries cannot be deleted and category membership cannot change.
+
+The Cables workspace is the only assignment UI. Its Cable type column supports category-filtered editing for planned/connected records and normal column filtering; retired records retain read-only history. New allocations use General. Cable category and known endpoint categories must match, and connector types must be assigned to that category. Existing connector groups permit configured simple cross-connector connections such as BNC to Micro BNC. Cable types do not create connector compatibility or join categories.
+
+Type/category metadata follows the numbered cable record. The lower-number connection winner retains its type; the retired record retains its own choice. Disconnect and surviving-owner reset preserve these values. Type editing never changes numbering, ledger allocations, endpoints or Views. Length, electrical performance, manufacturer/part-number fields and installation management remain future extensions.
+
 ## Project Views
+
+The standard-device presentation/anchor rules below also include frame cards and frame-owned I/O. Frames use their ordinary I/O diagram in Views; names-only slots belong to the Frame workspace.
 
 A View is a named A4 or A3 portrait/landscape presentation canvas stored as a sibling collection on the project root. A new View defaults to A3 portrait, uses millimetre coordinates, and contains:
 
@@ -235,10 +263,12 @@ The numbering model includes:
 - A numbering ledger for allocated, skipped, and reserved numbers.
 - Cable records that reference a unique cable number.
 
-Cable numbers must be unique per project. New allocations use a three-digit minimum (`A-001`, `A-999`, `A-1000`); values grow naturally beyond three digits. Imported legacy four-or-more-digit numbers remain exact. Skipped gaps are reserved and cannot be reused, and ledger indices—not visual padding—control allocation safety.
+Cable numbers must be unique per project. New allocations use a three-digit minimum (`A-001`, `A-999`, `A-1000`); values grow naturally beyond three digits. Current-format stored numbers with four or more digits remain exact. Skipped gaps are reserved and cannot be reused, and ledger indices—not visual padding—control allocation safety.
 
 StudioWire IO v0.2 tracks planned cable numbers, direct device links, device/TB links, TB front-to-front patching, cable register/filtering, standard-device deletion, JSON import/export, resilient local persistence, and validation. Interactive rack, device, and TB views are generated in-app views over project data; they are distinct from future exported drawing documents and prewire packages.
 
 ## Explicit Exclusions
 
-The current app intentionally excludes View print/export, prewire export, Excel export, Bartender export, Visio export, authentication, and backend/database storage. Browser autosave is local only; startup recovery tries the active autosave key and known legacy keys, migrates the retained `0.2.8.25` baseline through the `0.2.9.00`, `0.2.9.01`, and `0.2.9.02` stages, and leaves the in-memory project exportable after autosave failure.
+The app excludes pin-level wiring, automatic pinout/electrical verification, numbered harness trunks, rear modules/backplanes, multi-channel TBs, frame cloning/template export, View print/export, prewire, Excel, Bartender, Visio, SVG/PDF document output, authentication and backend/database storage.
+
+Browser autosave is local-only and uses `studiowire.io.project.current`. Only current project `0.2.10.3` and template `0.4.0` formats are accepted; older formats are rejected and legacy keys are not read. Unsupported/corrupt active contents remain untouched. Access/read failures also pause writes. Recovery offers an exact original-content download when readable and requires explicit acknowledgement before replacing the stored record with the working project. New Project, Load Sample and Import preserve this guard. In-memory JSON export remains available after autosave failure.

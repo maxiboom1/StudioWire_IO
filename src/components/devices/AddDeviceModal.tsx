@@ -18,6 +18,7 @@ import { PortGroupEditor } from './PortGroupEditor';
 import { DeviceCollectionBrowser } from './DeviceCollectionBrowser';
 import { SubLocationSelect } from './SubLocationSelect';
 import { useAddDeviceForm } from './useAddDeviceForm';
+import { DeviceEquipmentFields } from './DeviceEquipmentFields';
 
 export function AddDeviceModal({
   initialLocationId,
@@ -25,12 +26,14 @@ export function AddDeviceModal({
   onCreated,
   sourceDevice,
   deviceTemplateRepository = bundledDeviceTemplateRepository,
+  kind = 'device',
 }: {
   initialLocationId: string | null;
   onClose: () => void;
   onCreated: (id: string) => void;
   sourceDevice?: Device | null;
   deviceTemplateRepository?: DeviceTemplateRepository;
+  kind?: 'device' | 'frame';
 }) {
   const { project, addDevice } = useProject();
   const confirm = useConfirmation();
@@ -41,6 +44,7 @@ export function AddDeviceModal({
     onCreated,
     project,
     sourceDevice,
+    kind,
   });
   const [expandedInterfaceIds, setExpandedInterfaceIds] = useState<Set<string>>(() => new Set());
   const [draggingInterfaceId, setDraggingInterfaceId] = useState<string | null>(null);
@@ -93,7 +97,7 @@ export function AddDeviceModal({
 
   return (
     <ModalFrame
-      title="Add Device"
+      title={kind === 'frame' ? 'Add Frame' : 'Add Device'}
       description={
         sourceDevice
           ? `Review the cloned details from ${sourceDevice.name}, then create a new device with fresh cable allocations.`
@@ -108,7 +112,7 @@ export function AddDeviceModal({
           tabs={[
             { id: 'general', label: 'General' },
             { id: 'io', label: 'I/O' },
-            { id: 'collection', label: 'Device Collection' },
+            ...(kind === 'frame' ? [] : [{ id: 'collection' as const, label: 'Device Collection' }]),
           ]}
           onTabChange={setActiveTab}
         />
@@ -116,9 +120,15 @@ export function AddDeviceModal({
           {activeTab === 'general' ? (
             <section className="modal-section device-modal-tab-panel">
               <div className="form-grid two">
+                <DeviceEquipmentFields
+                  device={form.device}
+                  project={project}
+                  onChange={form.setDevice}
+                  isFrame={kind === 'frame'}
+                />
                 <div className="form-field">
                   <FieldLabel helper="appear as device header" htmlFor="device-name">
-                    Device Name
+                    {kind === 'frame' ? 'Frame Name' : 'Device Name'}
                   </FieldLabel>
                   <Input
                     autoFocus
@@ -130,7 +140,7 @@ export function AddDeviceModal({
                 </div>
                 <div className="form-field">
                   <FieldLabel helper="appear as device 2nd line header" htmlFor="device-code">
-                    Device sub-name
+                    {kind === 'frame' ? 'Frame sub-name' : 'Device sub-name'}
                   </FieldLabel>
                   <Input
                     id="device-code"
@@ -199,6 +209,7 @@ export function AddDeviceModal({
                   <FieldLabel htmlFor="device-rack-size">Mount height (RU)</FieldLabel>
                   <Select
                     value={form.device.rackSizeRu ? String(form.device.rackSizeRu) : 'none'}
+                    disabled={form.device.equipmentType === 'frame_card'}
                     onValueChange={(value) =>
                       form.setDevice({ rackSizeRu: value === 'none' ? null : Number(value) })
                     }
@@ -275,7 +286,7 @@ export function AddDeviceModal({
             Cancel
           </Button>
           <Button disabled={form.validation.errors.length > 0} type="submit">
-            Create Device
+            {kind === 'frame' ? 'Create Frame' : 'Create Device'}
           </Button>
         </StandardModalFooter>
       </form>

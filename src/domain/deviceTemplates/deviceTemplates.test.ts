@@ -8,7 +8,7 @@ import type { DeviceTemplate } from './types';
 import { validateDeviceTemplateSource } from './templateValidation';
 
 const template: DeviceTemplate = {
-  templateSchemaVersion: '0.1.0',
+  templateSchemaVersion: '0.4.0',
   templateType: 'device',
   device: {
     name: 'Library Router',
@@ -17,6 +17,9 @@ const template: DeviceTemplate = {
     model: 'XR-16',
     categoryName: 'video',
     rackSizeRu: 2,
+    equipmentType: 'standalone',
+    frameTypeName: null,
+    slotSpan: 1,
   },
   ioInterfaces: [
     {
@@ -25,6 +28,10 @@ const template: DeviceTemplate = {
       categoryName: ' VIDEO ',
       connectorName: 'bnc',
       count: 2,
+      connectorCount: 2,
+      connectorMode: 'single',
+      channelsPerConnector: 1,
+      channelDirections: ['input', 'input'],
       portLabelPattern: '{I/O NAME}-{000}',
       devicePortLabelPattern: null,
       devicePortLabels: null,
@@ -36,6 +43,10 @@ const template: DeviceTemplate = {
       categoryName: 'Network',
       connectorName: 'RJ45',
       count: 1,
+      connectorCount: 1,
+      connectorMode: 'single',
+      channelsPerConnector: 1,
+      channelDirections: ['bidirectional'],
       portLabelPattern: 'CTRL-{000}',
       devicePortLabelPattern: null,
       devicePortLabels: null,
@@ -148,26 +159,22 @@ describe('device template collection domain', () => {
     for (const key of forbiddenKeys) {
       expect(json).not.toContain(`"${key}"`);
     }
-    expect(result.template?.templateSchemaVersion).toBe('0.2.0');
+    expect(result.template?.templateSchemaVersion).toBe('0.4.0');
     expect(result.template?.ioInterfaces[0]).toMatchObject({
       devicePortLabelPattern: '{0}',
       devicePortLabels: ['Body 1', 'Body 2', 'Body 3', 'Body 4'],
     });
   });
 
-  it('loads a real 0.1.0 shape as cable-label mirroring presentation data', () => {
-    const legacy = structuredClone(template) as unknown as Record<string, unknown>;
-    for (const item of legacy.ioInterfaces as Array<Record<string, unknown>>) {
-      delete item.devicePortLabelPattern;
-      delete item.devicePortLabels;
-    }
+  it('rejects unsupported legacy template formats without rewriting the caller', () => {
+    const legacy = { ...structuredClone(template), templateSchemaVersion: '0.1.0' };
+    const before = JSON.stringify(legacy);
     const result = validateDeviceTemplateSource({
       path: 'collections/devices/Example Systems/Video/XR-16/xr-16.studiowire-device.json',
       value: legacy,
     });
-    expect(result.issues).toEqual([]);
-    expect(result.template?.templateSchemaVersion).toBe('0.2.0');
-    expect(result.template?.ioInterfaces.every((item) => item.devicePortLabelPattern === null)).toBe(true);
-    expect(result.template?.ioInterfaces.every((item) => item.devicePortLabels === null)).toBe(true);
+    expect(result.template).toBeNull();
+    expect(result.issues.length).toBeGreaterThan(0);
+    expect(JSON.stringify(legacy)).toBe(before);
   });
 });

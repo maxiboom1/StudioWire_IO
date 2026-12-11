@@ -4,6 +4,8 @@ import type { Device, ProjectRoot, ViewLineEndpoint } from '../../domain/types';
 import { ConnectorIcon } from '../common/ConnectorIcon';
 import { CrosspointPicker } from '../connections/CrosspointPicker';
 import { buildDevicePresentationModel, type DevicePortPresentation } from './devicePresentationModel';
+import { GroupedConnectorFanout } from './GroupedConnectorFanout';
+import { DEVICE_DIAGRAM_FANOUT_WIDTH_PX } from '../../domain/viewGeometry';
 
 export interface DeviceDiagramViewLineAnchors {
   placementId: string;
@@ -38,7 +40,10 @@ export function DeviceDiagram({
 }) {
   const model = useMemo(() => buildDevicePresentationModel(project, device), [device, project]);
   const rowIndexes = Array.from({ length: model.rowCount }, (_, index) => index);
-  const diagramStyle = { '--device-port-rows': model.rowCount } as CSSProperties;
+  const diagramStyle = {
+    '--device-port-rows': model.rowCount,
+    '--device-fanout-width': `${DEVICE_DIAGRAM_FANOUT_WIDTH_PX}px`,
+  } as CSSProperties;
 
   const diagram = (
     <div
@@ -47,6 +52,7 @@ export function DeviceDiagram({
       style={diagramStyle}
     >
       <div className="device-line-column device-line-column-left" aria-label="Input cable rows">
+        <GroupedConnectorFanout rows={model.rows} side="left" />
         <div className="device-line-header-spacer" />
         {rowIndexes.map((index) => (
           <CableLineRow
@@ -74,6 +80,7 @@ export function DeviceDiagram({
         ))}
       </div>
       <div className="device-line-column device-line-column-right" aria-label="Output cable rows">
+        <GroupedConnectorFanout rows={model.rows} side="right" />
         <div className="device-line-header-spacer" />
         {rowIndexes.map((index) => (
           <CableLineRow
@@ -113,6 +120,15 @@ function DevicePortLabel({
 }
 
 function DevicePortAnchor({ row }: { row: DevicePortPresentation }) {
+  if (row.physicalConnector)
+    return (
+      <span
+        className="multi-channel-ordinal"
+        title={`${row.physicalConnector.label} / Channel ${row.port.channelIndex}`}
+      >
+        {row.port.channelIndex}
+      </span>
+    );
   return (
     <ConnectorIcon className="device-port-anchor" color={row.accentColor} decorative iconKey={row.iconKey} />
   );
@@ -172,7 +188,10 @@ function CableLineRow({
   ) : null;
 
   return (
-    <div className={`device-wire-row device-wire-row-${side}`} style={rowStyle}>
+    <div
+      className={`device-wire-row device-wire-row-${side}${row.physicalConnector ? ' is-multi-channel' : ''}${inlineMarker ? ' has-inline-terminal-block' : ''}`}
+      style={rowStyle}
+    >
       {side === 'input' ? (
         <>
           {secondaryPoint ?? primaryPoint}

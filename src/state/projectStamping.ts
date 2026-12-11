@@ -24,6 +24,12 @@ export function stampProject(
 ): ProjectRoot {
   const timestamp = dependencies.nowIso();
 
+  const entry = createChangeLogEntry(message, timestamp, dependencies);
+  const usedIds = new Set(project.changeLog.map((item) => item.id));
+  const baseId = entry.id;
+  let suffix = 2;
+  while (usedIds.has(entry.id)) entry.id = `${baseId}-${suffix++}`;
+
   return {
     ...project,
     project: {
@@ -31,7 +37,7 @@ export function stampProject(
       updatedAt: timestamp,
       updatedBy: 'local',
     },
-    changeLog: [...project.changeLog, createChangeLogEntry(message, timestamp, dependencies)],
+    changeLog: [...project.changeLog, entry],
   };
 }
 

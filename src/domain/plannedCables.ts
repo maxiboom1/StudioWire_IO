@@ -1,4 +1,5 @@
 import { formatCableNumber } from './cableNumbers';
+import { generalCableTypeId } from './cableTypes';
 import { makeId } from './id';
 import type { Cable, CableStatus, Endpoint, Port } from './types';
 
@@ -13,6 +14,7 @@ export function createPlannedCableForPort(
   prefix: string,
   index: number,
   status: CableStatus = 'planned',
+  cableTypeId: string = generalCableTypeId(port.categoryId),
 ): Cable {
   const cableNumber = formatCableNumber(prefix, index);
   const portEndpoint: Endpoint = {
@@ -23,6 +25,8 @@ export function createPlannedCableForPort(
   const isInput = port.direction === 'input';
 
   return {
+    categoryId: port.categoryId,
+    cableTypeId,
     id: makeId('cable', cableNumber),
     number: cableNumber,
     prefix,
@@ -42,9 +46,16 @@ export function createPlannedCablesForPorts(
   prefix: string,
   firstCableNumber: number,
   status: CableStatus = 'planned',
+  getCableTypeId: (categoryId: string) => string = generalCableTypeId,
 ): Cable[] {
   return ports.map((port, offset) =>
-    createPlannedCableForPort(port, prefix, firstCableNumber + offset, status),
+    createPlannedCableForPort(
+      port,
+      prefix,
+      firstCableNumber + offset,
+      status,
+      getCableTypeId(port.categoryId),
+    ),
   );
 }
 
@@ -53,8 +64,9 @@ export function createLinkedPlannedCablesForPorts(
   prefix: string,
   firstCableNumber: number,
   status: CableStatus = 'planned',
+  getCableTypeId: (categoryId: string) => string = generalCableTypeId,
 ): { ports: Port[]; cables: Cable[] } {
-  const cables = createPlannedCablesForPorts(ports, prefix, firstCableNumber, status);
+  const cables = createPlannedCablesForPorts(ports, prefix, firstCableNumber, status, getCableTypeId);
   const cableIdsByPortId = new Map<string, string>();
 
   for (const cable of cables) {

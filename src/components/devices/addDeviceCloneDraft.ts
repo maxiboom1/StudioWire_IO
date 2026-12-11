@@ -27,6 +27,11 @@ export function createClonedAddDeviceDraft(
       categoryId: group.categoryId,
       connectorTypeId: group.connectorTypeId,
       count: group.count,
+      connectorCount: group.connectorCount,
+      channelDirections: project.ports
+        .filter((port) => port.portGroupId === group.id)
+        .sort((a, b) => a.index - b.index)
+        .map((port) => port.direction),
       portLabelPattern: group.portLabelPattern,
       devicePortLabelPattern: group.devicePortLabelPattern,
       devicePortLabels:
@@ -48,6 +53,11 @@ export function createClonedAddDeviceDraft(
       code: sourceDevice.code ?? '',
       manufacturer: sourceDevice.manufacturer ?? '',
       model: sourceDevice.model ?? '',
+      kind: sourceDevice.kind === 'frame' ? 'frame' : 'device',
+      equipmentType: sourceDevice.equipmentType,
+      frameTypeId: sourceDevice.frameTypeId,
+      slotCount: sourceDevice.slotCount,
+      slotSpan: sourceDevice.slotSpan,
       categoryId: sourceDevice.categoryId,
       locationId: sourceDevice.locationId,
       subLocationId: normalizeSubLocationForLocation(

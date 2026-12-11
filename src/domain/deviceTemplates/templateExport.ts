@@ -58,10 +58,17 @@ export function exportDeviceTemplate(project: ProjectRoot, device: Device): Devi
     return [
       {
         name: group.name,
-        direction: group.direction as 'input' | 'output' | 'bidirectional',
+        direction: group.direction,
         categoryName: category.name,
         connectorName: connector.name,
         count: group.count,
+        connectorCount: group.connectorCount,
+        connectorMode: connector.mode,
+        channelsPerConnector: connector.channelCount,
+        channelDirections: project.ports
+          .filter((port) => port.portGroupId === group.id)
+          .sort((a, b) => a.index - b.index)
+          .map((port) => port.direction),
         portLabelPattern: group.portLabelPattern,
         devicePortLabelPattern: group.devicePortLabelPattern,
         devicePortLabels: getManualDevicePortLabels(
@@ -91,6 +98,11 @@ export function exportDeviceTemplate(project: ProjectRoot, device: Device): Devi
       model,
       categoryName: primaryCategory.name,
       rackSizeRu: device.rackSizeRu,
+      equipmentType: device.equipmentType,
+      frameTypeName: device.frameTypeId
+        ? (project.settings.frameTypes.find((item) => item.id === device.frameTypeId)?.name ?? null)
+        : null,
+      slotSpan: device.slotSpan,
     },
     ioInterfaces,
   };

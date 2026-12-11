@@ -6,6 +6,8 @@ const SETTINGS_TABS: Array<{ id: SettingsTab; label: string }> = [
   { id: 'connectors', label: 'Connectors' },
   { id: 'categories', label: 'Categories' },
   { id: 'groups', label: 'Connector Groups' },
+  { id: 'frames', label: 'Frames' },
+  { id: 'cables', label: 'Cables' },
 ];
 
 export function SettingsTabs({

@@ -2,14 +2,11 @@ import { importProjectJsonText, type ProjectImportResult } from '../domain/proje
 import type { ProjectRoot } from '../domain/types';
 
 export const ACTIVE_STORAGE_KEY = 'studiowire.io.project.current';
-export const LEGACY_STORAGE_KEYS = [
-  'studiowire.io.project.v0.2.7',
-  'studiowire.io.project.v0.2.6',
-  'studiowire.io.project.v0.2.5',
-  'studiowire.io.project.v0.1',
-] as const;
-
-export const STORAGE_RECOVERY_KEYS = [ACTIVE_STORAGE_KEY, ...LEGACY_STORAGE_KEYS] as const;
+export interface StoredProjectRecovery {
+  key: string;
+  raw: string | null;
+  message: string;
+}
 
 export interface BrowserStorageLike {
   getItem(key: string): string | null;
@@ -24,6 +21,7 @@ export interface StorageRecoveryResult {
   key: string | null;
   errors: Array<{ key: string; message: string }>;
   removedViewLineCount: number;
+  recovery?: StoredProjectRecovery;
 }
 
 export function getBrowserStorage(): StorageAccessResult {
@@ -42,36 +40,33 @@ export function getBrowserStorage(): StorageAccessResult {
 }
 
 export function restoreStoredProject(storage: BrowserStorageLike): StorageRecoveryResult {
-  const errors: Array<{ key: string; message: string }> = [];
-
-  for (const key of STORAGE_RECOVERY_KEYS) {
-    const readResult = safeGetItem(storage, key);
-
-    if (!readResult.ok) {
-      errors.push({ key, message: readResult.message });
-      continue;
-    }
-
-    if (!readResult.value) {
-      continue;
-    }
-
-    const importResult = importProjectJsonText(readResult.value);
-
-    if (importResult.ok) {
-      return {
-        project: importResult.project,
-        key,
-        errors,
-        removedViewLineCount: importResult.removedViewLineCount,
-      };
-    }
-
-    errors.push({ key, message: importResult.error });
-    safeRemoveItem(storage, key);
+  const readResult = safeGetItem(storage, ACTIVE_STORAGE_KEY);
+  if (!readResult.ok) {
+    return rejectedRecovery(null, readResult.message);
   }
+  if (readResult.value === null) {
+    return { project: null, key: null, errors: [], removedViewLineCount: 0 };
+  }
+  const importResult = importProjectJsonText(readResult.value);
+  if (!importResult.ok) {
+    return rejectedRecovery(readResult.value, importResult.error);
+  }
+  return {
+    project: importResult.project,
+    key: ACTIVE_STORAGE_KEY,
+    errors: [],
+    removedViewLineCount: 0,
+  };
+}
 
-  return { project: null, key: null, errors, removedViewLineCount: 0 };
+function rejectedRecovery(raw: string | null, message: string): StorageRecoveryResult {
+  return {
+    project: null,
+    key: null,
+    errors: [{ key: ACTIVE_STORAGE_KEY, message }],
+    removedViewLineCount: 0,
+    recovery: { key: ACTIVE_STORAGE_KEY, raw, message },
+  };
 }
 
 export function saveStoredProject(

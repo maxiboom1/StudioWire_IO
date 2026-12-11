@@ -75,6 +75,12 @@ describe('project behavior characterization', () => {
       },
       {
         severity: 'error',
+        code: 'connector-topology-count-mismatch',
+        objectType: 'portGroup',
+        objectId: 'port-group-router-outputs',
+      },
+      {
+        severity: 'error',
         code: 'port-group-count-mismatch',
         objectType: 'portGroup',
         objectId: 'port-group-router-outputs',

@@ -1,4 +1,4 @@
-export type SettingsTab = 'project' | 'connectors' | 'categories' | 'groups';
+export type SettingsTab = 'project' | 'connectors' | 'categories' | 'groups' | 'cables' | 'frames';
 
 export interface ProjectInfoFormValue {
   name: string;

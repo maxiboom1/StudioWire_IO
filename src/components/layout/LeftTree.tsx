@@ -32,6 +32,7 @@ export function LeftTree({
   onAddLocation,
   onAddRack,
   onAddDevice,
+  onAddFrame,
   onCloneDevice,
   onEditDevice,
   onEditTerminalBlock,
@@ -45,6 +46,7 @@ export function LeftTree({
   onAddLocation: () => void;
   onAddRack: (locationId: string) => void;
   onAddDevice: (locationId: string) => void;
+  onAddFrame?: (locationId: string) => void;
   onCloneDevice: (deviceId: string) => void;
   onEditDevice: (deviceId: string) => void;
   onEditTerminalBlock: (deviceId: string) => void;
@@ -153,6 +155,7 @@ export function LeftTree({
                         isSubLocationOpen={collapsedTree.isOpen}
                         key={branch.location.id}
                         onAddDevice={onAddDevice}
+                        onAddFrame={onAddFrame}
                         onAddSubLocation={handleAddSubLocation}
                         onCloneDevice={onCloneDevice}
                         onEditDevice={onEditDevice}

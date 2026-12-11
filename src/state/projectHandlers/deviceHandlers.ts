@@ -1,4 +1,5 @@
 import { stampProject } from '../projectStamping';
+import { getFrameDeviceError, syncFrameCardLocations } from '../../domain/frameOperations';
 import { normalizeSubLocationForLocation } from '../../domain/subLocations';
 import type { ProjectState } from '../projectTypes';
 import { createDeviceInProject, createTerminalBlockInProject } from '../projectDeviceCommands';
@@ -102,9 +103,12 @@ export function handleUpdateDevice(
     }
   }
 
+  const frameError = getFrameDeviceError(state.project, { ...currentDevice, ...action.payload.updates });
+  if (frameError) return { ...state, statusMessage: frameError, importError: null };
+
   return {
     project: stampProject(
-      {
+      syncFrameCardLocations({
         ...state.project,
         devices: state.project.devices.map((device) => {
           if (device.id !== action.payload.id) {
@@ -120,12 +124,24 @@ export function handleUpdateDevice(
               : action.payload.updates.locationId;
           const subLocationId = normalizeSubLocationForLocation(
             state.project,
-            action.payload.updates.subLocationId ?? device.subLocationId,
+            action.payload.updates.subLocationId === undefined
+              ? device.subLocationId
+              : action.payload.updates.subLocationId,
             locationId,
           );
 
           return {
             ...device,
+            equipmentType: action.payload.updates.equipmentType ?? device.equipmentType,
+            frameTypeId:
+              action.payload.updates.frameTypeId === undefined
+                ? device.frameTypeId
+                : action.payload.updates.frameTypeId,
+            slotCount:
+              action.payload.updates.slotCount === undefined
+                ? device.slotCount
+                : action.payload.updates.slotCount,
+            slotSpan: action.payload.updates.slotSpan ?? device.slotSpan,
             name: action.payload.updates.name,
             ...(device.kind === 'terminal_block'
               ? {}
@@ -141,7 +157,7 @@ export function handleUpdateDevice(
             updatedAt: context.dependencies.nowIso(),
           };
         }),
-      },
+      }),
       `Device updated: ${action.payload.id}`,
       context.dependencies,
     ),

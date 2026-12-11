@@ -10,9 +10,10 @@ import {
   isConnectorAssignedToCategory,
 } from '../../domain/connectorCompatibility';
 import { isHexColor } from '../../domain/colors';
+import { resolveConnectorTopology, summarizeChannelDirections } from '../../domain/connectorTopology';
 import { DEFAULT_IO_PORT_LABEL_PATTERN } from '../../domain/portLabels';
 import { findProjectItemNameConflict, formatProjectItemNameConflict } from '../../domain/projectItemNames';
-import type { ProjectRoot } from '../../domain/types';
+import type { PortDirection, ProjectRoot } from '../../domain/types';
 import type { DeviceDraft, DevicePortGroupDraft } from '../../state/projectTypes';
 import type { AddDeviceInput } from '../../state/projectContextTypes';
 import type { AddDeviceLocalIdFactory } from './addDeviceLocalIds';
@@ -40,6 +41,11 @@ export function createInitialDeviceDraft(
     code: '',
     manufacturer: '',
     model: '',
+    kind: 'device',
+    equipmentType: 'standalone',
+    frameTypeId: null,
+    slotCount: null,
+    slotSpan: 1,
     categoryId: firstCategory?.id ?? '',
     locationId: initialLocationId ?? project.locations[0]?.id ?? '',
     subLocationId: null,
@@ -162,7 +168,34 @@ export function updatePortGroupDrafts(
         return group;
       }
 
-      return { ...group, ...updates };
+      const next = { ...group, ...updates };
+      const previousConnector = project.settings.connectorTypes.find(
+        (item) => item.id === group.connectorTypeId,
+      );
+      const connector = project.settings.connectorTypes.find((item) => item.id === next.connectorTypeId);
+      const channels = connector?.mode === 'multi' ? connector.channelCount : 1;
+      if (updates.connectorTypeId !== undefined && updates.connectorTypeId !== group.connectorTypeId) {
+        const previousChannels = previousConnector?.mode === 'multi' ? previousConnector.channelCount : 1;
+        next.connectorCount = group.connectorCount ?? Number(group.count) / previousChannels;
+        next.count = next.connectorCount * channels;
+      }
+      if (next.count !== '' && next.devicePortLabels && next.devicePortLabels.length !== Number(next.count)) {
+        next.devicePortLabels = null;
+      }
+      if (
+        (connector?.mode === 'multi' || group.channelDirections) &&
+        next.count !== '' &&
+        Number(next.count) > 0
+      ) {
+        const defaultDirection: PortDirection = next.direction === 'mixed' ? 'bidirectional' : next.direction;
+        next.channelDirections = Array.from({ length: Number(next.count) }, (_, index) =>
+          updates.direction && updates.direction !== 'mixed'
+            ? defaultDirection
+            : (next.channelDirections?.[index] ?? defaultDirection),
+        );
+        next.direction = summarizeChannelDirections(next.channelDirections);
+      }
+      return next;
     }),
   );
 }
@@ -375,12 +408,14 @@ export function getAddDeviceValidation(
     errors.push('Device location is required.');
   }
 
-  if (portGroups.length === 0) {
+  if (portGroups.length === 0 && device.kind !== 'frame') {
     errors.push('At least one I/O interface is required.');
   }
 
   for (const group of portGroups) {
     const count = Number(group.count);
+    const topology = resolveConnectorTopology(project.settings, { ...group, count });
+    errors.push(...topology.errors.map((error) => `${group.name}: ${error}`));
     const hasValidCount = Number.isSafeInteger(count) && count > 0;
 
     if (!group.name.trim()) {
@@ -475,7 +510,7 @@ export function createAddDeviceCommandInput(
       code: deviceSubLabel,
       role: '',
       labelPrefix: effectiveLabelPrefix,
-      mountType: 'virtual',
+      mountType: device.equipmentType === 'frame_card' ? 'non_rack' : 'virtual',
       rackId: null,
       rackSizeRu: device.rackSizeRu,
       rackBottomRu: null,

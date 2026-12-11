@@ -31,10 +31,17 @@ export function deleteTerminalBlockFromProject(project: ProjectRoot, deviceId: s
   return deleteDeviceRecordFromProject(project, deviceId, 'terminal_block');
 }
 
+export function deleteFrameFromProject(project: ProjectRoot, deviceId: string): DeleteDeviceResult {
+  if (project.devices.some((device) => device.frameId === deviceId)) {
+    return { ok: false, error: 'Frame deletion blocked: unassign installed cards first.' };
+  }
+  return deleteDeviceRecordFromProject(project, deviceId, 'frame');
+}
+
 function deleteDeviceRecordFromProject(
   project: ProjectRoot,
   deviceId: string,
-  expectedKind: 'device' | 'terminal_block',
+  expectedKind: 'device' | 'terminal_block' | 'frame',
 ): DeleteDeviceResult {
   const device = project.devices.find((candidate) => candidate.id === deviceId);
 

@@ -39,69 +39,49 @@ class MemoryStorage implements BrowserStorageLike {
 }
 
 describe('projectStorage recovery', () => {
-  it('restores a current-schema fallback when current storage is corrupt', () => {
+  it('restores the current active record without modifying it', () => {
     const storage = new MemoryStorage();
-    storage.values.set(ACTIVE_STORAGE_KEY, '{');
+    const raw = JSON.stringify(sampleProject);
+    storage.values.set(ACTIVE_STORAGE_KEY, raw);
+    const result = restoreStoredProject(storage);
+    expect(result.project?.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
+    expect(result.key).toBe(ACTIVE_STORAGE_KEY);
+    expect(result.recovery).toBeUndefined();
+    expect(storage.values.get(ACTIVE_STORAGE_KEY)).toBe(raw);
+  });
+
+  it.each(['{', '', '  { "schemaVersion": "0.2.9.10" }  '])(
+    'preserves rejected raw bytes exactly: %s',
+    (raw) => {
+      const storage = new MemoryStorage();
+      storage.values.set(ACTIVE_STORAGE_KEY, raw);
+      const result = restoreStoredProject(storage);
+      expect(result.project).toBeNull();
+      expect(result.recovery?.raw).toBe(raw);
+      expect(storage.values.get(ACTIVE_STORAGE_KEY)).toBe(raw);
+    },
+  );
+
+  it('does not restore or modify legacy storage keys', () => {
+    const storage = new MemoryStorage();
     storage.values.set('studiowire.io.project.v0.2.7', JSON.stringify(sampleProject));
-
-    const result = restoreStoredProject(storage);
-
-    expect(result.project?.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-    expect(result.key).toBe('studiowire.io.project.v0.2.7');
+    const before = new Map(storage.values);
+    expect(restoreStoredProject(storage).project).toBeNull();
+    expect(storage.values).toEqual(before);
   });
 
-  it('migrates a 0.2.8.25 project from the active autosave key', () => {
-    const storage = new MemoryStorage();
-    const legacyProject = structuredClone(sampleProject) as any;
-    legacyProject.schemaVersion = '0.2.8.25';
-    delete legacyProject.views;
-    storage.values.set(ACTIVE_STORAGE_KEY, JSON.stringify(legacyProject));
-
-    const result = restoreStoredProject(storage);
-
-    expect(result.key).toBe(ACTIVE_STORAGE_KEY);
-    expect(result.project?.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-    expect(result.project?.views).toEqual([]);
+  it('does not write or delete rejected data even when storage writes fail', () => {
+    const storage = new MemoryStorage({ setItem: new Error('quota'), removeItem: new Error('blocked') });
+    storage.values.set(ACTIVE_STORAGE_KEY, '{');
+    expect(restoreStoredProject(storage).recovery?.raw).toBe('{');
+    expect(storage.values.get(ACTIVE_STORAGE_KEY)).toBe('{');
   });
 
-  it('reports legacy View-line removal while keeping the active storage key', () => {
-    const storage = new MemoryStorage();
-    const legacyProject = structuredClone(sampleProject) as any;
-    legacyProject.schemaVersion = '0.2.9.04';
-    legacyProject.views = [
-      {
-        id: 'legacy-view',
-        name: 'Legacy',
-        description: '',
-        pageSize: 'a3',
-        orientation: 'portrait',
-        placements: [],
-        lines: [
-          {
-            id: 'old-line',
-            from: { placementId: 'a', side: 'right', offset: 0.5 },
-            to: { placementId: 'b', side: 'left', offset: 0.5 },
-            label: '',
-            waypoints: [],
-          },
-        ],
-        annotations: [],
-      },
-    ];
-    storage.values.set(ACTIVE_STORAGE_KEY, JSON.stringify(legacyProject));
-    const result = restoreStoredProject(storage);
-    expect(result.key).toBe(ACTIVE_STORAGE_KEY);
-    expect(result.removedViewLineCount).toBe(1);
-    expect(result.project?.views[0].lines).toEqual([]);
-  });
-
-  it('handles thrown getItem and removeItem operations without crashing recovery', () => {
+  it('reports read failure as a recovery condition with unavailable raw contents', () => {
     const storage = new MemoryStorage({ getItem: new Error('blocked') });
-
     const result = restoreStoredProject(storage);
-
     expect(result.project).toBeNull();
-    expect(result.errors.length).toBeGreaterThan(0);
+    expect(result.recovery).toEqual({ key: ACTIVE_STORAGE_KEY, raw: null, message: 'blocked' });
   });
 
   it('reports quota failures during autosave without mutating in-memory project data', () => {

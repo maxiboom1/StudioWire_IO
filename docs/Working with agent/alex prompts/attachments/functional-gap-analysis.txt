@@ -1,0 +1,459 @@
+# **StudioWire IO — Functional gap analysis**
+
+**Current version: 0.2.9.10 | Branch: master**
+
+Your memory is correct. Multi-channel physical connectors and modular equipment frames are the two major missing pieces of the **core equipment and connectivity data model**.
+
+However, they are not the only remaining functional gaps.
+
+I found confirmation of both in our October project review and in the original conversation you saved from the other AI agent. I also recovered several other requirements that are still relevant, particularly cable specifications, connection workflow improvements and engineering exports.&#x20;
+
+New Text Document (2).txt
+
+StudioWire_IO_Restart_Review\.html
+
+
+
+An important distinction for this review is between:
+
+- **Core engineering functionality** — what the application can correctly represent.
+- **Operational functionality** — how efficiently an engineer can work with it.
+- **Production deliverables** — what the application can generate for installers, technicians and customers.
+- **Future extensions** — functionality that is desirable but not essential for the first usable product.
+
+## **1. Core engineering model — missing functionality**
+
+### **1.1. Composite physical connectors and multicore cables**
+
+Critical — missing
+
+DB25 already exists in the connector catalog, including its graphical icon. However, it exists only as a connector **type**, without any understanding of the individual signals carried by one physical connector.
+
+Currently, the application effectively models:
+
+`One port → One cable endpoint`
+
+It needs to be capable of representing situations like this:
+
+Example: one physical DB25 connector carrying eight balanced analog audio channels through a breakout harness.
+
+The required functionality should eventually cover DB9, DB15, DB25, proprietary multipin connectors, audio breakout cables, AES connections and GPI/GPO connectors.
+
+The main architectural questions are:
+
+- How physical connectors contain logical signal channels.
+- How channels map to pins.
+- How breakout assemblies are represented.
+- How individual branches receive cable numbers.
+- How connector compatibility and channel compatibility are validated independently.
+- How these connections appear in device drawings and cable registers.
+
+**Code evidence:** [`types.ts`](https://github.com/maxiboom1/StudioWire_IO/blob/master/src/domain/types.ts?utm_source=chatgpt.com), [`plannedCables.ts`](https://github.com/maxiboom1/StudioWire_IO/blob/master/src/domain/plannedCables.ts?utm_source=chatgpt.com).
+
+The current `Port`, `PortGroup`, `Cable` and `Endpoint` structures cannot fully represent these relationships. Simply adding more connector types to Settings will not solve the problem.
+
+This is a significant architectural development stage.
+
+### **1.2. Frames, chassis and modular devices**
+
+Critical — missing
+
+This is the second major structural limitation you remembered.
+
+The current hierarchy effectively supports locations, folders, racks and devices, but not equipment containing other equipment.
+
+**Current model**
+
+&#x20;Location
+
+&#x20;Rack
+
+&#x20;Device
+
+&#x20;Ports
+
+**Required model**
+
+&#x20;Location
+
+&#x20;Rack
+
+&#x20;Frame
+
+&#x20;Slot / Card
+
+&#x20;Ports
+
+Examples from actual broadcast installations include Ross openGear OGX frames, LYNX Technik modular frames, Evertz modular frames and modular router chassis.
+
+The model needs to account for slot capacity, card placement, slot occupancy, rear connector modules, individual card I/O, frame-level I/O and rack elevation representation.
+
+Importantly, replacing or moving a card must have well-defined consequences for existing wiring.
+
+**Code evidence:** The current `DeviceKind` supports exactly two values:
+
+```
+'device' | 'terminal_block'
+```
+
+There is no frame, slot, card or parent-device relationship in the current data model.
+
+### **1.3. Physical cable types**
+
+Important — missing
+
+This is the third core modeling gap, which was also explicitly mentioned in the October review.
+
+Currently, StudioWire knows the signal category, connectors, cable number, endpoints and connection status. It does not know which actual cable should be installed.
+
+For example:
+
+| Signal       | Connectors      | Physical cable          |
+| ------------ | --------------- | ----------------------- |
+| SDI          | BNC → BNC       | Belden 1694A            |
+| SDI          | BNC → Micro BNC | Belden 1855A            |
+| Analog audio | XLR → XLR       | Shielded audio pair     |
+| Network      | RJ45 → RJ45     | CAT6A                   |
+| Fiber        | LC → LC         | OS2 duplex              |
+| Analog audio | DB25 → 8 XLR    | Multicore audio harness |
+
+The third column cannot currently be represented as a dedicated cable property.
+
+I would consider introducing a configurable **Cable Type catalog** in Settings, similar to the existing connector catalog.
+
+Additional properties worth considering are cable length, manufacturer, part number, cable color and installation notes. Those are my proposed extensions, rather than previously finalized requirements.
+
+This is especially important before implementing Excel exports, prewire lists and cable material calculations.
+
+## **2. Other engineering limitations**
+
+During the documentation and code review, I identified several smaller limitations that should not be forgotten.
+
+| Functionality                    | Current limitation                                                                                | Importance  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- | ----------- |
+| Existing I/O editing             | Cannot freely change existing interface count, direction or connector type                        | High        |
+| External endpoints / tie-lines   | Endpoint types exist in the model, but a complete external connection workflow is not established | Medium–high |
+| Unnumbered port connections      | At least one port normally needs a planned cable allocation before connecting                     | Medium      |
+| Terminal block flexibility       | Fixed 1RU, matching front/rear connectors and channel counts                                      | Medium      |
+| Rack accessories                 | No dedicated general-purpose model for brush panels, shelves, blank panels and similar items      | Medium      |
+| Engineering undo/redo            | Undo/redo exists for Views, not for underlying wiring operations                                  | Medium      |
+| Physical connector compatibility | Category and connector-type compatibility exists, but not pinout/channel-level compatibility      | High        |
+
+Some of these limitations were deliberate decisions to protect cable-numbering integrity. They are not necessarily bugs, but they restrict real engineering workflows.
+
+For example, if you discover that a device actually has eight outputs instead of four, editing the existing interface topology is restricted. You can append a new interface, but not freely restructure the existing one.
+
+Source: [Product specification](https://github.com/maxiboom1/StudioWire_IO/blob/master/docs/specifications/PRODUCT_SPEC.md?utm_source=chatgpt.com), [Data model](https://github.com/maxiboom1/StudioWire_IO/blob/master/docs/specifications/DATA_MODEL.md?utm_source=chatgpt.com), [Connection logic](https://github.com/maxiboom1/StudioWire_IO/blob/master/src/domain/connections.ts?utm_source=chatgpt.com).
+
+## **3. Daily engineering workflow**
+
+This was one of your main concerns in the original October conversation.
+
+You specifically mentioned the inconvenience of repeatedly performing connections through multiple clicks. The earlier agent recommended prioritizing this because connection creation is probably the most frequently repeated operation in the entire application.&#x20;
+
+New Text Document (2).txt
+
+
+
+### **Connection workflow improvements**
+
+Partially implemented
+
+The existing crosspoint picker works, including searching, connector compatibility filtering, connecting, disconnecting and displaying terminal-block chains.
+
+However, the code still uses individual port selection through a hierarchical picker.
+
+Potential improvements worth discussing:
+
+- A Dante-style connection matrix.
+- Batch connection of sequential ports.
+- Connecting selected groups of inputs and outputs.
+- Faster access to recently used destination devices.
+- Drag-and-drop connection creation.
+- Keyboard shortcuts for repetitive wiring operations.
+
+Imagine connecting 32 SDI outputs to 32 router inputs through terminal blocks. This should ideally be a few operations, rather than dozens of individual crosspoint selections.
+
+Concept: Connection matrix
+
+8 of 8 connections created
+
+ClearConnect 1:1
+
+Interactive concept only — not an implemented StudioWire feature.
+
+The exact implementation approach has not yet been decided. But the requirement itself remains valid.
+
+## **4. Cables table and prewire functionality**
+
+Incomplete
+
+The existing Cables workspace currently provides eight fixed data columns:
+
+| Current columns | Potential missing columns |
+| --------------- | ------------------------- |
+| Cable number    | Cable type                |
+| Side A label    | Length                    |
+| Side B label    | Manufacturer              |
+| Location A      | Rack A / RU               |
+| Location B      | Rack B / RU               |
+| Connector A     | Installation status       |
+| Connector B     | Technician notes          |
+| Status          | Custom project fields     |
+
+Filtering already exists. Custom columns, physical cable specifications and Excel export are not implemented.
+
+The missing functionality here is not simply an export button. Ideally, the Cables workspace should become a complete installation-management table.
+
+For example, an engineer could filter all audio cables going from the CAR to Control Room 1, select the relevant columns and generate a prewire package for the installation team.
+
+You explicitly discussed improving this table in the saved conversation. It remains an open requirement.
+
+Source: [`cableRows.ts`](https://github.com/maxiboom1/StudioWire_IO/blob/master/src/components/cables/cableRows.ts?utm_source=chatgpt.com).
+
+## **5. Drawing and document generation**
+
+Missing — planned v0.3
+
+The current View editor is relatively advanced. We have already implemented a significant amount of drawing functionality, including orthogonal routing, manual bends, labels, device placement, undo/redo, snapping and A3/A4 page layouts.
+
+However, we still cannot produce the final documents required for a real project.
+
+| Deliverable                  | Status             |
+| ---------------------------- | ------------------ |
+| A3/A4 drawing editor         | Implemented        |
+| Multi-device drawings        | Implemented        |
+| Rack elevation drawings      | Implemented in-app |
+| Drawing title blocks         | Missing            |
+| Printing                     | Missing            |
+| PDF drawing book             | Missing            |
+| SVG export                   | Missing            |
+| Visio export                 | Missing            |
+| Excel cable register         | Missing            |
+| Prewire package              | Missing            |
+| BarTender cable label export | Missing            |
+
+All these exclusions are explicitly documented in the current roadmap and acceptance specification.
+
+One important detail: **View lines are presentation-only.** Drawing a line between two devices does not create an engineering connection.
+
+This is the current intentional architecture, replacing the earlier proposal to automatically draw selected live connections.
+
+Sources: [ROADMAP.md](https://github.com/maxiboom1/StudioWire_IO/blob/master/docs/planning/ROADMAP.md?utm_source=chatgpt.com), [V0_2_ACCEPTANCE.md](https://github.com/maxiboom1/StudioWire_IO/blob/master/docs/specifications/V0_2_ACCEPTANCE.md?utm_source=chatgpt.com).
+
+## **6. Advanced device collections**
+
+Basic implementation exists
+
+This was another large subject in your earlier discussions.
+
+The idea was to make every device model a self-contained module, including not only I/O definitions but also technical documentation and graphical assets.
+
+Currently, device templates exist, and the repository contains five bundled hardware templates. They support hardware metadata and I/O definitions.
+
+The original extended concept was much richer:
+
+**Device model**
+
+Device definition.json
+
+Implemented
+
+Front panel image
+
+Missing
+
+Rear panel image
+
+Missing
+
+Rack elevation image
+
+Missing
+
+Datasheet.pdf
+
+Missing
+
+Structured pinout definitions
+
+Missing
+
+Thumbnail
+
+Missing
+
+Clickable connector coordinates
+
+Missing
+
+Hardware verification metadata
+
+Missing
+
+Other previously discussed ideas include tracking the original template from which a device was created, detecting template updates, comparing revisions before applying updates and allowing manual schematic fallback when assets are missing.
+
+These ideas remain relevant, especially once physical connector and frame modeling are introduced. However, I would not consider graphical device assets essential for the first usable version.
+
+Source: [DEVICE_COLLECTION.md](https://github.com/maxiboom1/StudioWire_IO/blob/master/docs/specifications/DEVICE_COLLECTION.md?utm_source=chatgpt.com) and the recovered October review.&#x20;
+
+StudioWire_IO_Restart_Review\.html
+
+
+
+## **7. Historical ideas that are already implemented**
+
+I also reviewed the two files in the repository's `docs/Ideas` folder. It is important not to accidentally put completed tasks back into our development backlog.
+
+| Historical requirement           | Current status        |
+| -------------------------------- | --------------------- |
+| Sub-locations / folders          | Implemented           |
+| Rack unassignment                | Implemented           |
+| Device deletion                  | Implemented           |
+| Cable number release on deletion | Implemented           |
+| Multi-rack visualization         | Implemented           |
+| Multi-device sheets              | Implemented as Views  |
+| Terminal blocks                  | Implemented           |
+| Device cloning                   | Implemented           |
+| Device templates                 | Implemented — basic   |
+| Connector icons                  | Implemented           |
+| Independent device I/O labels    | Implemented           |
+| Interface colors                 | Implemented           |
+| Drawing undo/redo                | Implemented           |
+| Dark theme                       | Missing               |
+| Routing matrix                   | Missing               |
+| Settings redesign                | Partially implemented |
+
+The historical suggestion to change the default rack height to 28RU was also superseded. The maintained default is now 48RU.
+
+Sources: [Sub-location logic](https://github.com/maxiboom1/StudioWire_IO/blob/master/docs/Ideas/Sub-location%20logic.txt?utm_source=chatgpt.com), [Multi-device sheet concept](https://github.com/maxiboom1/StudioWire_IO/blob/master/docs/Ideas/multi-device-sheet-concept.md?utm_source=chatgpt.com), [README changelog](https://github.com/maxiboom1/StudioWire_IO/blob/master/README.md?utm_source=chatgpt.com).
+
+## **8. Data safety and production readiness**
+
+Although this is not a missing engineering feature, I found one issue that I would address before using the application for large real-world projects.
+
+The October audit identified several data-preservation problems. I rechecked the current storage implementation and confirmed that rejected autosave data can still be removed when restoration fails.
+
+There is also a previously identified risk of replacing the active project through New Project, Load Sample or Import without preserving a recoverable copy of the previous project.
+
+This deserves a small dedicated stabilization stage.
+
+The current code also retains legacy migration logic, despite our documented decision to support only current formats during internal development. Its removal is still pending and should be coordinated with safe project recovery.
+
+Source: [`projectStorage.ts`](https://github.com/maxiboom1/StudioWire_IO/blob/master/src/state/projectStorage.ts?utm_source=chatgpt.com), [October restart review]&#x20;
+
+StudioWire_IO_Restart_Review\.html
+
+.
+
+
+
+# **9. Complete prioritized functional backlog**
+
+This is how I would classify the remaining work based on importance to a professional broadcast engineering tool, rather than simply following the old version roadmap.
+
+**P0 — Complete the engineering model**
+
+Physical connectors, breakout assemblies, frames and modular devices, physical cable types, flexible topology editing.
+
+**P1 — Make it practical for daily work**
+
+Data safety, batch connections, routing matrix, improved Cables workspace, external endpoints and rack accessories.
+
+**P2 — Generate professional deliverables**
+
+Excel, prewire lists, cable labels, title blocks, PDF, SVG and potentially Visio.
+
+**P3 — Extend the product**
+
+Advanced device collections, photographs, datasheets, graphical connectors, template revisions and UI improvements.
+
+**P4 — Product infrastructure**
+
+Backend, database, authentication, project management and multi-user collaboration.
+
+# **10. My recommendation for the new development iteration**
+
+I would slightly revise our existing roadmap.
+
+Instead of proceeding directly to v0.3 export functionality, I would introduce an intermediate development phase dedicated to completing the engineering model.
+
+Proposed development sequence — version numbers not yet approved
+
+**0.2.9.x — Views**
+
+Current completed development stage
+
+**0.2.10.x — Engineering model completion**
+
+Composite connectors and cable assemblies
+
+Frames, cards and modular equipment
+
+Physical cable types
+
+Topology editing and data safety
+
+**0.2.11.x — Engineering workflow**
+
+Connection efficiency and batch operations
+
+Improved Cables workspace
+
+**0.3.x — Production deliverables**
+
+Excel, prewire, cable labels and drawing packages
+
+**0.4.x — Backend and collaboration**
+
+Database, authentication and multi-user
+
+The reason is simple: if we implement professional exports before completing the physical connectivity model, we will likely need to rewrite portions of those exports after introducing composite connectors and frames.
+
+## **11. What I reviewed**
+
+Complete current GitHub repository file tree
+
+README and historical changelog
+
+ROADMAP.md
+
+PRODUCT_SPEC.md
+
+DATA_MODEL.md
+
+VALIDATION_RULES.md
+
+DEVICE_COLLECTION.md
+
+V0_2_ACCEPTANCE.md
+
+Both documents in docs/Ideas
+
+Relevant centralized agent rules
+
+Original saved AI conversation from October
+
+Previous October restart review
+
+Relevant TypeScript domain, connection, cable, template and storage source files
+
+I also looked for a standalone TODO file. There is no such file in the current GitHub tree. The backlog is distributed between the roadmap, README history, historical ideas and previous conversations.
+
+The saved October documents were particularly useful because **the composite connector and Frame requirements are not explicitly included in the current formal roadmap**, despite being discussed previously.
+
+This review was performed against GitHub commit `215897cbc6b57115c8ccdd308dad32b7516588a4`. It is a documentation and targeted source-code analysis, not a fresh runtime audit. I have not executed tests, inspected every implementation file or changed anything in GitHub. The priorities and proposed version sequence are my recommendations, not previously approved decisions.
+
+## **Final conclusion**
+
+I think we are missing **three fundamental engineering model capabilities**, rather than two:
+
+1. **Composite physical connectors and cable assemblies.**
+2. **Frames, chassis and modular equipment.**
+3. **Physical cable types and specifications.**
+
+Once those three are implemented, StudioWire IO should be capable of representing a much broader range of real broadcast installations without artificial workarounds.
+
+Then, with improved connection workflows and professional document exports, we could have a genuinely useful engineering tool.
+
+I would not start backend development yet. Nor would I spend another development cycle polishing the drawing editor. The highest-value work now is completing the engineering model itself.

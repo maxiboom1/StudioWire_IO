@@ -48,8 +48,8 @@ if (read('docs/agent-rules/README.md').includes('V0_2_5') || read('README.md').i
   failures.push('current instructions must not reference V0_2_5 document names');
 }
 
-if (expected !== '0.2.9.10') {
-  failures.push(`0.2.9.10 implementation target mismatch: package.json is ${expected}`);
+if (expected !== '0.2.10.3') {
+  failures.push(`0.2.10.3 implementation target mismatch: package.json is ${expected}`);
 }
 
 if (failures.length > 0) {

@@ -67,6 +67,9 @@ export function resolveIssueSelection(
   project: ProjectRoot,
   issue: ValidationIssue,
 ): { selectedObjectType: SelectedObjectType; selectedObjectId: string } | null {
+  if (issue.objectType === 'frameType') {
+    return { selectedObjectType: 'settings', selectedObjectId: 'settings' };
+  }
   if (issue.objectType === 'project') {
     return { selectedObjectType: 'project', selectedObjectId: project.project.id };
   }

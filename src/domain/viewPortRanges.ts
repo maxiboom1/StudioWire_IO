@@ -28,7 +28,7 @@ export function resolveViewPortRange(
   const placement = view.placements.find((candidate) => candidate.id === range.placementId);
   if (!placement || placement.sourceType !== 'device') return null;
   const device = project.devices.find(
-    (candidate) => candidate.id === placement.sourceId && candidate.kind === 'device',
+    (candidate) => candidate.id === placement.sourceId && candidate.kind !== 'terminal_block',
   );
   if (!device) return null;
   const ports = getOrderedDevicePortColumns(project, device)[range.side];
@@ -114,7 +114,7 @@ export function getPortRangeRows(
 ): Port[] {
   if (placement.sourceType !== 'device') return [];
   const device = project.devices.find(
-    (candidate) => candidate.id === placement.sourceId && candidate.kind === 'device',
+    (candidate) => candidate.id === placement.sourceId && candidate.kind !== 'terminal_block',
   );
   return device ? getOrderedDevicePortColumns(project, device)[side] : [];
 }

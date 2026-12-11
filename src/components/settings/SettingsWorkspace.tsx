@@ -5,7 +5,9 @@ import { WorkspaceHeader } from '../common/WorkspaceBits';
 import { CategoriesPanel } from './CategoriesPanel';
 import { ConnectorGroupsPanel } from './ConnectorGroupsPanel';
 import { ConnectorsPanel } from './ConnectorsPanel';
+import { CableTypesPanel } from './CableTypesPanel';
 import { ProjectSettingsPanel } from './ProjectSettingsPanel';
+import { FrameTypesPanel } from './FrameTypesPanel';
 import { SettingsTabs } from './SettingsTabs';
 import { resolveSelectedCategoryId, resolveSelectedGroupId } from './settingsSelection';
 import {
@@ -76,6 +78,8 @@ export function SettingsWorkspace() {
     <section className="workspace" aria-label="Project settings">
       <WorkspaceHeader eyebrow="Settings" title="Project Settings" badge={`v${STUDIOWIRE_CURRENT_VERSION}`} />
       <SettingsTabs activeTab={activeTab} onActiveTabChange={setActiveTab} />
+      {activeTab === 'frames' ? <FrameTypesPanel /> : null}
+      {activeTab === 'cables' ? <CableTypesPanel /> : null}
 
       {activeTab === 'project' ? (
         <ProjectSettingsPanel
@@ -91,6 +95,7 @@ export function SettingsWorkspace() {
       {activeTab === 'connectors' ? (
         <ConnectorsPanel
           connectorTypes={project.settings.connectorTypes}
+          usedConnectorIds={new Set(project.portGroups.map((group) => group.connectorTypeId))}
           onAddConnectorType={addConnectorType}
           onUpdateConnectorType={updateConnectorType}
         />

@@ -19,6 +19,19 @@ export function checkDeviceTemplateCompatibility(
     issues,
   );
   const resolvedInterfaces: ResolvedDeviceTemplateIoInterface[] = [];
+  const frameType =
+    template.device.equipmentType === 'frame_card'
+      ? project.settings.frameTypes.filter(
+          (item) =>
+            normalizeTemplateName(item.name) === normalizeTemplateName(template.device.frameTypeName ?? ''),
+        )
+      : [];
+  if (template.device.equipmentType === 'frame_card' && frameType.length !== 1) {
+    issues.push({
+      code: 'device-template-frame-type-missing',
+      message: `Select a configured frame family matching ${template.device.frameTypeName ?? 'the card template'}.`,
+    });
+  }
 
   template.ioInterfaces.forEach((ioInterface, index) => {
     const label = `I/O interface "${ioInterface.name}"`;
@@ -37,6 +50,16 @@ export function checkDeviceTemplateCompatibility(
 
     if (!category || !connector) {
       return;
+    }
+    if (
+      connector.mode !== ioInterface.connectorMode ||
+      connector.channelCount !== ioInterface.channelsPerConnector
+    ) {
+      issues.push({
+        code: 'device-template-connector-topology-mismatch',
+        path: `$.ioInterfaces[${index}].connectorName`,
+        message: `${label} connector mode/channel count does not match the project definition.`,
+      });
     }
 
     const assigned = project.settings.categoryConnectorAssignments.some(
@@ -78,6 +101,7 @@ export function checkDeviceTemplateCompatibility(
     resolved: completeResolution
       ? {
           deviceCategoryId: deviceCategory.id,
+          frameTypeId: frameType[0]?.id ?? null,
           ioInterfaces: resolvedInterfaces,
         }
       : null,

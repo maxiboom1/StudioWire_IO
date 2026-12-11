@@ -31,6 +31,10 @@ export function validateRackPlacement(
     return { ok: false, message: 'Device no longer exists.' };
   }
 
+  if (device.equipmentType === 'frame_card') {
+    return { ok: false, message: 'Frame cards must be assigned to a compatible frame slot.' };
+  }
+
   const targetRack = project.racks.find((candidate) => candidate.id === request.targetRackId);
 
   if (!targetRack) {

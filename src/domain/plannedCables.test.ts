@@ -8,6 +8,8 @@ function makePort(direction: Port['direction']): Port {
     deviceId: 'device-1',
     portGroupId: 'group-1',
     index: 1,
+    connectorIndex: 1,
+    channelIndex: 1,
     name: `${direction} 1`,
     label: `${direction.toUpperCase()}-001`,
     devicePortLabelOverride: null,

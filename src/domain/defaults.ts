@@ -1,3 +1,4 @@
+import { createGeneralCableType } from './cableTypes';
 import type {
   CablePrefix,
   CategoryConnectorAssignment,
@@ -31,23 +32,23 @@ export function getDefaultCategoryColor(index: number): string {
 }
 
 export const DEFAULT_CONNECTOR_TYPES: ConnectorType[] = [
-  { id: 'connector-bnc', name: 'BNC', iconKey: 'bnc' },
-  { id: 'connector-micro-bnc', name: 'Micro BNC', iconKey: 'bnc' },
-  { id: 'connector-minidin', name: 'MiniDIN', iconKey: 'generic' },
-  { id: 'connector-sdi-din', name: 'SDI DIN', iconKey: 'bnc' },
-  { id: 'connector-hdmi', name: 'HDMI', iconKey: 'hdmi' },
-  { id: 'connector-xlr', name: 'XLR', iconKey: 'xlr' },
-  { id: 'connector-pl', name: 'PL', iconKey: 'generic' },
-  { id: 'connector-rca', name: 'RCA', iconKey: 'generic' },
-  { id: 'connector-rj45', name: 'RJ45', iconKey: 'rj45' },
-  { id: 'connector-db25', name: 'DB25', iconKey: 'db25' },
-  { id: 'connector-madi-bnc', name: 'MADI BNC', iconKey: 'bnc' },
-  { id: 'connector-madi-fiber', name: 'MADI Fiber', iconKey: 'fiber' },
-  { id: 'connector-sfp', name: 'SFP', iconKey: 'sfp' },
-  { id: 'connector-fiber', name: 'Fiber', iconKey: 'fiber' },
-  { id: 'connector-gpio', name: 'GPIO', iconKey: 'generic' },
-  { id: 'connector-other', name: 'Other', iconKey: 'generic' },
-  { id: 'connector-dvi', name: 'DVI', iconKey: 'generic' },
+  { id: 'connector-bnc', name: 'BNC', iconKey: 'bnc', mode: 'single', channelCount: 1 },
+  { id: 'connector-micro-bnc', name: 'Micro BNC', iconKey: 'bnc', mode: 'single', channelCount: 1 },
+  { id: 'connector-minidin', name: 'MiniDIN', iconKey: 'generic', mode: 'single', channelCount: 1 },
+  { id: 'connector-sdi-din', name: 'SDI DIN', iconKey: 'bnc', mode: 'single', channelCount: 1 },
+  { id: 'connector-hdmi', name: 'HDMI', iconKey: 'hdmi', mode: 'single', channelCount: 1 },
+  { id: 'connector-xlr', name: 'XLR', iconKey: 'xlr', mode: 'single', channelCount: 1 },
+  { id: 'connector-pl', name: 'PL', iconKey: 'generic', mode: 'single', channelCount: 1 },
+  { id: 'connector-rca', name: 'RCA', iconKey: 'generic', mode: 'single', channelCount: 1 },
+  { id: 'connector-rj45', name: 'RJ45', iconKey: 'rj45', mode: 'single', channelCount: 1 },
+  { id: 'connector-db25', name: 'DB25', iconKey: 'db25', mode: 'multi', channelCount: 8 },
+  { id: 'connector-madi-bnc', name: 'MADI BNC', iconKey: 'bnc', mode: 'single', channelCount: 1 },
+  { id: 'connector-madi-fiber', name: 'MADI Fiber', iconKey: 'fiber', mode: 'single', channelCount: 1 },
+  { id: 'connector-sfp', name: 'SFP', iconKey: 'sfp', mode: 'single', channelCount: 1 },
+  { id: 'connector-fiber', name: 'Fiber', iconKey: 'fiber', mode: 'single', channelCount: 1 },
+  { id: 'connector-gpio', name: 'GPIO', iconKey: 'generic', mode: 'single', channelCount: 1 },
+  { id: 'connector-other', name: 'Other', iconKey: 'generic', mode: 'single', channelCount: 1 },
+  { id: 'connector-dvi', name: 'DVI', iconKey: 'generic', mode: 'single', channelCount: 1 },
 ];
 
 export function getDefaultConnectorIconKey(name: string): ConnectorIconKey {
@@ -144,6 +145,11 @@ export const DEFAULT_LABEL_RULES: LabelRules = {
 
 export const DEFAULT_SETTINGS: Settings = {
   categories: DEFAULT_CATEGORIES,
+  cableTypes: DEFAULT_CATEGORIES.map((category) => createGeneralCableType(category.id)),
+  frameTypes: ['openGear', 'LYNX', 'Evertz', 'Generic', 'Calrec modular I/O'].map((name, index) => ({
+    id: `frame-type-${index + 1}`,
+    name,
+  })),
   connectorTypes: DEFAULT_CONNECTOR_TYPES,
   categoryConnectorAssignments: DEFAULT_CATEGORY_CONNECTOR_ASSIGNMENTS,
   connectorCompatibilityGroups: DEFAULT_CONNECTOR_COMPATIBILITY_GROUPS,

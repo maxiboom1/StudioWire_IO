@@ -40,8 +40,9 @@ export type ConnectorGroupMemberInput = Pick<
   ConnectorCompatibilityGroupMember,
   'groupId' | 'connectorTypeId'
 >;
-export type ConnectorTypeInput = Pick<ConnectorType, 'name'>;
-export type ConnectorTypeUpdates = Partial<Pick<ConnectorType, 'name' | 'iconKey'>>;
+export type ConnectorTypeInput = Pick<ConnectorType, 'name'> &
+  Partial<Pick<ConnectorType, 'mode' | 'channelCount'>>;
+export type ConnectorTypeUpdates = Partial<Pick<ConnectorType, 'name' | 'iconKey' | 'mode' | 'channelCount'>>;
 export type CablePrefixInput = Pick<CablePrefix, 'prefix' | 'name'>;
 export type LocationInput = Pick<Location, 'name' | 'description'>;
 export type LocationUpdates = Pick<Location, 'name' | 'description'>;
@@ -81,6 +82,16 @@ export type MoveNavigatorItemToFolderInput = {
 };
 
 export interface ProjectCommands {
+  addCableType: (categoryId: string, name: string) => string;
+  renameCableType: (id: string, name: string) => void;
+  deleteCableType: (id: string) => void;
+  assignCableType: (cableId: string, cableTypeId: string) => void;
+  addFrameType: (name: string) => string;
+  updateFrameType: (id: string, name: string) => void;
+  deleteFrameType: (id: string) => void;
+  assignFrameCard: (input: { cardId: string; frameId: string; startSlot: number }) => void;
+  unassignFrameCard: (cardId: string) => void;
+  deleteFrame: (id: string) => void;
   createNewProject: () => void;
   loadSampleProject: () => void;
   importProjectJson: (file: File) => Promise<boolean>;
@@ -135,7 +146,10 @@ export interface ProjectCommands {
   deleteDevice: (id: string) => void;
 }
 
-export interface ProjectContextValue extends ProjectState, ProjectCommands {}
+export interface ProjectContextValue extends ProjectState, ProjectCommands {
+  downloadStoredProjectRecovery: () => void;
+  resumeAutosave: () => void;
+}
 
 export interface ProjectJsonInputProps {
   className?: string;

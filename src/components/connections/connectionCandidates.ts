@@ -1,4 +1,5 @@
 import { createConnectionTargetLookup, getConnectionTargetStatus } from '../../domain/connections';
+import { describePhysicalConnector } from '../../domain/connectorTopology';
 import type { Device, Location, Port, ProjectRoot, Rack } from '../../domain/types';
 
 export interface PortCandidate {
@@ -46,7 +47,7 @@ export function buildConnectionCandidates(project: ProjectRoot, originPortId: st
         device,
         port,
         searchText:
-          `${location?.name ?? ''} ${device.name} ${device.labelPrefix} ${port.label} ${port.direction}`.toLowerCase(),
+          `${location?.name ?? ''} ${device.name} ${device.labelPrefix} ${port.label} ${port.direction} ${describePhysicalConnector(project.settings, port)}`.toLowerCase(),
       };
     })
     .filter((candidate): candidate is PortCandidate => candidate !== null)

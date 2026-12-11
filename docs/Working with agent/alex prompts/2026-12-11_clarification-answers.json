@@ -1,0 +1,5 @@
+[
+  "{\"answers\":{\"channel_directions\":{\"answers\":[\"Mixed directions (Recommended)\"]},\"breakout_presentation\":{\"answers\":[\"Option num 1, with note that i will implement later some detailed view where user may change the connections/routes and see it as crosspoint map. something like this - but not in current plan\"]},\"connector_definitions\":{\"answers\":[\"CAtalog - but not spesifying \\\"AES\\\" og other things - only port count - since same DB25 may be used for aes on machine 1 and for GPIO on other\"]}}}",
+  "{\"answers\":{\"channel_compatibility\":{\"answers\":[\"Same category (Recommended)\"]},\"wired_card_moves\":{\"answers\":[\"Follow card (Recommended)\"]},\"card_slot_span\":{\"answers\":[\"Multiple slots (Recommended)\"]}}}",
+  "{\"answers\":{\"frame_drawing_presentation\":{\"answers\":[\"I/O diagram (Recommended)\"]},\"cable_type_on_connect\":{\"answers\":[\"Stay with number (Recommended)\"]}}}"
+]

@@ -1,25 +1,73 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://studiowire.local/schema/studiowire.device-template.schema.json",
-  "title": "StudioWire IO Device Template v0.2.0",
+  "title": "StudioWire IO Device Template v0.4.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["templateSchemaVersion", "templateType", "device", "ioInterfaces"],
   "properties": {
-    "templateSchemaVersion": { "enum": ["0.1.0", "0.2.0"] },
-    "templateType": { "const": "device" },
+    "templateSchemaVersion": {
+      "const": "0.4.0"
+    },
+    "templateType": {
+      "const": "device"
+    },
     "device": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "subName", "manufacturer", "model", "categoryName", "rackSizeRu"],
+      "required": [
+        "name",
+        "subName",
+        "manufacturer",
+        "model",
+        "categoryName",
+        "rackSizeRu",
+        "equipmentType",
+        "frameTypeName",
+        "slotSpan"
+      ],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "subName": { "type": "string" },
-        "manufacturer": { "type": "string", "minLength": 1 },
-        "model": { "type": "string", "minLength": 1 },
-        "categoryName": { "type": "string", "minLength": 1 },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subName": {
+          "type": "string"
+        },
+        "manufacturer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "categoryName": {
+          "type": "string",
+          "minLength": 1
+        },
         "rackSizeRu": {
-          "anyOf": [{ "type": "integer", "minimum": 1, "maximum": 48 }, { "type": "null" }]
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 48
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "equipmentType": {
+          "enum": ["standalone", "frame_card"]
+        },
+        "frameTypeName": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "slotSpan": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -36,22 +84,85 @@
           "connectorName",
           "count",
           "portLabelPattern",
-          "color"
+          "color",
+          "connectorCount",
+          "connectorMode",
+          "channelsPerConnector",
+          "channelDirections",
+          "devicePortLabelPattern",
+          "devicePortLabels"
         ],
         "properties": {
-          "name": { "type": "string", "minLength": 1 },
-          "direction": { "enum": ["input", "output", "bidirectional"] },
-          "categoryName": { "type": "string", "minLength": 1 },
-          "connectorName": { "type": "string", "minLength": 1 },
-          "count": { "type": "integer", "minimum": 1 },
-          "portLabelPattern": { "type": "string", "minLength": 1 },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "direction": {
+            "enum": ["input", "output", "bidirectional", "mixed"]
+          },
+          "categoryName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "connectorName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "portLabelPattern": {
+            "type": "string",
+            "minLength": 1
+          },
           "devicePortLabelPattern": {
-            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "devicePortLabels": {
-            "anyOf": [{ "type": "array", "items": { "type": "string", "minLength": 1 } }, { "type": "null" }]
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "connectorCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "connectorMode": {
+            "enum": ["single", "multi"]
+          },
+          "channelsPerConnector": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "channelDirections": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": ["input", "output", "bidirectional"]
+            }
+          }
         }
       }
     }

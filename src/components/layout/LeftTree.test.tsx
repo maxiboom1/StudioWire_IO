@@ -38,7 +38,18 @@ function projectFixture(): ProjectRoot {
   ];
   project.devices = [
     ...project.devices,
-    device({ id: 'device-tb', name: 'TB 1', kind: 'terminal_block', locationId: 'location-machine-room' }),
+    device({
+      id: 'device-tb',
+      name: 'TB 1',
+      kind: 'terminal_block',
+      equipmentType: 'standalone',
+      frameTypeId: null,
+      slotCount: null,
+      slotSpan: 1,
+      frameId: null,
+      frameStartSlot: null,
+      locationId: 'location-machine-room',
+    }),
     device({
       id: 'device-loose',
       name: 'Loose Device',
@@ -61,6 +72,12 @@ function device(overrides: Partial<Device>): Device {
     id: 'device-extra',
     name: 'Extra Device',
     kind: 'device',
+    equipmentType: 'standalone',
+    frameTypeId: null,
+    slotCount: null,
+    slotSpan: 1,
+    frameId: null,
+    frameStartSlot: null,
     code: 'EX',
     manufacturer: '',
     model: '',

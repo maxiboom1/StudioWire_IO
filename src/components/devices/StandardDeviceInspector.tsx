@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_IO_PORT_LABEL_PATTERN } from '../../domain/portLabels';
 import { buildDeleteDeviceConfirmation, buildRackUnassignConfirmation } from '../../domain/prompts';
 import type { Device } from '../../domain/types';
+import { getEffectiveRackId } from '../../domain/frameOperations';
 import { getViewSourceImpact } from '../../domain/viewOperations';
 import { useProject } from '../../state/ProjectContext';
 import { useConfirmation } from '../common/ConfirmationDialog';
@@ -14,6 +15,7 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Textarea } from '../ui/textarea';
+import { FrameCardPlacement } from '../frames/FrameCardPlacement';
 import { normalizeDeviceToken } from './addDeviceDraft';
 import {
   createDeviceInspectorForm,
@@ -29,7 +31,7 @@ export function StandardDeviceInspector({
   device: Device;
   onDirtyGuardChange?: (guard: InspectorDirtyGuard | null) => void;
 }) {
-  const { project, editDevice, deleteDevice, unassignDeviceFromRack } = useProject();
+  const { project, editDevice, deleteDevice, deleteFrame, unassignDeviceFromRack } = useProject();
   const confirm = useConfirmation();
   const portGroups = useMemo(
     () => project.portGroups.filter((group) => group.deviceId === device.id),
@@ -46,13 +48,14 @@ export function StandardDeviceInspector({
   const [form, setForm] = useState(baseline);
   const [activeSection, setActiveSection] = useState<string | null>('edit');
   const [openIoGroups, setOpenIoGroups] = useState<Set<string>>(new Set());
-  const assignedRack = device.rackId
-    ? project.racks.find((candidate) => candidate.id === device.rackId)
+  const effectiveRackId = getEffectiveRackId(project, device);
+  const assignedRack = effectiveRackId
+    ? project.racks.find((candidate) => candidate.id === effectiveRackId)
     : null;
   const placementLocation = assignedRack
     ? project.locations.find((candidate) => candidate.id === assignedRack.locationId)
     : project.locations.find((candidate) => candidate.id === device.locationId);
-  const canEditLocation = device.mountType !== 'rack';
+  const canEditLocation = device.mountType !== 'rack' && !device.frameId;
   const effectiveLocationId = canEditLocation
     ? form.locationId
     : (placementLocation?.id ?? device.locationId);
@@ -147,7 +150,8 @@ export function StandardDeviceInspector({
     if (
       await confirm(buildDeleteDeviceConfirmation(device, getViewSourceImpact(project, 'device', device.id)))
     ) {
-      deleteDevice(device.id);
+      if (device.kind === 'frame') deleteFrame(device.id);
+      else deleteDevice(device.id);
     }
   }
 
@@ -201,6 +205,7 @@ export function StandardDeviceInspector({
           id="inspector-device-rack-size"
           min="1"
           type="number"
+          disabled={device.equipmentType === 'frame_card'}
           value={form.rackSizeRu}
           onChange={(event) => setForm({ ...form, rackSizeRu: event.target.value })}
         />
@@ -223,11 +228,20 @@ export function StandardDeviceInspector({
         <Detail label="Location" value={placementLocation?.name ?? 'Not assigned'} />
         <Detail label="Rack" value={assignedRack?.name ?? 'Not assigned'} />
         <Detail label="Mount" value={device.mountType} />
+        {device.frameId ? (
+          <Detail
+            label="Frame"
+            value={`${project.devices.find((item) => item.id === device.frameId)?.name ?? 'Unknown'} · Slot ${device.frameStartSlot}`}
+          />
+        ) : null}
         <Detail
           label="Ports"
           value={`${portGroups.length} group(s), ${project.ports.filter((port) => port.deviceId === device.id).length} port(s)`}
         />
       </dl>
+      {device.equipmentType === 'frame_card' ? (
+        <FrameCardPlacement device={device} disabled={isDirty} />
+      ) : null}
       {device.mountType === 'rack' ? (
         <Button variant="outline" type="button" onClick={() => void handleUnassign()}>
           Unassign From Rack
@@ -332,14 +346,20 @@ export function StandardDeviceInspector({
 
   return (
     <InspectorShell
-      title="Device Inspector"
+      title={device.kind === 'frame' ? 'Frame Inspector' : 'Device Inspector'}
       actions={
         <>
           <Button disabled={!isDirty || Boolean(error)} type="button" onClick={save}>
-            Save Device
+            {device.kind === 'frame' ? 'Save Frame' : 'Save Device'}
           </Button>
-          <Button variant="destructive" type="button" onClick={() => void handleDelete()}>
-            Delete Device
+          <Button
+            variant="destructive"
+            type="button"
+            onClick={() => void handleDelete()}
+            disabled={device.kind === 'frame' && project.devices.some((card) => card.frameId === device.id)}
+            title={device.kind === 'frame' ? 'Unassign installed cards before deleting the frame' : undefined}
+          >
+            {device.kind === 'frame' ? 'Delete Frame' : 'Delete Device'}
           </Button>
         </>
       }

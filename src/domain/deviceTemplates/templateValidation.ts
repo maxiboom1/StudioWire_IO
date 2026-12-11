@@ -7,7 +7,7 @@ import type {
   DeviceTemplatePathParts,
   DeviceTemplateSourceEntry,
 } from './types';
-import { DEVICE_TEMPLATE_SCHEMA_VERSION, LEGACY_DEVICE_TEMPLATE_SCHEMA_VERSION } from './types';
+import { summarizeChannelDirections } from '../connectorTopology';
 
 const validateTemplateSchema = createTemplateValidator();
 const COLLECTION_PREFIX = 'collections/devices/';
@@ -52,17 +52,30 @@ function normalizeDeviceTemplate(
   template: DeviceTemplate,
   issues: DeviceTemplateIssue[],
 ): DeviceTemplate | null {
-  const legacy = template.templateSchemaVersion === LEGACY_DEVICE_TEMPLATE_SCHEMA_VERSION;
   const ioInterfaces = template.ioInterfaces.map((item, index) => {
     const current = item as DeviceTemplate['ioInterfaces'][number] & {
       devicePortLabelPattern?: string | null;
       devicePortLabels?: string[] | null;
     };
-    if (!legacy && (!('devicePortLabelPattern' in current) || !('devicePortLabels' in current))) {
+    if (!('devicePortLabelPattern' in current) || !('devicePortLabels' in current)) {
       issues.push({
         code: 'device-template-label-shape-invalid',
         path: `$.ioInterfaces[${index}]`,
         message: 'Current templates require Device Port Label Pattern and label mode data.',
+      });
+    }
+    if (
+      current.count !== current.connectorCount * current.channelsPerConnector ||
+      current.channelDirections.length !== current.count ||
+      summarizeChannelDirections(current.channelDirections) !== current.direction ||
+      (current.connectorMode === 'single'
+        ? current.channelsPerConnector !== 1
+        : current.channelsPerConnector < 2)
+    ) {
+      issues.push({
+        code: 'device-template-topology-invalid',
+        path: `$.ioInterfaces[${index}]`,
+        message: 'Connector quantity, channel count and channel directions must agree.',
       });
     }
     const devicePortLabels = current.devicePortLabels ?? null;
@@ -83,7 +96,19 @@ function normalizeDeviceTemplate(
     };
   });
   if (issues.length > 0) return null;
-  return { ...template, templateSchemaVersion: DEVICE_TEMPLATE_SCHEMA_VERSION, ioInterfaces };
+  if (
+    (template.device.equipmentType === 'frame_card') !== Boolean(template.device.frameTypeName?.trim()) ||
+    (template.device.equipmentType === 'standalone' && template.device.slotSpan !== 1)
+  ) {
+    issues.push({
+      code: 'device-template-frame-metadata-invalid',
+      path: '$.device',
+      message:
+        'Frame cards require a frame family; standalone devices have no frame family and occupy one slot.',
+    });
+    return null;
+  }
+  return { ...template, ioInterfaces };
 }
 
 export function parseDeviceTemplatePath(path: string): DeviceTemplatePathParts | null {

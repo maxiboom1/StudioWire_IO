@@ -82,12 +82,16 @@ export function getLocationKey(locationId: string): string {
 }
 
 export function getDeviceTreeTitle(device: Device): string {
+  if (device.equipmentType === 'frame_card') return 'Assign this card from a compatible frame slot';
   return device.rackSizeRu && device.rackSizeRu > 0
     ? 'Drag to a visible rack to assign or move'
     : 'Set rack size before assigning to a rack';
 }
 
 export function getDeviceTreeMeta(device: Device): string {
+  if (device.kind === 'frame') return `${device.slotCount} slots`;
+  if (device.equipmentType === 'frame_card')
+    return device.frameStartSlot ? `Slot ${device.frameStartSlot}` : 'Unassigned';
   return device.kind === 'terminal_block' ? 'TB' : device.labelPrefix || device.role || 'Device';
 }
 

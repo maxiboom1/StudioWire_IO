@@ -2,9 +2,9 @@
 
 ## Current Phase And Scope
 
-Current application/project schema: `0.2.9.10`. Phase: internal development before the first production release. Current scope: the local frontend editor and existing View authoring; export/document generation and service-backed collaboration remain deferred to the phases below. Version metadata alone does not authorize deferred capabilities; update this scope when the owner approves a new phase.
+Current application/project schema: `0.2.10.3`. Phase: internal development before the first production release. Current scope: the local editor, View authoring, multi-channel wiring, physical cable types and modular frames/cards; export/document generation and service-backed collaboration remain deferred to the phases below. Version metadata alone does not authorize deferred capabilities; update this scope when the owner approves a new phase.
 
-The approved development policy supports only current formats. Runtime legacy removal is a separate pending step; existing migration support remains implemented until then. See [versions and compatibility](../agent-rules/studiowire/versions-and-compatibility.md).
+The approved development policy supports only current formats. Runtime legacy removal is complete; older formats are rejected while rejected autosave contents remain recoverable. See [versions and compatibility](../agent-rules/studiowire/versions-and-compatibility.md).
 
 ## v0.1.0.0
 
@@ -24,7 +24,7 @@ Scope:
 - Validation.
 - Guarded delete/retire behavior.
 
-Implementation history: the unchanged app currently retains `0.2.8.25` as the View migration baseline. This former commitment is superseded by the current-format-only development policy; runtime removal is pending.
+Historical phases describe their shipped checkpoints. Their migration descriptions do not apply to the current runtime; the current-format-only development policy governs now.
 
 ## v0.2.0.0
 
@@ -67,6 +67,17 @@ Staged scope:
 - `0.2.9.10` complete: route-axis-aware grid snapping, reversible segment restoration without micro-elbows, and removal of the browser-native SVG selection rectangle.
 
 View printing, title blocks, PDF/SVG generation, and document export remain v0.3 work.
+
+## v0.2.10.x - Engineering Model
+
+Implemented through final current `0.2.10.3`:
+
+- `0.2.10.0`: current-only imports, removal of legacy migrations/fixtures, exact stored-content recovery and an explicit overwrite guard surviving lifecycle project replacement.
+- `0.2.10.1`: Settings Cables with vertical category tabs, protected General defaults, Cable type assignment/filtering and record-attached metadata preservation.
+- `0.2.10.2`: Single-channel/Multi-channel connectors, physical quantities, per-channel direction/numbering/connections and shared Device/View fanout.
+- `0.2.10.3`: project frame families, frames with own I/O, multi-slot cards, validated slot operations, independent card diagrams and names-only slot workspace; current-only device/card templates `0.4.0`.
+
+Excluded: pins/electrical verification, numbered harness trunks, rear modules/backplanes, multi-channel TBs, frame template/clone workflows and locked vendor collections. Broader topology editing, batch/matrix connection workflows and installation-management extensions remain follow-up work. Export/collaboration boundaries remain below.
 
 ## v0.3.0.0
 

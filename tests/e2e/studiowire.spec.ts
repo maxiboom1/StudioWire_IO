@@ -4,10 +4,6 @@ import { resolve } from 'node:path';
 
 const currentSamplePath = resolve('docs/samples/sample-project.studiowire.json');
 const invalidSamplePath = resolve('docs/samples/invalid/invalid-project-status.studiowire.json');
-const legacyFixturePaths = ['0-2-9-07', '0-2-8-25'].map((version) =>
-  resolve(`docs/samples/legacy/project-${version}.studiowire.json`),
-);
-
 const pageErrors = new WeakMap<Page, string[]>();
 
 test.beforeEach(async ({ page }) => {
@@ -74,15 +70,20 @@ test('completes the v0.2 project lifecycle and preserves exported data after imp
   expect(normalizeExportedDomainData(exportedAfterImport)).toEqual(beforeDomainData);
 });
 
-test('imports current and legacy fixtures', async ({ page }) => {
+test('imports current files and rejects older versions without replacing the open project', async ({
+  page,
+}) => {
   await importProject(page, currentSamplePath);
   await expectProject(page, 'Demo Studio');
-
-  for (const fixturePath of legacyFixturePaths) {
-    await importProject(page, fixturePath);
-    await expectProject(page, 'Demo Studio');
-    await expect(page.getByText('Schema 0.2.9.10', { exact: true })).toBeVisible();
-  }
+  const unsupported = JSON.parse(readFileSync(currentSamplePath, 'utf8'));
+  unsupported.schemaVersion = '0.2.9.10';
+  await page.locator('input[aria-label="Import Project JSON"]').setInputFiles({
+    name: 'unsupported.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(unsupported)),
+  });
+  await expect(page.getByRole('alert')).toContainText('Unsupported schemaVersion');
+  await expectProject(page, 'Demo Studio');
 });
 
 test('rejects malformed import without losing the open project', async ({ page }) => {
@@ -223,12 +224,12 @@ test('exports and re-imports JSON', async ({ page }) => {
   await loadSample(page);
   const exported = await exportProject(page);
 
-  expect(exported.schemaVersion).toBe('0.2.9.10');
+  expect(exported.schemaVersion).toBe('0.2.10.3');
   await importProject(page, exported.path);
   await expectProject(page, 'Demo Studio');
 });
 
-test('handles storage failure and recovers from valid stored data', async ({ browser }) => {
+test('handles storage failure and preserves rejected stored data', async ({ browser }) => {
   const blockedPage = await browser.newPage();
   watchPageErrors(blockedPage);
   await blockedPage.addInitScript(() => {
@@ -246,15 +247,22 @@ test('handles storage failure and recovers from valid stored data', async ({ bro
 
   const page = await browser.newPage();
   watchPageErrors(page);
-  await page.addInitScript(
-    (sample) => {
-      window.localStorage.setItem('studiowire.io.project.current', '{');
-      window.localStorage.setItem('studiowire.io.project.v0.2.7', sample);
-    },
-    readFileSync(legacyFixturePaths[1], 'utf8'),
-  );
+  await page.addInitScript(() => {
+    window.localStorage.setItem('studiowire.io.project.current', '{');
+  });
   await page.goto('/');
-  await expectProject(page, 'Demo Studio');
+  await expect(page.getByRole('button', { name: /Autosave paused/ })).toBeVisible();
+  await loadSample(page);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.localStorage.getItem('studiowire.io.project.current'))).toBe('{');
+  await page.getByRole('button', { name: /Autosave paused/ }).click();
+  const replace = page.getByRole('button', { name: 'Replace stored project and resume' });
+  await expect(replace).toBeDisabled();
+  await page.getByRole('checkbox').check();
+  await replace.click();
+  await expect
+    .poll(() => page.evaluate(() => window.localStorage.getItem('studiowire.io.project.current')))
+    .not.toBe('{');
   expect(pageErrors.get(page) ?? []).toEqual([]);
   await page.close();
 });

@@ -11,6 +11,7 @@ import type { ProjectContextValue } from '../../state/projectContextTypes';
 import { noopViewCommands } from '../../test/projectContextStubs';
 import { ConfirmationProvider } from '../common/ConfirmationDialog';
 import { DeviceInspector, type InspectorDirtyGuard } from './DeviceInspector';
+import { createDevice } from '../../domain/projectFactory';
 
 const contextHarness = vi.hoisted(() => ({
   current: null as ProjectContextValue | null,
@@ -86,6 +87,44 @@ afterEach(() => {
 });
 
 describe('DeviceInspector', () => {
+  it('protects buffered card metadata from placement changes in Details', () => {
+    const project = structuredClone(sampleProject);
+    const device = project.devices.find((item) => item.kind === 'device')!;
+    const frameTypeId = project.settings.frameTypes[0].id;
+    Object.assign(device, {
+      equipmentType: 'frame_card',
+      frameTypeId,
+      slotSpan: 1,
+      rackId: null,
+      rackBottomRu: null,
+      rackSizeRu: null,
+      mountType: 'non_rack',
+    });
+    project.devices.push(
+      createDevice({
+        id: 'frame',
+        kind: 'frame',
+        name: 'Frame',
+        code: 'F',
+        frameTypeId,
+        slotCount: 4,
+        categoryId: device.categoryId,
+        locationId: device.locationId,
+      }),
+    );
+    const context = createContext(project);
+    contextHarness.current = context;
+    render(
+      <ConfirmationProvider>
+        <DeviceInspector device={device} />
+      </ConfirmationProvider>,
+    );
+    fireEvent.change(screen.getByLabelText('Device Name'), { target: { value: 'Unsaved Card Name' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Device Details' }));
+    expect((screen.getByLabelText('Frame') as HTMLSelectElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Assign Card' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/Save or discard device edits/)).toBeTruthy();
+  });
   it('buffers metadata and I/O edits until global save', async () => {
     const user = userEvent.setup();
     const project = structuredClone(sampleProject);

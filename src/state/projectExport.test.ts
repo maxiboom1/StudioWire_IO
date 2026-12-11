@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sampleProject } from '../domain/sampleProject';
-import { downloadProjectJson, serializeProjectJson } from './projectExport';
+import { downloadProjectJson, downloadRawProjectJson, serializeProjectJson } from './projectExport';
 
 const originalDocument = globalThis.document;
 const originalCreateObjectUrl = URL.createObjectURL;
@@ -70,5 +70,26 @@ describe('projectExport', () => {
     expect(anchor.click).toHaveBeenCalledOnce();
     expect(anchor.remove).toHaveBeenCalledOnce();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:project-json');
+  });
+
+  it('downloads rejected contents without parsing, formatting or changing whitespace', async () => {
+    const raw = '  { "schemaVersion": "0.2.9.10" }\n\n';
+    let downloadedBlob: Blob | undefined;
+    const anchor = { href: '', download: '', click: vi.fn(), remove: vi.fn() };
+    Object.defineProperty(globalThis, 'document', {
+      value: { createElement: () => anchor, body: { append: vi.fn() } },
+      configurable: true,
+    });
+    Object.defineProperty(URL, 'createObjectURL', {
+      value: (blob: Blob) => {
+        downloadedBlob = blob;
+        return 'blob:recovery';
+      },
+      configurable: true,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true });
+    downloadRawProjectJson(raw, 'recovered-project.studiowire.json');
+    expect(await downloadedBlob?.text()).toBe(raw);
+    expect(anchor.download).toBe('recovered-project.studiowire.json');
   });
 });

@@ -1,6 +1,9 @@
+import { getGeneralCableTypeError, getGeneralCableTypeId } from '../domain/cableTypes';
+import { createDevicePorts, resolveConnectorTopology } from '../domain/connectorTopology';
 import { allocateCableRange } from '../domain/cableNumbers';
+import { getFrameDeviceError, syncFrameCardLocations } from '../domain/frameOperations';
 import { getConnectorsForCategory } from '../domain/connectorCompatibility';
-import { makeId, makeIndexedId } from '../domain/id';
+import { makeId } from '../domain/id';
 import { formatPortLabel } from '../domain/portLabels';
 import { createLinkedPlannedCablesForPorts } from '../domain/plannedCables';
 import { findProjectItemNameConflict, formatProjectItemNameConflict } from '../domain/projectItemNames';
@@ -71,6 +74,16 @@ export function editDeviceInProject(
   }
 
   for (const draft of input.newPortGroups) {
+    if (draft.createPlannedCables) {
+      const generalError = getGeneralCableTypeError(project, draft.categoryId);
+      if (generalError) return { ok: false, error: `Device edit blocked: ${generalError}` };
+    }
+    const topology = resolveConnectorTopology(project.settings, draft);
+    if (
+      topology.errors.length ||
+      topology.directions.some((direction) => direction === 'rear' || direction === 'front')
+    )
+      return { ok: false, error: topology.errors[0] ?? 'Invalid channel direction.' };
     const error = validateNewPortGroup(project, draft);
 
     if (error) {
@@ -89,6 +102,15 @@ export function editDeviceInProject(
       : input.deviceUpdates.locationId;
   const nextDevice: Device = {
     ...device,
+    equipmentType: input.deviceUpdates.equipmentType ?? device.equipmentType,
+    mountType:
+      (input.deviceUpdates.equipmentType ?? device.equipmentType) === 'frame_card' && !device.frameId
+        ? 'non_rack'
+        : device.mountType,
+    frameTypeId:
+      input.deviceUpdates.frameTypeId === undefined ? device.frameTypeId : input.deviceUpdates.frameTypeId,
+    slotCount: input.deviceUpdates.slotCount === undefined ? device.slotCount : input.deviceUpdates.slotCount,
+    slotSpan: input.deviceUpdates.slotSpan ?? device.slotSpan,
     name: input.deviceUpdates.name.trim(),
     code: input.deviceUpdates.code.trim(),
     manufacturer: input.deviceUpdates.manufacturer ?? '',
@@ -102,6 +124,8 @@ export function editDeviceInProject(
     rackSizeRu: input.deviceUpdates.rackSizeRu,
     updatedAt: timestamp,
   };
+  const frameError = getFrameDeviceError(project, nextDevice);
+  if (frameError) return { ok: false, error: frameError };
   const existingEditsById = new Map(input.existingPortGroups.map((group) => [group.id, group] as const));
   const relabeledPortIds = new Set<string>();
   const nextExistingGroups = project.portGroups.map((group) => {
@@ -203,10 +227,17 @@ export function editDeviceInProject(
       numberingRangeId = allocation.allocatedRange.id;
     }
 
-    let groupPorts = createPortsForDraft(nextDevice, portGroupId, draft);
+    const topology = resolveConnectorTopology(project.settings, draft);
+    let groupPorts = createDevicePorts(project.settings, nextDevice, portGroupId, draft);
 
     if (draft.createPlannedCables && firstCableNumber !== null) {
-      const linked = createLinkedPlannedCablesForPorts(groupPorts, draft.cablePrefix, firstCableNumber);
+      const linked = createLinkedPlannedCablesForPorts(
+        groupPorts,
+        draft.cablePrefix,
+        firstCableNumber,
+        undefined,
+        (categoryId) => getGeneralCableTypeId(project, categoryId),
+      );
 
       groupPorts = linked.ports;
       newCables.push(...linked.cables);
@@ -216,10 +247,11 @@ export function editDeviceInProject(
       id: portGroupId,
       deviceId: input.deviceId,
       name: draft.name.trim(),
-      direction: draft.direction,
+      direction: topology.direction,
       categoryId: draft.categoryId,
       connectorTypeId: draft.connectorTypeId,
       count: draft.count,
+      connectorCount: topology.connectorCount,
       portLabelPattern: draft.portLabelPattern,
       devicePortLabelPattern: draft.devicePortLabelPattern?.trim() || null,
       devicePortLabelMode: draft.devicePortLabels ? 'manual' : 'pattern',
@@ -255,7 +287,7 @@ export function editDeviceInProject(
 
   return {
     ok: true,
-    project: {
+    project: syncFrameCardLocations({
       ...nextProject,
       portGroups: orderedPortGroups,
       ports: [...nextProject.ports, ...newPorts],
@@ -265,7 +297,7 @@ export function editDeviceInProject(
         ),
         ...newCables,
       ],
-    },
+    }),
   };
 }
 
@@ -310,27 +342,6 @@ function validateNewPortGroup(project: ProjectRoot, draft: DevicePortGroupDraft)
   }
 
   return null;
-}
-
-function createPortsForDraft(device: Device, portGroupId: string, draft: DevicePortGroupDraft): Port[] {
-  return Array.from({ length: draft.count }, (_, offset) => {
-    const index = offset + 1;
-
-    return {
-      id: makeIndexedId(`${portGroupId}-port`, index),
-      deviceId: device.id,
-      portGroupId,
-      index,
-      name: `${draft.name.trim()} ${index}`,
-      label: formatPortLabel(draft.portLabelPattern, device.labelPrefix, index, draft.name.trim()),
-      devicePortLabelOverride: draft.devicePortLabels?.[offset]?.trim() || null,
-      direction: draft.direction,
-      categoryId: draft.categoryId,
-      connectorTypeId: draft.connectorTypeId,
-      plannedCableId: null,
-      notes: '',
-    };
-  });
 }
 
 function reorderDevicePortGroups(

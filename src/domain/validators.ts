@@ -1,4 +1,5 @@
 import type { ProjectRoot, ValidationIssue } from './types';
+import { validateCableTypes } from './validation/cableTypes';
 import { validateCables } from './validation/cablesConnections';
 import { validatePortsAndGroups } from './validation/devicesPorts';
 import {
@@ -11,6 +12,7 @@ import { validateDuplicateIds, validateSettings } from './validation/projectSett
 import { validateReferences } from './validation/references';
 import { buildValidationContext, createIssueBuilder } from './validation/shared';
 import { validateViews } from './validation/views';
+import { validateFrames } from './validation/frames';
 
 export function validateProject(project: ProjectRoot): ValidationIssue[] {
   const builder = createIssueBuilder();
@@ -19,6 +21,7 @@ export function validateProject(project: ProjectRoot): ValidationIssue[] {
 
   issues.push(...validateDuplicateIds(project, builder));
   issues.push(...validateSettings(project, builder));
+  issues.push(...validateCableTypes(project, builder));
   issues.push(...validateCables(project, context.ports, builder));
   issues.push(
     ...validateReferences(
@@ -33,6 +36,7 @@ export function validateProject(project: ProjectRoot): ValidationIssue[] {
   issues.push(...validateLocationsAndRacks(project, context.locations, builder));
   issues.push(...validateDevices(project, context.locations, context.subLocations, context.racks, builder));
   issues.push(...validateRackOverlaps(project, builder));
+  issues.push(...validateFrames(project, builder));
   issues.push(...validateViews(project, builder));
   issues.push(...validatePortsAndGroups(project, context.devices, context.portGroups, builder));
   issues.push(...validateLedgerRanges(project, context.cablePrefixes, builder));

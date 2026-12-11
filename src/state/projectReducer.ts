@@ -1,4 +1,6 @@
 import { handleConnectPorts, handleDisconnectPort } from './projectHandlers/connectionHandlers';
+import { handleCableTypeAction } from './projectHandlers/cableTypeHandlers';
+import { handleFramePlacement, handleFrameType } from './projectHandlers/frameHandlers';
 import {
   handleAddDevice,
   handleAddTerminalBlock,
@@ -99,13 +101,17 @@ function reduceProjectState(
   context: ProjectHandlerContext,
 ): ProjectState {
   const nextState = dispatchProjectAction(state, action, context);
-
-  return nextState.projectLifecycleRevision === undefined
-    ? {
-        ...nextState,
-        projectLifecycleRevision: state.projectLifecycleRevision ?? 0,
-      }
-    : nextState;
+  return {
+    ...nextState,
+    projectLifecycleRevision: nextState.projectLifecycleRevision ?? state.projectLifecycleRevision ?? 0,
+    ...(action.type !== 'RESUME_AUTOSAVE' && state.persistenceBlocked
+      ? {
+          persistenceBlocked: true,
+          storageRecovery: state.storageRecovery,
+          persistenceState: 'failed' as const,
+        }
+      : {}),
+  };
 }
 
 function dispatchProjectAction(
@@ -114,6 +120,27 @@ function dispatchProjectAction(
   context: ProjectHandlerContext,
 ): ProjectState {
   switch (action.type) {
+    case 'ADD_CABLE_TYPE':
+    case 'RENAME_CABLE_TYPE':
+    case 'DELETE_CABLE_TYPE':
+    case 'ASSIGN_CABLE_TYPE':
+      return handleCableTypeAction(state, action, context);
+    case 'ADD_FRAME_TYPE':
+    case 'UPDATE_FRAME_TYPE':
+    case 'DELETE_FRAME_TYPE':
+      return handleFrameType(state, action, context);
+    case 'ASSIGN_FRAME_CARD':
+    case 'UNASSIGN_FRAME_CARD':
+    case 'DELETE_FRAME':
+      return handleFramePlacement(state, action, context);
+    case 'RESUME_AUTOSAVE':
+      return {
+        ...state,
+        persistenceBlocked: false,
+        storageRecovery: undefined,
+        persistenceState: 'unsaved',
+        statusMessage: 'Stored project replacement authorized',
+      };
     case 'NEW_PROJECT':
       return handleNewProject(state, action, context);
     case 'LOAD_SAMPLE_PROJECT':

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://studiowire.io/schema/studiowire.project.schema.json",
-  "title": "StudioWire IO Project v0.2.9.10",
+  "title": "StudioWire IO Project v0.2.10.3",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -22,7 +22,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": "0.2.9.10"
+      "const": "0.2.10.3"
     },
     "project": {
       "$ref": "#/$defs/ProjectInfo"
@@ -157,7 +157,9 @@
         "connectorCompatibilityGroupMembers",
         "cablePrefixes",
         "rackDefaults",
-        "labelRules"
+        "labelRules",
+        "cableTypes",
+        "frameTypes"
       ],
       "properties": {
         "categories": {
@@ -201,6 +203,18 @@
         },
         "labelRules": {
           "$ref": "#/$defs/LabelRules"
+        },
+        "cableTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CableType"
+          }
+        },
+        "frameTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FrameType"
+          }
         }
       }
     },
@@ -230,7 +244,7 @@
     "ConnectorType": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "iconKey"],
+      "required": ["id", "name", "iconKey", "mode", "channelCount"],
       "properties": {
         "id": {
           "type": "string",
@@ -242,8 +256,33 @@
         },
         "iconKey": {
           "$ref": "#/$defs/ConnectorIconKey"
+        },
+        "mode": {
+          "enum": ["single", "multi"]
+        },
+        "channelCount": {
+          "type": "integer",
+          "minimum": 1
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "single"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "channelCount": {
+                "const": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "CategoryConnectorAssignment": {
       "type": "object",
@@ -557,9 +596,17 @@
           "additionalProperties": false,
           "required": ["kind", "placementId", "portId"],
           "properties": {
-            "kind": { "const": "port" },
-            "placementId": { "type": "string", "minLength": 1 },
-            "portId": { "type": "string", "minLength": 1 }
+            "kind": {
+              "const": "port"
+            },
+            "placementId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "portId": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
         {
@@ -567,9 +614,17 @@
           "additionalProperties": false,
           "required": ["kind", "placementId", "annotationId"],
           "properties": {
-            "kind": { "const": "port_range" },
-            "placementId": { "type": "string", "minLength": 1 },
-            "annotationId": { "type": "string", "minLength": 1 }
+            "kind": {
+              "const": "port_range"
+            },
+            "placementId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "annotationId": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       ]
@@ -605,9 +660,15 @@
     },
     "ViewAnnotation": {
       "oneOf": [
-        { "$ref": "#/$defs/ViewTextAnnotation" },
-        { "$ref": "#/$defs/ViewGroupAnnotation" },
-        { "$ref": "#/$defs/ViewPortRangeAnnotation" }
+        {
+          "$ref": "#/$defs/ViewTextAnnotation"
+        },
+        {
+          "$ref": "#/$defs/ViewGroupAnnotation"
+        },
+        {
+          "$ref": "#/$defs/ViewPortRangeAnnotation"
+        }
       ]
     },
     "ViewTextAnnotation": {
@@ -676,13 +737,31 @@
       "additionalProperties": false,
       "required": ["id", "kind", "placementId", "side", "startPortId", "endPortId", "label"],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "kind": { "const": "port_range" },
-        "placementId": { "type": "string", "minLength": 1 },
-        "side": { "enum": ["left", "right"] },
-        "startPortId": { "type": "string", "minLength": 1 },
-        "endPortId": { "type": "string", "minLength": 1 },
-        "label": { "type": "string" }
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "port_range"
+        },
+        "placementId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "enum": ["left", "right"]
+        },
+        "startPortId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "endPortId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string"
+        }
       }
     },
     "Device": {
@@ -703,7 +782,13 @@
         "status",
         "notes",
         "createdAt",
-        "updatedAt"
+        "updatedAt",
+        "equipmentType",
+        "frameTypeId",
+        "slotCount",
+        "slotSpan",
+        "frameId",
+        "frameStartSlot"
       ],
       "properties": {
         "id": {
@@ -770,6 +855,27 @@
         "updatedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "equipmentType": {
+          "enum": ["standalone", "frame_card"]
+        },
+        "frameTypeId": {
+          "type": ["string", "null"]
+        },
+        "slotCount": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "slotSpan": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frameId": {
+          "type": ["string", "null"]
+        },
+        "frameStartSlot": {
+          "type": ["integer", "null"],
+          "minimum": 1
         }
       },
       "allOf": [
@@ -777,7 +883,7 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "device"
+                "enum": ["device", "frame"]
               }
             },
             "required": ["kind"]
@@ -835,6 +941,136 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "frame"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "equipmentType": {
+                "const": "standalone"
+              },
+              "frameTypeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "slotCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "slotSpan": {
+                "const": 1
+              },
+              "frameId": {
+                "const": null
+              },
+              "frameStartSlot": {
+                "const": null
+              },
+              "mountType": {
+                "enum": ["rack", "non_rack", "virtual"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "equipmentType": {
+                "const": "frame_card"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "device"
+              },
+              "frameTypeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "slotCount": {
+                "const": null
+              },
+              "rackId": {
+                "const": null
+              },
+              "rackBottomRu": {
+                "const": null
+              },
+              "rackSizeRu": {
+                "const": null
+              },
+              "mountType": {
+                "enum": ["non_rack", "frame"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mountType": {
+                "const": "frame"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "equipmentType": {
+                "const": "frame_card"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "frameStartSlot": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "frameId": {
+                "const": null
+              },
+              "frameStartSlot": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "equipmentType": {
+                "const": "standalone"
+              },
+              "kind": {
+                "enum": ["device", "terminal_block"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "frameTypeId": {
+                "const": null
+              },
+              "slotCount": {
+                "const": null
+              },
+              "slotSpan": {
+                "const": 1
+              }
+            }
+          }
         }
       ]
     },
@@ -858,7 +1094,8 @@
         "numberingRangeId",
         "createPlannedCables",
         "locked",
-        "colorOverride"
+        "colorOverride",
+        "connectorCount"
       ],
       "properties": {
         "id": {
@@ -874,7 +1111,7 @@
           "minLength": 1
         },
         "direction": {
-          "$ref": "#/$defs/PortDirection"
+          "enum": ["input", "output", "bidirectional", "rear", "front", "mixed"]
         },
         "categoryId": {
           "type": "string",
@@ -922,6 +1159,10 @@
         "colorOverride": {
           "type": ["string", "null"],
           "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "connectorCount": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "allOf": [
@@ -981,7 +1222,9 @@
         "categoryId",
         "connectorTypeId",
         "plannedCableId",
-        "notes"
+        "notes",
+        "connectorIndex",
+        "channelIndex"
       ],
       "properties": {
         "id": {
@@ -1026,6 +1269,14 @@
         },
         "notes": {
           "type": "string"
+        },
+        "connectorIndex": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channelIndex": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -1043,7 +1294,9 @@
         "labelTop",
         "labelMiddle",
         "labelBottom",
-        "notes"
+        "notes",
+        "categoryId",
+        "cableTypeId"
       ],
       "properties": {
         "id": {
@@ -1082,6 +1335,14 @@
         },
         "notes": {
           "type": "string"
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cableTypeId": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -1216,13 +1477,50 @@
       "enum": ["bnc", "xlr", "rj45", "fiber", "sfp", "hdmi", "db25", "generic"]
     },
     "DeviceMountType": {
-      "enum": ["rack", "non_rack", "virtual"]
+      "enum": ["rack", "non_rack", "virtual", "frame"]
     },
     "DeviceKind": {
-      "enum": ["device", "terminal_block"]
+      "enum": ["device", "terminal_block", "frame"]
     },
     "PortDirection": {
       "enum": ["input", "output", "bidirectional", "rear", "front"]
+    },
+    "CableType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "categoryId", "name", "isGeneral"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "isGeneral": {
+          "type": "boolean"
+        }
+      }
+    },
+    "FrameType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }

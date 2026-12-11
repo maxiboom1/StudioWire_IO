@@ -1,4 +1,5 @@
 import { stampProject } from '../projectStamping';
+import { createGeneralCableType } from '../../domain/cableTypes';
 import type { ProjectState } from '../projectTypes';
 import type { ActionOf, ProjectHandlerContext } from './shared';
 
@@ -36,6 +37,7 @@ export function handleAddCategory(
         settings: {
           ...state.project.settings,
           categories: [...state.project.settings.categories, action.payload],
+          cableTypes: [...state.project.settings.cableTypes, createGeneralCableType(action.payload.id)],
         },
       },
       `Category added: ${action.payload.name}`,
@@ -266,6 +268,14 @@ export function handleAddConnectorType(
   action: ActionOf<'ADD_CONNECTOR_TYPE'>,
   context: ProjectHandlerContext,
 ): ProjectState {
+  if (
+    !validConnectorDefinition(action.payload) ||
+    state.project.settings.connectorTypes.some(
+      (item) => item.name.trim().toLowerCase() === action.payload.name.trim().toLowerCase(),
+    )
+  ) {
+    return { ...state, statusMessage: 'Connector name must be unique and channel count valid.' };
+  }
   return {
     project: stampProject(
       {
@@ -288,6 +298,26 @@ export function handleUpdateConnectorType(
   action: ActionOf<'UPDATE_CONNECTOR_TYPE'>,
   context: ProjectHandlerContext,
 ): ProjectState {
+  const existing = state.project.settings.connectorTypes.find((item) => item.id === action.payload.id);
+  if (!existing) return state;
+  const proposed = { ...existing, ...action.payload.updates };
+  const shapeChanged = proposed.mode !== existing.mode || proposed.channelCount !== existing.channelCount;
+  if (shapeChanged && state.project.portGroups.some((group) => group.connectorTypeId === existing.id)) {
+    return {
+      ...state,
+      statusMessage:
+        'Connector channel settings are locked while used by device I/O. Create a new connector definition.',
+    };
+  }
+  if (
+    !validConnectorDefinition(proposed) ||
+    state.project.settings.connectorTypes.some(
+      (item) =>
+        item.id !== existing.id && item.name.trim().toLowerCase() === proposed.name.trim().toLowerCase(),
+    )
+  ) {
+    return { ...state, statusMessage: 'Connector name must be unique and channel count valid.' };
+  }
   return {
     project: stampProject(
       {
@@ -337,4 +367,14 @@ export function handleAddCablePrefix(
     statusMessage: 'Cable prefix added',
     importError: null,
   };
+}
+
+function validConnectorDefinition(connector: { name: string; mode: string; channelCount: number }): boolean {
+  return (
+    Boolean(connector.name.trim()) &&
+    Number.isSafeInteger(connector.channelCount) &&
+    (connector.mode === 'single'
+      ? connector.channelCount === 1
+      : connector.mode === 'multi' && connector.channelCount >= 2)
+  );
 }

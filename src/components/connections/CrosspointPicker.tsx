@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { describePortConnection } from '../../domain/connections';
+import { describePhysicalConnector } from '../../domain/connectorTopology';
 import { useProject } from '../../state/ProjectContext';
 import {
   DropdownMenu,
@@ -137,7 +138,10 @@ export function CrosspointPicker({ portId, className, ariaLabel }: CrosspointPic
                                 }}
                               >
                                 <span>{candidate.port.label}</span>
-                                <small>{candidate.port.direction}</small>
+                                <small>
+                                  {describePhysicalConnector(project.settings, candidate.port)} ·{' '}
+                                  {candidate.port.direction}
+                                </small>
                               </DropdownMenuItem>
                             ))
                           : null}

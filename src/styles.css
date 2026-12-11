@@ -4358,3 +4358,90 @@ button.view-tree-add:focus-visible {
   justify-content: center;
   gap: 10px;
 }
+
+.settings-cable-types-layout {
+  display: grid;
+  grid-template-columns: minmax(130px, 180px) minmax(0, 1fr);
+  gap: 20px;
+}
+.settings-cable-types-content {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.cables-register-table select {
+  max-width: 200px;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: white;
+}
+
+/* Physical connectors share a fanout while channel rows retain stable geometry. */
+.device-line-column {
+  position: relative;
+}
+.grouped-connector-fanout {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.is-multi-channel .device-cable-line-inner {
+  background: transparent;
+  flex: 0 0 var(--device-fanout-width);
+  min-width: var(--device-fanout-width);
+}
+.is-multi-channel .device-inline-tb-marker {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(var(--device-side-width) - var(--device-fanout-width) - 86px);
+}
+.is-multi-channel .device-inline-tb-label {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.device-wire-row-input.is-multi-channel .device-cable-number-primary {
+  right: calc(var(--device-fanout-width) + 12px);
+}
+.device-wire-row-output.is-multi-channel .device-cable-number-primary {
+  left: calc(var(--device-fanout-width) + 12px);
+}
+.is-multi-channel.has-inline-terminal-block .device-cable-number {
+  top: calc(50% + 15px);
+}
+.multi-channel-ordinal {
+  position: absolute;
+  top: 3px;
+  font-size: 10px;
+  color: #475569;
+}
+.device-wire-row-input .multi-channel-ordinal {
+  right: calc(var(--device-fanout-width) - 16px);
+}
+.device-wire-row-output .multi-channel-ordinal {
+  left: calc(var(--device-fanout-width) - 16px);
+}
+.connector-catalog-row {
+  grid-template-columns: minmax(140px, 1fr) 160px 160px 90px;
+}
+.channel-directions-editor {
+  margin: 8px 0;
+}
+.channel-directions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px 0;
+}
+.channel-directions-grid label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}

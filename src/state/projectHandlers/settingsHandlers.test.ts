@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sampleProject } from '../../domain/sampleProject';
 import type { ProjectState } from '../projectTypes';
-import { handleAddCategoryConnectorAssignment } from './settingsHandlers';
+import { handleAddCategoryConnectorAssignment, handleUpdateConnectorType } from './settingsHandlers';
 
 const context = {
   dependencies: {
@@ -21,6 +21,28 @@ function createState(): ProjectState {
 }
 
 describe('settings action handlers', () => {
+  it('blocks topology changes to referenced connectors while allowing a safe rename', () => {
+    const state = createState();
+    const blocked = handleUpdateConnectorType(
+      state,
+      {
+        type: 'UPDATE_CONNECTOR_TYPE',
+        payload: { id: 'connector-bnc', updates: { mode: 'multi', channelCount: 8 } },
+      },
+      context,
+    );
+    expect(blocked.project).toBe(state.project);
+    expect(blocked.statusMessage).toContain('locked');
+    const renamed = handleUpdateConnectorType(
+      state,
+      { type: 'UPDATE_CONNECTOR_TYPE', payload: { id: 'connector-bnc', updates: { name: 'BNC 75Ω' } } },
+      context,
+    );
+    expect(renamed.project.settings.connectorTypes.find((item) => item.id === 'connector-bnc')?.name).toBe(
+      'BNC 75Ω',
+    );
+    expect(renamed.project.ports).toBe(state.project.ports);
+  });
   it('handles duplicate category connector assignments without stamping the project', () => {
     const state = createState();
     const result = handleAddCategoryConnectorAssignment(

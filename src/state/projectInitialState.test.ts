@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { sampleProject } from '../domain/sampleProject';
-import { STUDIOWIRE_CURRENT_VERSION } from '../domain/version';
 import { ACTIVE_STORAGE_KEY, type BrowserStorageLike } from './projectStorage';
 import { loadInitialProjectState } from './projectInitialState';
 import type { ProjectState } from './projectTypes';
@@ -41,7 +40,8 @@ describe('initial project state restore', () => {
     });
 
     expect(state.project.project.name).toBe('Empty');
-    expect(state.persistenceState).toBe('unsaved');
+    expect(state.persistenceState).toBe('failed');
+    expect(state.persistenceBlocked).toBe(true);
   });
 
   it('returns an empty state when no storage record is valid', () => {
@@ -69,42 +69,25 @@ describe('initial project state restore', () => {
     expect(state.persistenceState).toBe('saved');
   });
 
-  it('restores a fallback legacy record migrated by the canonical storage service', () => {
+  it('preserves rejected raw contents in transient recovery state and blocks autosave', () => {
     const storage = new MemoryStorage();
-    const legacyProject = structuredClone(sampleProject) as any;
-    legacyProject.schemaVersion = '0.2.8.3';
-    const migratedProject = { ...structuredClone(sampleProject), schemaVersion: STUDIOWIRE_CURRENT_VERSION };
-
+    const raw = '  { "schemaVersion": "0.2.9.10" }  ';
+    storage.setItem(ACTIVE_STORAGE_KEY, raw);
     const state = loadInitialProjectState({
       getStorage: () => ({ ok: true, storage }),
       restoreProject: () => ({
-        project: migratedProject,
-        key: 'studiowire.io.project.v0.2.7',
-        errors: [{ key: ACTIVE_STORAGE_KEY, message: 'bad current' }],
+        project: null,
+        key: null,
+        errors: [{ key: ACTIVE_STORAGE_KEY, message: 'Unsupported version' }],
         removedViewLineCount: 0,
+        recovery: { key: ACTIVE_STORAGE_KEY, raw, message: 'Unsupported version' },
       }),
       createEmptyState: emptyState,
     });
-
-    expect(state.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-    expect(state.statusMessage).toBe('Project restored from studiowire.io.project.v0.2.7');
-  });
-
-  it('reports one concise recovery notice when legacy View lines were removed', () => {
-    const storage = new MemoryStorage();
-    const project = structuredClone(sampleProject);
-    const state = loadInitialProjectState({
-      getStorage: () => ({ ok: true, storage }),
-      restoreProject: () => ({
-        project,
-        key: ACTIVE_STORAGE_KEY,
-        errors: [],
-        removedViewLineCount: 2,
-      }),
-      createEmptyState: emptyState,
-    });
-    expect(state.statusMessage).toBe(
-      `Project restored from ${ACTIVE_STORAGE_KEY}; removed 2 legacy View line(s)`,
-    );
+    expect(state.project.project.name).toBe('Empty');
+    expect(state.persistenceBlocked).toBe(true);
+    expect(state.storageRecovery?.raw).toBe(raw);
+    expect(state.persistenceState).toBe('failed');
+    expect(storage.getItem(ACTIVE_STORAGE_KEY)).toBe(raw);
   });
 });

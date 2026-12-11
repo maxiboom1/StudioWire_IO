@@ -12,6 +12,7 @@ export type ObjectModalState =
   | { type: 'location' }
   | { type: 'rack'; locationId: string }
   | { type: 'device'; locationId: string; sourceDeviceId?: string }
+  | { type: 'frame'; locationId: string }
   | { type: 'edit_device'; deviceId: string }
   | { type: 'edit_terminal_block'; deviceId: string }
   | { type: 'terminal_block'; locationId: string | null };
@@ -45,12 +46,15 @@ export function StudioWireObjectModals({
     );
   }
 
-  if (modal.type === 'device') {
+  if (modal.type === 'device' || modal.type === 'frame') {
     return (
       <AddDeviceModal
         initialLocationId={modal.locationId}
+        kind={modal.type === 'frame' ? 'frame' : 'device'}
         sourceDevice={
-          modal.sourceDeviceId ? project.devices.find((device) => device.id === modal.sourceDeviceId) : null
+          modal.type === 'device' && modal.sourceDeviceId
+            ? project.devices.find((device) => device.id === modal.sourceDeviceId)
+            : null
         }
         onClose={onClose}
         onCreated={(id) => onSubmitted('device', id)}

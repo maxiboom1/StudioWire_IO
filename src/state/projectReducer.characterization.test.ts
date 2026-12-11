@@ -188,7 +188,13 @@ describe('projectReducer action characterization', () => {
       name: 'ADD_CONNECTOR_TYPE',
       action: {
         type: 'ADD_CONNECTOR_TYPE',
-        payload: { id: 'connector-char', name: 'Char Connector', iconKey: 'generic' },
+        payload: {
+          id: 'connector-char',
+          name: 'Char Connector',
+          mode: 'single',
+          channelCount: 1,
+          iconKey: 'generic',
+        },
       },
       expectedStatus: 'Connector type added',
       expectedChange: 'Connector type added: Char Connector',
@@ -303,7 +309,13 @@ describe('projectReducer action characterization', () => {
     });
     const withConnector = reduce(withCategory, {
       type: 'ADD_CONNECTOR_TYPE',
-      payload: { id: 'connector-char', name: 'Char Connector', iconKey: 'generic' },
+      payload: {
+        id: 'connector-char',
+        name: 'Char Connector',
+        mode: 'single',
+        channelCount: 1,
+        iconKey: 'generic',
+      },
     });
     const withAssignment = reduce(withConnector, {
       type: 'ADD_CATEGORY_CONNECTOR_ASSIGNMENT',

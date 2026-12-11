@@ -210,6 +210,9 @@ function StudioWireShellContent() {
             onAddLocation={() => void runWithUnsavedGuard(() => setModal({ type: 'location' }))}
             onAddRack={(locationId) => void runWithUnsavedGuard(() => setModal({ type: 'rack', locationId }))}
             onAddDevice={openAddDevice}
+            onAddFrame={(locationId) =>
+              void runWithUnsavedGuard(() => setModal({ type: 'frame', locationId }))
+            }
             onCloneDevice={openCloneDevice}
             onEditDevice={openEditDevice}
             onEditTerminalBlock={openEditTerminalBlock}
@@ -235,6 +238,7 @@ function StudioWireShellContent() {
                   onViewCanvasSelectionChange={setViewCanvasSelection}
                   onAddDevice={openAddDevice}
                   onAddTerminalBlock={openAddTerminalBlock}
+                  onOpenDevice={(id) => selectObject('device', id)}
                 />
               ) : (
                 <CablesWorkspace />

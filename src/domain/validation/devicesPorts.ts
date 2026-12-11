@@ -1,4 +1,5 @@
 import { DEVICE_PORT_LABEL_MODE_VALUES } from '../types';
+import { validateConnectorTopology } from './connectorTopology';
 import type { Cable, Device, Port, ProjectRoot, ValidationIssue } from '../types';
 import { endpointIdInSet, type ValidationIssueBuilder } from './shared';
 
@@ -8,7 +9,7 @@ export function validatePortsAndGroups(
   portGroups: Map<string, ProjectRoot['portGroups'][number]>,
   issue: ValidationIssueBuilder,
 ): ValidationIssue[] {
-  const issues: ValidationIssue[] = [];
+  const issues: ValidationIssue[] = validateConnectorTopology(project, issue);
   const rangesById = new Map(
     project.numberingLedgers.flatMap((ledger) => ledger.ranges.map((range) => [range.id, range] as const)),
   );

@@ -58,6 +58,25 @@ export function createProjectCommands(dependencies: ProjectCommandDependencies):
   const dispatch = dependencies.dispatch;
 
   return {
+    addCableType: (categoryId, name) => {
+      const id = dependencies.makeUniqueId('cable-type', `${categoryId}-${name}`);
+      dispatch({ type: 'ADD_CABLE_TYPE', payload: { id, categoryId, name, isGeneral: false } });
+      return id;
+    },
+    renameCableType: (id, name) => dispatch({ type: 'RENAME_CABLE_TYPE', payload: { id, name } }),
+    deleteCableType: (id) => dispatch({ type: 'DELETE_CABLE_TYPE', payload: { id } }),
+    assignCableType: (cableId, cableTypeId) =>
+      dispatch({ type: 'ASSIGN_CABLE_TYPE', payload: { cableId, cableTypeId } }),
+    addFrameType: (name) => {
+      const id = dependencies.makeUniqueId('frame-type', name);
+      dispatch({ type: 'ADD_FRAME_TYPE', payload: { id, name } });
+      return id;
+    },
+    updateFrameType: (id, name) => dispatch({ type: 'UPDATE_FRAME_TYPE', payload: { id, name } }),
+    deleteFrameType: (id) => dispatch({ type: 'DELETE_FRAME_TYPE', payload: { id } }),
+    assignFrameCard: (input) => dispatch({ type: 'ASSIGN_FRAME_CARD', payload: input }),
+    unassignFrameCard: (cardId) => dispatch({ type: 'UNASSIGN_FRAME_CARD', payload: { cardId } }),
+    deleteFrame: (id) => dispatch({ type: 'DELETE_FRAME', payload: { id } }),
     createNewProject: () => dispatch({ type: 'NEW_PROJECT' }),
     loadSampleProject: () => dispatch({ type: 'LOAD_SAMPLE_PROJECT' }),
     importProjectJson: async (file: File) => importProjectJson(file, dependencies),
@@ -140,6 +159,8 @@ export function createProjectCommands(dependencies: ProjectCommandDependencies):
           id,
           name: input.name,
           iconKey: getDefaultConnectorIconKey(input.name),
+          mode: input.mode ?? 'single',
+          channelCount: input.mode === 'multi' ? (input.channelCount ?? 2) : 1,
         },
       });
 

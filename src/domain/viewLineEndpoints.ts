@@ -37,7 +37,7 @@ export function resolveViewLineEndpoint(
   const placement = view.placements.find((candidate) => candidate.id === endpoint.placementId);
   if (!placement || placement.sourceType !== 'device') return null;
   const device = project.devices.find(
-    (candidate) => candidate.id === placement.sourceId && candidate.kind === 'device',
+    (candidate) => candidate.id === placement.sourceId && candidate.kind !== 'terminal_block',
   );
   if (!device) return null;
 

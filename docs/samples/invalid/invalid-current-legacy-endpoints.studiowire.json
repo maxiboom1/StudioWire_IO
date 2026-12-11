@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.2.9.10",
+  "schemaVersion": "0.2.10.3",
   "project": {
     "id": "project-demo-studio",
     "name": "Demo Studio",
@@ -60,87 +60,121 @@
       {
         "id": "connector-bnc",
         "name": "BNC",
-        "iconKey": "bnc"
+        "iconKey": "bnc",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-micro-bnc",
         "name": "Micro BNC",
-        "iconKey": "bnc"
+        "iconKey": "bnc",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-minidin",
         "name": "MiniDIN",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-sdi-din",
         "name": "SDI DIN",
-        "iconKey": "bnc"
+        "iconKey": "bnc",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-hdmi",
         "name": "HDMI",
-        "iconKey": "hdmi"
+        "iconKey": "hdmi",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-xlr",
         "name": "XLR",
-        "iconKey": "xlr"
+        "iconKey": "xlr",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-pl",
         "name": "PL",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-rca",
         "name": "RCA",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-rj45",
         "name": "RJ45",
-        "iconKey": "rj45"
+        "iconKey": "rj45",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-db25",
         "name": "DB25",
-        "iconKey": "db25"
+        "iconKey": "db25",
+        "mode": "multi",
+        "channelCount": 8
       },
       {
         "id": "connector-madi-bnc",
         "name": "MADI BNC",
-        "iconKey": "bnc"
+        "iconKey": "bnc",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-madi-fiber",
         "name": "MADI Fiber",
-        "iconKey": "fiber"
+        "iconKey": "fiber",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-sfp",
         "name": "SFP",
-        "iconKey": "sfp"
+        "iconKey": "sfp",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-fiber",
         "name": "Fiber",
-        "iconKey": "fiber"
+        "iconKey": "fiber",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-gpio",
         "name": "GPIO",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-other",
         "name": "Other",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       },
       {
         "id": "connector-dvi",
         "name": "DVI",
-        "iconKey": "generic"
+        "iconKey": "generic",
+        "mode": "single",
+        "channelCount": 1
       }
     ],
     "categoryConnectorAssignments": [
@@ -318,7 +352,73 @@
     "labelRules": {
       "cableNumberFormat": "PREFIX-001",
       "cableNumberPadding": 3
-    }
+    },
+    "frameTypes": [
+      {
+        "id": "frame-type-1",
+        "name": "openGear"
+      },
+      {
+        "id": "frame-type-2",
+        "name": "LYNX"
+      },
+      {
+        "id": "frame-type-3",
+        "name": "Evertz"
+      },
+      {
+        "id": "frame-type-4",
+        "name": "Generic"
+      },
+      {
+        "id": "frame-type-5",
+        "name": "Calrec modular I/O"
+      }
+    ],
+    "cableTypes": [
+      {
+        "id": "cable-type-general-category-video",
+        "categoryId": "category-video",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-audio",
+        "categoryId": "category-audio",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-network",
+        "categoryId": "category-network",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-reference",
+        "categoryId": "category-reference",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-rf",
+        "categoryId": "category-rf",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-control",
+        "categoryId": "category-control",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-av",
+        "categoryId": "category-av",
+        "name": "General",
+        "isGeneral": true
+      }
+    ]
   },
   "locations": [
     {
@@ -364,7 +464,13 @@
       "status": "planned",
       "notes": "",
       "createdAt": "2026-05-06T00:00:00.000Z",
-      "updatedAt": "2026-05-06T00:00:00.000Z"
+      "updatedAt": "2026-05-06T00:00:00.000Z",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null
     },
     {
       "id": "device-multiviewer-1",
@@ -385,7 +491,13 @@
       "status": "planned",
       "notes": "",
       "createdAt": "2026-05-06T00:00:00.000Z",
-      "updatedAt": "2026-05-06T00:00:00.000Z"
+      "updatedAt": "2026-05-06T00:00:00.000Z",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null
     }
   ],
   "portGroups": [
@@ -406,7 +518,8 @@
       "locked": false,
       "colorOverride": null,
       "devicePortLabelPattern": null,
-      "devicePortLabelMode": "pattern"
+      "devicePortLabelMode": "pattern",
+      "connectorCount": 4
     },
     {
       "id": "port-group-multiviewer-inputs",
@@ -425,7 +538,8 @@
       "locked": false,
       "colorOverride": null,
       "devicePortLabelPattern": null,
-      "devicePortLabelMode": "pattern"
+      "devicePortLabelMode": "pattern",
+      "connectorCount": 4
     }
   ],
   "ports": [
@@ -441,7 +555,9 @@
       "connectorTypeId": "connector-bnc",
       "plannedCableId": "cable-v-0001",
       "notes": "",
-      "devicePortLabelOverride": null
+      "devicePortLabelOverride": null,
+      "connectorIndex": 1,
+      "channelIndex": 1
     },
     {
       "id": "port-group-router-outputs-port-0002",
@@ -455,7 +571,9 @@
       "connectorTypeId": "connector-bnc",
       "plannedCableId": "cable-v-0002",
       "notes": "",
-      "devicePortLabelOverride": null
+      "devicePortLabelOverride": null,
+      "connectorIndex": 2,
+      "channelIndex": 1
     },
     {
       "id": "port-group-router-outputs-port-0003",
@@ -469,7 +587,9 @@
       "connectorTypeId": "connector-bnc",
       "plannedCableId": "cable-v-0003",
       "notes": "",
-      "devicePortLabelOverride": null
+      "devicePortLabelOverride": null,
+      "connectorIndex": 3,
+      "channelIndex": 1
     },
     {
       "id": "port-group-router-outputs-port-0004",
@@ -483,7 +603,9 @@
       "connectorTypeId": "connector-bnc",
       "plannedCableId": "cable-v-0004",
       "notes": "",
-      "devicePortLabelOverride": null
+      "devicePortLabelOverride": null,
+      "connectorIndex": 4,
+      "channelIndex": 1
     },
     {
       "id": "port-group-multiviewer-inputs-port-0001",
@@ -497,7 +619,9 @@
       "connectorTypeId": "connector-bnc",
       "plannedCableId": null,
       "notes": "",
-      "devicePortLabelOverride": null
+      "devicePortLabelOverride": null,
+      "connectorIndex": 1,
+      "channelIndex": 1
     },
     {
       "id": "port-group-multiviewer-inputs-port-0002",
@@ -511,7 +635,9 @@
       "connectorTypeId": "connector-bnc",
       "plannedCableId": null,
       "notes": "",
-      "devicePortLabelOverride": null
+      "devicePortLabelOverride": null,
+      "connectorIndex": 2,
+      "channelIndex": 1
     },
     {
       "id": "port-group-multiviewer-inputs-port-0003",
@@ -525,7 +651,9 @@
       "connectorTypeId": "connector-bnc",
       "plannedCableId": null,
       "notes": "",
-      "devicePortLabelOverride": null
+      "devicePortLabelOverride": null,
+      "connectorIndex": 3,
+      "channelIndex": 1
     },
     {
       "id": "port-group-multiviewer-inputs-port-0004",
@@ -539,7 +667,9 @@
       "connectorTypeId": "connector-bnc",
       "plannedCableId": null,
       "notes": "",
-      "devicePortLabelOverride": null
+      "devicePortLabelOverride": null,
+      "connectorIndex": 4,
+      "channelIndex": 1
     }
   ],
   "cables": [
@@ -562,7 +692,9 @@
         "type": "unknown",
         "id": null,
         "label": "Unknown"
-      }
+      },
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video"
     },
     {
       "id": "cable-v-0002",
@@ -583,7 +715,9 @@
       "labelTop": "OUT-002",
       "labelMiddle": "V-0002",
       "labelBottom": "",
-      "notes": ""
+      "notes": "",
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video"
     },
     {
       "id": "cable-v-0003",
@@ -604,7 +738,9 @@
       "labelTop": "OUT-003",
       "labelMiddle": "V-0003",
       "labelBottom": "",
-      "notes": ""
+      "notes": "",
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video"
     },
     {
       "id": "cable-v-0004",
@@ -625,7 +761,9 @@
       "labelTop": "OUT-004",
       "labelMiddle": "V-0004",
       "labelBottom": "",
-      "notes": ""
+      "notes": "",
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video"
     }
   ],
   "numberingLedgers": [

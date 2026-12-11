@@ -2,6 +2,7 @@ import { Filter, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { filterCableRows, type CableColumnId, type CableFilters } from '../cables/cableFilters';
 import { buildCableTableRows, type CableTableRow } from '../cables/cableRows';
+import { CableTypeCell } from '../cables/CableTypeCell';
 import { useProject } from '../../state/ProjectContext';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -26,6 +27,7 @@ interface CableColumn {
 
 const CABLE_COLUMNS: CableColumn[] = [
   { id: 'cableNumber', label: 'Cable num', shortLabel: 'Cable', className: 'cables-col-number' },
+  { id: 'cableType', label: 'Cable type', shortLabel: 'Cable type' },
   { id: 'sideALabel', label: 'Side-A label', shortLabel: 'Side A' },
   { id: 'sideBLabel', label: 'Side-B label', shortLabel: 'Side B' },
   { id: 'locationA', label: 'Location A', shortLabel: 'Loc A' },
@@ -38,6 +40,10 @@ const CABLE_COLUMNS: CableColumn[] = [
 export function CablesWorkspace() {
   const { project } = useProject();
   const rows = useMemo(() => buildCableTableRows(project), [project]);
+  const cablesById = useMemo(
+    () => new Map(project.cables.map((cable) => [cable.id, cable])),
+    [project.cables],
+  );
   const [filters, setFilters] = useState<CableFilters>({});
   const activeFilterCount = Object.keys(filters).length;
   const filteredRows = useMemo(() => filterCableRows(rows, filters), [filters, rows]);
@@ -100,6 +106,9 @@ export function CablesWorkspace() {
                   filteredRows.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className="cables-cell-number">{row.cableNumber}</TableCell>
+                      <TableCell>
+                        <CableTypeCell cable={cablesById.get(row.id)!} />
+                      </TableCell>
                       <TableCell>{row.sideALabel}</TableCell>
                       <TableCell>{row.sideBLabel}</TableCell>
                       <TableCell>{row.locationA}</TableCell>

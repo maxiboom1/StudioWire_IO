@@ -19,6 +19,7 @@ export interface DevicePortPresentation {
   cableNumbers: string[];
   terminalBlockMarker: Extract<PortConnectionChainPart, { type: 'terminal_block' }> | null;
   remoteLabel: string;
+  physicalConnector: { key: string; label: string } | null;
 }
 
 export interface DevicePortRowSlot {
@@ -96,6 +97,14 @@ function buildPortPresentation(
 
   return {
     port,
+    physicalConnector:
+      project.settings.connectorTypes.find((connector) => connector.id === port.connectorTypeId)?.mode ===
+      'multi'
+        ? {
+            key: `${port.portGroupId}:${port.connectorIndex}`,
+            label: `${project.settings.connectorTypes.find((connector) => connector.id === port.connectorTypeId)?.name} #${port.connectorIndex}`,
+          }
+        : null,
     deviceLabel: group ? getDevicePortLabel(device, group, port) : port.label,
     side,
     direction: port.direction,

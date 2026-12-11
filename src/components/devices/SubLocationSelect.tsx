@@ -12,6 +12,7 @@ export function SubLocationSelect({
   project,
   value,
   onChange,
+  disabled = false,
 }: {
   id: string;
   label?: string;
@@ -19,6 +20,7 @@ export function SubLocationSelect({
   project: ProjectRoot;
   value: string | null | undefined;
   onChange: (value: string | null) => void;
+  disabled?: boolean;
 }) {
   const options = getSubLocationOptions(project, locationId);
 
@@ -26,6 +28,7 @@ export function SubLocationSelect({
     <div className="form-field">
       <Label htmlFor={id}>{label}</Label>
       <Select
+        disabled={disabled}
         value={value ?? NO_SUB_LOCATION_VALUE}
         onValueChange={(nextValue) => onChange(nextValue === NO_SUB_LOCATION_VALUE ? null : nextValue)}
       >

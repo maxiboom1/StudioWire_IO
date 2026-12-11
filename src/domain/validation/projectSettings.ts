@@ -273,6 +273,8 @@ export function validateDuplicateIds(project: ProjectRoot, issue: ValidationIssu
   const issues: ValidationIssue[] = [];
   const seen = new Map<string, { objectType: string; objectId: string }>();
   const ids: Array<{ objectType: string; objectId: string; stableId?: string }> = [
+    ...project.settings.cableTypes.map((item) => ({ objectType: 'cableType', objectId: item.id })),
+    ...project.settings.frameTypes.map((item) => ({ objectType: 'frameType', objectId: item.id })),
     { objectType: 'project', objectId: project.project.id },
     ...project.settings.categories.map((item) => ({ objectType: 'category', objectId: item.id })),
     ...project.settings.connectorTypes.map((item) => ({ objectType: 'connectorType', objectId: item.id })),

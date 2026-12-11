@@ -22,6 +22,7 @@ import {
 import { createClonedAddDeviceDraft, type ClonedAddDeviceDraft } from './addDeviceCloneDraft';
 import { createRuntimeAddDeviceLocalIdFactory, type AddDeviceLocalIdFactory } from './addDeviceLocalIds';
 import { moveByOffset, reorderById } from './portGroupOrdering';
+import { getEquipmentDraftError } from './DeviceEquipmentFields';
 
 export interface AddDeviceFormController {
   device: DeviceDraft;
@@ -49,6 +50,7 @@ export function useAddDeviceForm({
   onCreated,
   project,
   sourceDevice,
+  kind = 'device',
 }: {
   addDevice: (input: AddDeviceInput) => string;
   initialLocationId: string | null;
@@ -56,6 +58,7 @@ export function useAddDeviceForm({
   onCreated: (id: string) => void;
   project: ProjectRoot;
   sourceDevice?: Device | null;
+  kind?: 'device' | 'frame';
 }): AddDeviceFormController {
   const localIdFactory = useRef<AddDeviceLocalIdFactory>(
     makeLocalId ?? createRuntimeAddDeviceLocalIdFactory(),
@@ -76,6 +79,18 @@ export function useAddDeviceForm({
           };
   }
 
+  if (kind === 'frame' && initialDraft.current.device.kind !== 'frame') {
+    initialDraft.current.device = {
+      ...initialDraft.current.device,
+      kind: 'frame',
+      frameTypeId: project.settings.frameTypes[0]?.id ?? null,
+      slotCount: 16,
+      slotSpan: 1,
+      equipmentType: 'standalone',
+    };
+    initialDraft.current.portGroups = [];
+  }
+
   const [device, setDeviceState] = useState<DeviceDraft>(() => initialDraft.current!.device);
   const [portGroups, setPortGroups] = useState<DevicePortGroupForm[]>(() => initialDraft.current!.portGroups);
   const baselineFingerprint = useRef<string | null>(null);
@@ -86,10 +101,11 @@ export function useAddDeviceForm({
   }
 
   const hasUnsavedChanges = baselineFingerprint.current !== currentFingerprint;
-  const validation = useMemo(
-    () => getAddDeviceValidation(project, device, portGroups),
-    [device, portGroups, project],
-  );
+  const validation = useMemo(() => {
+    const result = getAddDeviceValidation(project, device, portGroups);
+    const error = getEquipmentDraftError(project, device);
+    return error ? { ...result, errors: [...result.errors, error] } : result;
+  }, [device, portGroups, project]);
   const effectiveLabelPrefix = normalizeDeviceToken(device.code || device.name);
 
   function setDevice(updates: Partial<DeviceDraft>) {

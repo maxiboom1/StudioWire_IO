@@ -33,6 +33,7 @@ export function LocationBranch({
   onSelectObject,
   onAddRack,
   onAddDevice,
+  onAddFrame,
   onAddSubLocation,
   onEditDevice,
   onCloneDevice,
@@ -50,6 +51,7 @@ export function LocationBranch({
   onSelectObject: (selectedObjectType: SelectedObjectType, selectedObjectId: string) => void;
   onAddRack: (locationId: string) => void;
   onAddDevice: (locationId: string) => void;
+  onAddFrame?: (locationId: string) => void;
   onAddSubLocation: (locationId: string) => void;
   onEditDevice: (deviceId: string) => void;
   onCloneDevice: (deviceId: string) => void;
@@ -83,6 +85,7 @@ export function LocationBranch({
           actions={[
             { label: 'Add Rack', onSelect: () => onAddRack(location.id) },
             { label: 'Add Device', onSelect: () => onAddDevice(location.id) },
+            ...(onAddFrame ? [{ label: 'Add Frame', onSelect: () => onAddFrame(location.id) }] : []),
             { label: 'Add Folder', onSelect: () => onAddSubLocation(location.id) },
             { label: 'Add TB', onSelect: () => onAddTerminalBlock(location.id) },
           ]}
@@ -116,6 +119,7 @@ export function LocationBranch({
               <FolderBranch
                 actions={[
                   { label: 'Add Device', onSelect: () => onAddDevice(location.id) },
+                  ...(onAddFrame ? [{ label: 'Add Frame', onSelect: () => onAddFrame(location.id) }] : []),
                   {
                     label: 'Rename Folder',
                     onSelect: () => onRenameSubLocation(subLocationBranch.subLocation.id),
@@ -311,7 +315,15 @@ export function NavigatorItem({
         )}
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
         <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[0.66rem] font-semibold text-studio-muted">
-          {item.type === 'rack' ? 'Rack' : item.device.kind === 'terminal_block' ? 'TB' : 'Device'}
+          {item.type === 'rack'
+            ? 'Rack'
+            : item.device.kind === 'terminal_block'
+              ? 'TB'
+              : item.device.kind === 'frame'
+                ? 'Frame'
+                : item.device.equipmentType === 'frame_card'
+                  ? 'Card'
+                  : 'Device'}
         </span>
         <span className="text-[0.68rem] text-studio-muted">{item.meta}</span>
       </SidebarMenuSubButton>
@@ -324,7 +336,10 @@ export function NavigatorItem({
         actions={[
           item.device.kind === 'terminal_block'
             ? { label: 'Edit TB', onSelect: () => onEditTerminalBlock(item.id) }
-            : { label: 'Edit Device', onSelect: () => onEditDevice(item.id) },
+            : {
+                label: item.device.kind === 'frame' ? 'Edit Frame' : 'Edit Device',
+                onSelect: () => onEditDevice(item.id),
+              },
           ...(item.device.kind === 'device'
             ? [
                 {

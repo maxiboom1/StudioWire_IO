@@ -39,11 +39,15 @@ describe('validateProject settings rules', () => {
       {
         id: 'connector-empty',
         name: '',
+        mode: 'single',
+        channelCount: 1,
         iconKey: 'generic',
       },
       {
         id: 'connector-bnc-copy',
         name: 'BNC',
+        mode: 'single',
+        channelCount: 1,
         iconKey: 'bnc',
       },
     );

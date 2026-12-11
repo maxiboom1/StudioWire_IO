@@ -14,6 +14,12 @@ export function editTerminalBlockInProject(
   input: TerminalBlockEditInput,
   timestamp: string,
 ): EditTerminalBlockResult {
+  if (
+    project.settings.connectorTypes.find((connector) => connector.id === input.connectorTypeId)?.mode ===
+    'multi'
+  ) {
+    return { ok: false, error: 'Terminal blocks currently support single-channel connectors only.' };
+  }
   const device = project.devices.find((candidate) => candidate.id === input.deviceId);
 
   if (!device || device.kind !== 'terminal_block') {
@@ -112,6 +118,7 @@ export function editTerminalBlockInProject(
       categoryId: input.categoryId,
       connectorTypeId: input.connectorTypeId,
       count: input.count,
+      connectorCount: input.count,
       cablePrefix,
       firstCableNumber: null,
       lastCableNumber: null,
@@ -175,7 +182,7 @@ function updateTerminalBlockPort(port: Port, group: PortGroup, device: Device): 
     ...port,
     name: `${group.name} ${port.index}`,
     label: formatPortLabel(group.portLabelPattern, device.labelPrefix, port.index, group.name),
-    direction: group.direction,
+    direction: group.direction === 'front' ? 'front' : 'rear',
     categoryId: group.categoryId,
     connectorTypeId: group.connectorTypeId,
     plannedCableId: null,
@@ -189,10 +196,12 @@ function createTerminalBlockPort(group: PortGroup, device: Device, index: number
       deviceId: device.id,
       portGroupId: group.id,
       index,
+      connectorIndex: index,
+      channelIndex: 1,
       name: '',
       label: '',
       devicePortLabelOverride: null,
-      direction: group.direction,
+      direction: group.direction === 'front' ? 'front' : 'rear',
       categoryId: group.categoryId,
       connectorTypeId: group.connectorTypeId,
       plannedCableId: null,

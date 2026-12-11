@@ -1,10 +1,10 @@
 import type { DevicePortGroupDraft, DeviceDraft } from '../../state/projectTypes';
+import type { PortDirection, PortGroupDirection, ConnectorMode } from '../types';
 
-export const DEVICE_TEMPLATE_SCHEMA_VERSION = '0.2.0' as const;
-export const LEGACY_DEVICE_TEMPLATE_SCHEMA_VERSION = '0.1.0' as const;
+export const DEVICE_TEMPLATE_SCHEMA_VERSION = '0.4.0' as const;
 
 export interface DeviceTemplate {
-  templateSchemaVersion: typeof DEVICE_TEMPLATE_SCHEMA_VERSION | typeof LEGACY_DEVICE_TEMPLATE_SCHEMA_VERSION;
+  templateSchemaVersion: typeof DEVICE_TEMPLATE_SCHEMA_VERSION;
   templateType: 'device';
   device: {
     name: string;
@@ -13,16 +13,23 @@ export interface DeviceTemplate {
     model: string;
     categoryName: string;
     rackSizeRu: number | null;
+    equipmentType: 'standalone' | 'frame_card';
+    frameTypeName: string | null;
+    slotSpan: number;
   };
   ioInterfaces: DeviceTemplateIoInterface[];
 }
 
 export interface DeviceTemplateIoInterface {
   name: string;
-  direction: 'input' | 'output' | 'bidirectional';
+  direction: PortGroupDirection;
   categoryName: string;
   connectorName: string;
   count: number;
+  connectorCount: number;
+  connectorMode: ConnectorMode;
+  channelsPerConnector: number;
+  channelDirections: PortDirection[];
   portLabelPattern: string;
   devicePortLabelPattern: string | null;
   devicePortLabels: string[] | null;
@@ -69,6 +76,7 @@ export interface DeviceTemplateCompatibility {
   issues: DeviceTemplateIssue[];
   resolved: {
     deviceCategoryId: string;
+    frameTypeId?: string | null;
     ioInterfaces: ResolvedDeviceTemplateIoInterface[];
   } | null;
 }

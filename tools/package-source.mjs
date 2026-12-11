@@ -14,7 +14,7 @@ import {
 const repoRoot = resolve('.');
 const packageJson = readPackageJson(repoRoot);
 const version = packageJson.version;
-const target = '0.2.9.10';
+const target = '0.2.10.3';
 const { rootName } = createPackageNames(version);
 const reportPath = join(repoRoot, SOURCE_PACKAGE_DIR, 'source-package-report.json');
 

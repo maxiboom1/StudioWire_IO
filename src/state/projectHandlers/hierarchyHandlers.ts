@@ -1,4 +1,5 @@
 import { validateRackPlacement } from '../../domain/rackPlacement';
+import { syncFrameCardLocations } from '../../domain/frameOperations';
 import { getViewSourceImpact, removeViewSourceReferences } from '../../domain/viewOperations';
 import {
   findLocationNameConflict,
@@ -333,7 +334,7 @@ export function handleMoveMountedDevice(
 
   return {
     project: stampProject(
-      {
+      syncFrameCardLocations({
         ...state.project,
         devices: state.project.devices.map((device) =>
           device.id === action.payload.deviceId
@@ -352,7 +353,7 @@ export function handleMoveMountedDevice(
               }
             : device,
         ),
-      },
+      }),
       `Device moved: ${placement.device.name} to ${placement.targetRack.name} RU ${placement.targetBottomRu}`,
       context.dependencies,
     ),
@@ -409,6 +410,14 @@ export function handleMoveNavigatorItemToFolder(
       };
     }
 
+    if (device.frameId) {
+      return {
+        ...state,
+        statusMessage: 'Move blocked: unassign the card from its frame first.',
+        importError: null,
+      };
+    }
+
     const assignedRack = device.rackId ? state.project.racks.find((rack) => rack.id === device.rackId) : null;
 
     if (assignedRack && assignedRack.locationId !== targetLocation.id) {
@@ -421,7 +430,7 @@ export function handleMoveNavigatorItemToFolder(
 
     return {
       project: stampProject(
-        {
+        syncFrameCardLocations({
           ...state.project,
           devices: state.project.devices.map((candidate) =>
             candidate.id === device.id
@@ -433,7 +442,7 @@ export function handleMoveNavigatorItemToFolder(
                 }
               : candidate,
           ),
-        },
+        }),
         `Navigator item moved to folder: ${device.name} -> ${targetFolder?.name ?? targetLocation.name}`,
         context.dependencies,
       ),

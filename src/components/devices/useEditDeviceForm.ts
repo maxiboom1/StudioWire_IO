@@ -20,6 +20,7 @@ import {
   type ExistingPortGroupForm,
 } from './editDeviceDraft';
 import { moveByOffset, reorderById } from './portGroupOrdering';
+import { getEquipmentDraftError } from './DeviceEquipmentFields';
 
 export interface EditDeviceFormController {
   device: DeviceDraft;
@@ -80,10 +81,11 @@ export function useEditDeviceForm({
       id: group.id,
     })),
   );
-  const validation = useMemo(
-    () => getEditDeviceValidation(project, device, existingPortGroups, newPortGroups),
-    [device, existingPortGroups, newPortGroups, project],
-  );
+  const validation = useMemo(() => {
+    const result = getEditDeviceValidation(project, device, existingPortGroups, newPortGroups);
+    const error = getEquipmentDraftError(project, device);
+    return error ? { ...result, errors: [...result.errors, error] } : result;
+  }, [device, existingPortGroups, newPortGroups, project]);
   const interfaceItems = useMemo(
     () => createInterfaceItems(interfaceOrder, existingPortGroups, newPortGroups),
     [existingPortGroups, interfaceOrder, newPortGroups],

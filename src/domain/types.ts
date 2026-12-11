@@ -6,8 +6,9 @@ export type SchemaVersion = StudioWireSchemaVersion;
 
 export const PROJECT_STATUS_VALUES = ['draft', 'approved', 'as_built'] as const;
 export const RACK_NUMBERING_DIRECTION_VALUES = ['bottom_to_top', 'top_to_bottom'] as const;
-export const DEVICE_KIND_VALUES = ['device', 'terminal_block'] as const;
-export const DEVICE_MOUNT_TYPE_VALUES = ['rack', 'non_rack', 'virtual'] as const;
+export const DEVICE_KIND_VALUES = ['device', 'terminal_block', 'frame'] as const;
+export const DEVICE_MOUNT_TYPE_VALUES = ['rack', 'non_rack', 'virtual', 'frame'] as const;
+export const EQUIPMENT_TYPE_VALUES = ['standalone', 'frame_card'] as const;
 export const PORT_DIRECTION_VALUES = ['input', 'output', 'bidirectional', 'rear', 'front'] as const;
 export const DEVICE_PORT_LABEL_MODE_VALUES = ['pattern', 'manual'] as const;
 export const CABLE_STATUS_VALUES = ['planned', 'connected', 'retired'] as const;
@@ -46,8 +47,11 @@ export const CONNECTOR_ICON_KEY_VALUES = [
 export type ProjectStatus = (typeof PROJECT_STATUS_VALUES)[number];
 export type RackNumberingDirection = (typeof RACK_NUMBERING_DIRECTION_VALUES)[number];
 export type DeviceKind = (typeof DEVICE_KIND_VALUES)[number];
+export type EquipmentType = (typeof EQUIPMENT_TYPE_VALUES)[number];
 export type DeviceMountType = (typeof DEVICE_MOUNT_TYPE_VALUES)[number];
 export type PortDirection = (typeof PORT_DIRECTION_VALUES)[number];
+export type PortGroupDirection = PortDirection | 'mixed';
+export type ConnectorMode = 'single' | 'multi';
 export type DevicePortLabelMode = (typeof DEVICE_PORT_LABEL_MODE_VALUES)[number];
 export type CableStatus = (typeof CABLE_STATUS_VALUES)[number];
 export type ObjectStatus = (typeof OBJECT_STATUS_VALUES)[number];
@@ -94,6 +98,8 @@ export interface ProjectInfo {
 }
 
 export interface Settings {
+  cableTypes: CableType[];
+  frameTypes: FrameType[];
   categories: Category[];
   connectorTypes: ConnectorType[];
   categoryConnectorAssignments: CategoryConnectorAssignment[];
@@ -102,6 +108,11 @@ export interface Settings {
   cablePrefixes: CablePrefix[];
   rackDefaults: RackDefaults;
   labelRules: LabelRules;
+}
+
+export interface FrameType {
+  id: string;
+  name: string;
 }
 
 export interface Category {
@@ -115,6 +126,8 @@ export interface ConnectorType {
   id: string;
   name: string;
   iconKey: ConnectorIconKey;
+  mode: ConnectorMode;
+  channelCount: number;
 }
 
 export interface CategoryConnectorAssignment {
@@ -139,6 +152,13 @@ export interface CablePrefix {
   id: string;
   prefix: string;
   name: string;
+}
+
+export interface CableType {
+  id: string;
+  categoryId: string;
+  name: string;
+  isGeneral: boolean;
 }
 
 export interface RackDefaults {
@@ -255,6 +275,12 @@ export interface Device {
   id: string;
   name: string;
   kind: DeviceKind;
+  equipmentType: EquipmentType;
+  frameTypeId: string | null;
+  slotCount: number | null;
+  slotSpan: number;
+  frameId: string | null;
+  frameStartSlot: number | null;
   code?: string;
   manufacturer?: string;
   model?: string;
@@ -277,10 +303,11 @@ export interface PortGroup {
   id: string;
   deviceId: string;
   name: string;
-  direction: PortDirection;
+  direction: PortGroupDirection;
   categoryId: string;
   connectorTypeId: string;
   count: number;
+  connectorCount: number;
   portLabelPattern: string;
   devicePortLabelPattern: string | null;
   devicePortLabelMode: DevicePortLabelMode;
@@ -298,6 +325,8 @@ export interface Port {
   deviceId: string;
   portGroupId: string;
   index: number;
+  connectorIndex: number;
+  channelIndex: number;
   name: string;
   label: string;
   devicePortLabelOverride: string | null;
@@ -309,6 +338,8 @@ export interface Port {
 }
 
 export interface Cable {
+  categoryId: string;
+  cableTypeId: string;
   id: string;
   number: string;
   prefix: string;

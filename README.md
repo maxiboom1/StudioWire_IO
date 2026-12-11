@@ -2,7 +2,7 @@
 
 StudioWire IO is a local broadcast engineering project editor. Structured project data describes equipment, ports, connections and cable numbering; technical views present that data.
 
-This repository contains the v0.2.9.10 React, TypeScript, Vite, Tailwind CSS and shadcn/ui app. It runs entirely in the browser with localStorage autosave and JSON import/export. The application and current project schema are both `0.2.9.10`.
+This repository contains the v0.2.10.3 React, TypeScript, Vite, Tailwind CSS and shadcn/ui app. It runs entirely in the browser with localStorage autosave and JSON import/export. The application and current project schema are both `0.2.10.3`.
 
 ## Agent Instructions
 
@@ -12,23 +12,22 @@ All maintained agent rules are centralized in [docs/agent-rules/README.md](docs/
 
 The local editor supports:
 
-- Project settings, categories, connector catalogs, compatibility groups and cable prefixes.
-- Locations, Folders, racks, standard devices and fixed-1RU terminal blocks.
-- Buffered inspectors, guarded navigation/deletion, device cloning, rack assignment and reusable device templates.
-- I/O interfaces, generated ports, planned cable allocation, reserved number gaps and independent cable/device-body labels.
-- Direct device connections, device-to-terminal-block segments, terminal-block patches and disconnection.
-- A cable register with per-column filtering, plus structural and relational validation.
-- Persistent A3/A4 Views with live device/TB/rack placements, manual port/range-anchored lines, Text, Areas and I/O Ranges.
-- View selection, collective movement, grid snapping, orthogonal route/Flex editing and transient 50-entry canvas undo/redo.
-- JSON export/import and retained migration support from `0.2.8.25` through the staged View versions.
+- Project settings, categories, single/multi-channel connector catalogs, compatibility groups, frame families, category-specific cable types and cable prefixes.
+- Locations, Folders, racks, standalone devices, modular frames/cards and fixed-1RU terminal blocks.
+- Buffered inspectors, guarded navigation/deletion, device cloning, rack/slot assignment and reusable device/card templates.
+- Physical connector quantities, generated channel rows, mixed channel directions, planned cable allocations, reserved number gaps and independent cable/device-body labels.
+- Per-channel device connections, device-to-terminal-block segments, terminal-block patches and disconnection.
+- A cable register with category-filtered Cable type editing, protected General defaults and per-column filtering.
+- Persistent A3/A4 Views with live equipment/rack placements, manual port/range-anchored lines, Text, Areas, I/O Ranges, orthogonal route/Flex editing and transient 50-entry canvas undo/redo.
+- Current-format JSON import/export and local autosave. Unsupported or corrupt active autosaves remain untouched, with autosave blocked until explicit user replacement; original readable contents can be downloaded.
 
-View lines are presentation data; drawing a line does not establish an engineering connection. Current exports use project schema `0.2.9.10`. Device templates use their separate `0.2.0` format, with `0.1.0` import support.
+View lines are presentation data; drawing a line does not establish an engineering connection. Current exports use project schema `0.2.10.3`. Device templates use the independent current-only `0.4.0` format. Older project/template formats are rejected with a clear version error; there is no migration or legacy-key recovery path.
 
-Printing, prewire packages, Excel, Bartender, Visio and SVG/PDF document exports are not implemented. Device images/pinouts await an asset contract. Authentication, backend/database storage and multi-user collaboration are outside this local release line.
+The engineering model intentionally stops at connector channels. It contains no pin wiring, electrical suitability rules, numbered harness trunks, rear modules or backplane connections. Frames show card names in their slot workspace, while cards retain their individual device diagrams. Generic frame families match exactly and are not wildcards.
 
-The approved development policy is current-format-only; removing the existing runtime legacy support is a separate pending implementation step. See [Versions and compatibility](docs/agent-rules/studiowire/versions-and-compatibility.md).
+Printing, prewire packages, Excel, Bartender, Visio and SVG/PDF document exports remain deferred. Frame templates/cloning and device images await separate contracts. Authentication, backend/database storage and multi-user collaboration remain outside this local release line.
 
-The maintained acceptance scope is documented in [V0_2_ACCEPTANCE.md](docs/specifications/V0_2_ACCEPTANCE.md). It records supported behavior and verification coverage; it is not a claim that checks were freshly run for every documentation edit.
+The maintained acceptance scope is documented in [V0_2_ACCEPTANCE.md](docs/specifications/V0_2_ACCEPTANCE.md). It describes checks and supported behavior; fresh run evidence belongs in the implementation report. See [Versions and compatibility](docs/agent-rules/studiowire/versions-and-compatibility.md) for current-format development policy.
 
 ## Install And Run
 
@@ -59,6 +58,26 @@ The available development, stabilization and release checks are described in [Va
 - [Roadmap and version boundaries](docs/planning/ROADMAP.md).
 
 ## Version Changelog
+
+### v0.2.10.3
+
+- Completed the engineering-model phase: modular frames, exact frame-family compatibility, multi-slot cards, validated assignment/movement/unassignment, frame-owned I/O and a names-only frame slot workspace. Cards retain independent diagrams and derive installed location/folder/rack context from their frame.
+- Added current-only device/card template schema `0.4.0`, including semantic frame family, slot span, connector topology and ordered channel directions. Frame template export and cloning remain deferred.
+
+### v0.2.10.2
+
+- Added configurable Single-channel and Multi-channel connector types, physical connector quantities and generated per-channel cables. Mixed I/O interfaces retain actual input/output/bidirectional channel directions.
+- Added grouped connector fanout in shared Device/View diagrams while preserving channel rows, cable numbers, individual connection pickers and View anchors. Pins, electrical checks and separate numbered harness trunks remain outside the model.
+
+### v0.2.10.1
+
+- Added category-specific cable types in Settings, one protected General type per category and editable Cable type cells in the cable register.
+- Preserved type/category metadata with each numbered record through connection, retirement and disconnect. Type changes do not alter numbering, endpoints or Views.
+
+### v0.2.10.0
+
+- Applied the current-format-only development policy: removed project/template migration support and legacy recovery fixtures without changing the active autosave key.
+- Preserved rejected stored bytes and blocked automatic overwrite after unsupported/corrupt records or storage read failures. Added original-content download and explicit confirmed replacement controls; lifecycle project replacement keeps the recovery guard active.
 
 ### v0.2.9.10
 

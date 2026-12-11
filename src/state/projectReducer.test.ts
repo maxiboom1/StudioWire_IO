@@ -94,7 +94,13 @@ describe('projectReducer core project actions', () => {
 
     const connectorAdded = projectReducer(connected, {
       type: 'ADD_CONNECTOR_TYPE',
-      payload: { id: 'connector-lifecycle-test', name: 'Lifecycle test', iconKey: 'generic' },
+      payload: {
+        id: 'connector-lifecycle-test',
+        name: 'Lifecycle test',
+        mode: 'single',
+        channelCount: 1,
+        iconKey: 'generic',
+      },
     });
     expect(connectorAdded.projectLifecycleRevision).toBe(7);
 
@@ -128,7 +134,13 @@ describe('projectReducer core project actions', () => {
     });
     state = projectReducer(state, {
       type: 'ADD_CONNECTOR_TYPE',
-      payload: { id: 'connector-test', name: 'Test Connector', iconKey: 'generic' },
+      payload: {
+        id: 'connector-test',
+        name: 'Test Connector',
+        mode: 'single',
+        channelCount: 1,
+        iconKey: 'generic',
+      },
     });
     state = projectReducer(state, {
       type: 'UPDATE_CONNECTOR_TYPE',

@@ -23,13 +23,11 @@ export function getDeviceViewRowCount(project: ProjectRoot, device: Device): num
 
 function getOrderedPorts(project: ProjectRoot, deviceId: string, directions: PortDirection[]): Port[] {
   const directionSet = new Set(directions);
-  const groups = project.portGroups.filter(
-    (group) => group.deviceId === deviceId && directionSet.has(group.direction),
-  );
+  const groups = project.portGroups.filter((group) => group.deviceId === deviceId);
   const portsByGroup = new Map<string, Port[]>();
 
   for (const port of project.ports) {
-    if (port.deviceId !== deviceId) {
+    if (port.deviceId !== deviceId || !directionSet.has(port.direction)) {
       continue;
     }
 

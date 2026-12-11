@@ -1,5 +1,5 @@
 {
-  "templateSchemaVersion": "0.2.0",
+  "templateSchemaVersion": "0.4.0",
   "templateType": "device",
   "device": {
     "name": "Carbonite Ultra Solo",
@@ -7,7 +7,10 @@
     "manufacturer": "Ross",
     "model": "Carbonite Solo CUF-112",
     "categoryName": "Video",
-    "rackSizeRu": null
+    "rackSizeRu": null,
+    "equipmentType": "standalone",
+    "frameTypeName": null,
+    "slotSpan": 1
   },
   "ioInterfaces": [
     {
@@ -19,7 +22,24 @@
       "portLabelPattern": "{I/O NAME}-{00}",
       "color": "#2563EB",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 12,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": [
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input"
+      ]
     },
     {
       "name": "SW OUT",
@@ -30,7 +50,11 @@
       "portLabelPattern": "{I/O NAME}-{00}",
       "color": "#2563EB",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 5,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["output", "output", "output", "output", "output"]
     },
     {
       "name": "REF IN",
@@ -41,7 +65,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#7C3AED",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["input"]
     },
     {
       "name": "REF OUT",
@@ -52,7 +80,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#7C3AED",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["output"]
     },
     {
       "name": "ETH",
@@ -63,7 +95,11 @@
       "portLabelPattern": "{I/O NAME}",
       "color": "#059669",
       "devicePortLabelPattern": null,
-      "devicePortLabels": null
+      "devicePortLabels": null,
+      "connectorCount": 1,
+      "connectorMode": "single",
+      "channelsPerConnector": 1,
+      "channelDirections": ["bidirectional"]
     }
   ]
 }

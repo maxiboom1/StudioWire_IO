@@ -176,7 +176,7 @@ describe('AddDeviceModal', () => {
         {
           path: 'collections/devices/Example Systems/Video/XR-32/xr-32.studiowire-device.json',
           value: {
-            templateSchemaVersion: '0.1.0',
+            templateSchemaVersion: '0.4.0',
             templateType: 'device',
             device: {
               name: 'Library Router',
@@ -185,6 +185,9 @@ describe('AddDeviceModal', () => {
               model: 'XR-32',
               categoryName: 'Video',
               rackSizeRu: 3,
+              equipmentType: 'standalone',
+              frameTypeName: null,
+              slotSpan: 1,
             },
             ioInterfaces: [
               {
@@ -193,7 +196,13 @@ describe('AddDeviceModal', () => {
                 categoryName: 'Video',
                 connectorName: 'BNC',
                 count: 2,
+                connectorCount: 2,
+                connectorMode: 'single',
+                channelsPerConnector: 1,
+                channelDirections: ['output', 'output'],
                 portLabelPattern: '{I/O NAME}-{000}',
+                devicePortLabelPattern: null,
+                devicePortLabels: null,
                 color: '#123456',
               },
             ],

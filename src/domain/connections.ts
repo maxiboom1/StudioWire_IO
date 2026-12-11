@@ -1,3 +1,4 @@
+import { getGeneralCableTypeError, getGeneralCableTypeId } from './cableTypes';
 import {
   arePortConnectorsCompatible,
   createConnectorCompatibilityLookup,
@@ -81,6 +82,8 @@ export function connectPorts(
     if (!category) {
       return { ok: false, error: 'Connection blocked: port category is missing.' };
     }
+    const generalError = getGeneralCableTypeError(project, category.id);
+    if (generalError) return { ok: false, error: `Connection blocked: ${generalError}` };
 
     const index = getNextSuggestedForPrefix(project, category.defaultCablePrefix);
     const number = formatCableNumber(category.defaultCablePrefix, index);
@@ -101,6 +104,8 @@ export function connectPorts(
     nextProject = allocation.project;
     nextProject.cables.push({
       id: connectionCableId,
+      categoryId: category.id,
+      cableTypeId: getGeneralCableTypeId(project, category.id),
       number,
       prefix: category.defaultCablePrefix,
       index,

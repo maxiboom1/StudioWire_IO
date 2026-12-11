@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { importProjectJsonText, importProjectValue, parseImportedProject } from './projectImport';
 import { sampleProject } from './sampleProject';
 import { STUDIOWIRE_CURRENT_VERSION, SUPPORTED_SCHEMA_VERSIONS } from './version';
@@ -9,6 +8,32 @@ function currentProject() {
 }
 
 describe('importProjectValue structural safety', () => {
+  it.each([
+    ['$.settings.cableTypes', (project: any) => delete project.settings.cableTypes],
+    ['$.settings.frameTypes', (project: any) => delete project.settings.frameTypes],
+    ['$.settings.connectorTypes[0].mode', (project: any) => delete project.settings.connectorTypes[0].mode],
+    [
+      '$.settings.connectorTypes[0].channelCount',
+      (project: any) => {
+        project.settings.connectorTypes[0].channelCount = 8;
+      },
+    ],
+    ['$.devices[0].equipmentType', (project: any) => delete project.devices[0].equipmentType],
+    ['$.portGroups[0].connectorCount', (project: any) => delete project.portGroups[0].connectorCount],
+    ['$.ports[0].channelIndex', (project: any) => delete project.ports[0].channelIndex],
+    ['$.cables[0].cableTypeId', (project: any) => delete project.cables[0].cableTypeId],
+  ] as const)(
+    'strictly validates the engineering model field %s without modifying the payload',
+    (path, mutate) => {
+      const project = currentProject();
+      mutate(project);
+      const before = structuredClone(project);
+      const result = importProjectValue(project);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.errors.some((error) => error.path === path)).toBe(true);
+      expect(project).toEqual(before);
+    },
+  );
   it('rejects syntactically valid JSON with null entries in settings arrays', () => {
     const project = currentProject();
     project.settings.connectorTypes.push(null);
@@ -240,280 +265,21 @@ describe('importProjectValue structural safety', () => {
     }
   });
 
-  it('supports the current schema, prior View stage, and retained 0.2.8.25 baseline', () => {
-    expect(SUPPORTED_SCHEMA_VERSIONS).toEqual([
-      STUDIOWIRE_CURRENT_VERSION,
-      '0.2.9.09',
-      '0.2.9.08',
-      '0.2.9.07',
-      '0.2.9.06',
-      '0.2.9.05',
-      '0.2.9.04',
-      '0.2.9.03',
-      '0.2.9.02',
-      '0.2.9.01',
-      '0.2.9.00',
-      '0.2.8.25',
-    ]);
-
-    const project = currentProject();
-    project.schemaVersion = '0.2.8.10';
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.errors[0]).toMatchObject({
-        code: 'unsupported-schema-version',
-        path: '$.schemaVersion',
-      });
+  it('supports only the current schema and rejects earlier development versions unchanged', () => {
+    expect(SUPPORTED_SCHEMA_VERSIONS).toEqual([STUDIOWIRE_CURRENT_VERSION]);
+    for (const version of ['0.2.8.25', '0.2.9.00', '0.2.9.08', '0.2.9.10']) {
+      const project = currentProject();
+      project.schemaVersion = version;
+      const before = structuredClone(project);
+      const result = importProjectValue(project);
+      expect(result.ok).toBe(false);
+      if (!result.ok)
+        expect(result.errors[0]).toMatchObject({
+          code: 'unsupported-schema-version',
+          path: '$.schemaVersion',
+        });
+      expect(project).toEqual(before);
     }
-  });
-
-  it('migrates 0.2.8.25 by adding only an empty Views collection', () => {
-    const project = currentProject();
-    delete project.views;
-    project.schemaVersion = '0.2.8.25';
-    const engineeringBefore = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-      expect(result.project.views).toEqual([]);
-      const { schemaVersion: _beforeVersion, ...beforeData } = engineeringBefore;
-      const { schemaVersion: _afterVersion, views: _views, ...afterData } = result.project;
-      expect(afterData).toEqual(beforeData);
-    }
-  });
-
-  it('imports 0.2.9.00 through an identity migration without changing project data', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.00';
-    project.views.forEach((view: { lines: unknown[] }) => (view.lines = []));
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-      const { schemaVersion: _beforeVersion, ...beforeData } = before;
-      const { schemaVersion: _afterVersion, ...afterData } = result.project;
-      expect(afterData).toEqual(beforeData);
-    }
-  });
-
-  it('imports 0.2.9.01 through an identity migration without changing project data', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.01';
-    project.views.forEach((view: { lines: unknown[] }) => (view.lines = []));
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-      const { schemaVersion: _beforeVersion, ...beforeData } = before;
-      const { schemaVersion: _afterVersion, ...afterData } = result.project;
-      expect(afterData).toEqual(beforeData);
-    }
-  });
-
-  it('imports 0.2.9.02 through an identity migration without changing project data', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.02';
-    project.views.forEach((view: { lines: unknown[] }) => (view.lines = []));
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-      const { schemaVersion: _beforeVersion, ...beforeData } = before;
-      const { schemaVersion: _afterVersion, ...afterData } = result.project;
-      expect(afterData).toEqual(beforeData);
-    }
-  });
-
-  it('imports 0.2.9.03 through an identity migration without changing project data', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.03';
-    project.views.forEach((view: { lines: unknown[] }) => (view.lines = []));
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-      const { schemaVersion: _beforeVersion, ...beforeData } = before;
-      const { schemaVersion: _afterVersion, ...afterData } = result.project;
-      expect(afterData).toEqual(beforeData);
-    }
-  });
-
-  it('migrates 0.2.9.04 by removing only legacy boundary-anchored View lines and reports the count', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.04';
-    project.views = [
-      {
-        id: 'view-legacy-lines',
-        name: 'Legacy lines',
-        description: '',
-        pageSize: 'a3',
-        orientation: 'portrait',
-        placements: [
-          {
-            id: 'placement-router',
-            sourceType: 'device',
-            sourceId: 'device-router-1',
-            xMm: 10,
-            yMm: 20,
-            scale: 1,
-            labelOverride: null,
-          },
-        ],
-        lines: [
-          {
-            id: 'legacy-line-a',
-            from: { placementId: 'placement-router', side: 'right', offset: 0.5 },
-            to: { placementId: 'placement-other', side: 'left', offset: 0.5 },
-            label: 'Old',
-            waypoints: [],
-          },
-          {
-            id: 'legacy-line-b',
-            from: { placementId: 'placement-router', side: 'top', offset: 0.25 },
-            to: { placementId: 'placement-other', side: 'bottom', offset: 0.75 },
-            label: 'Old 2',
-            waypoints: [],
-          },
-        ],
-        annotations: [
-          {
-            id: 'legacy-text',
-            kind: 'text',
-            xMm: 5,
-            yMm: 5,
-            widthMm: 30,
-            text: 'Keep me',
-            size: 'medium',
-          },
-        ],
-      },
-    ];
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.removedViewLineCount).toBe(2);
-      expect(result.project.views[0].lines).toEqual([]);
-      expect(result.project.views[0].placements).toEqual(before.views[0].placements);
-      expect(result.project.views[0].annotations).toEqual(before.views[0].annotations);
-      const { schemaVersion: _beforeVersion, views: _beforeViews, ...beforeEngineering } = before;
-      const { schemaVersion: _afterVersion, views: _afterViews, ...afterEngineering } = result.project;
-      expect(afterEngineering).toEqual(beforeEngineering);
-    }
-  });
-
-  it('imports 0.2.9.05 through an identity migration without changing project data', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.05';
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-      expect(result.removedViewLineCount).toBe(0);
-      const { schemaVersion: _beforeVersion, ...beforeData } = before;
-      const { schemaVersion: _afterVersion, ...afterData } = result.project;
-      expect(afterData).toEqual(beforeData);
-    }
-  });
-
-  it('imports 0.2.9.06 through an identity migration without changing project data', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.06';
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-      expect(result.removedViewLineCount).toBe(0);
-      const { schemaVersion: _beforeVersion, ...beforeData } = before;
-      const { schemaVersion: _afterVersion, ...afterData } = result.project;
-      expect(afterData).toEqual(beforeData);
-    }
-  });
-
-  it('migrates the realistic 0.2.9.07 fixture without rewriting legacy cable numbers or Views', () => {
-    const legacy = JSON.parse(readFileSync('docs/samples/legacy/project-0-2-9-07.studiowire.json', 'utf8'));
-    const cablesBefore = structuredClone(legacy.cables);
-    const viewsBefore = structuredClone(legacy.views);
-    const result = importProjectValue(legacy);
-
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
-    expect(result.project.settings.labelRules).toEqual({
-      cableNumberFormat: 'PREFIX-001',
-      cableNumberPadding: 3,
-    });
-    expect(result.project.cables).toEqual(cablesBefore);
-    expect(result.project.views).toEqual(viewsBefore);
-    expect(result.project.portGroups.every((group) => group.devicePortLabelMode === 'pattern')).toBe(true);
-    expect(result.project.portGroups.every((group) => group.devicePortLabelPattern === null)).toBe(true);
-    expect(result.project.ports.every((port) => port.devicePortLabelOverride === null)).toBe(true);
-  });
-
-  it('migrates 0.2.9.08 waypoints by adding only nullable Flex path identities', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.08';
-    project.views[0].lines[0].waypoints = [
-      { xMm: 125, yMm: 20 },
-      { xMm: 125, yMm: 80 },
-    ];
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.project.views[0].lines[0].waypoints).toEqual([
-      { xMm: 125, yMm: 20, flexPathId: null },
-      { xMm: 125, yMm: 80, flexPathId: null },
-    ]);
-    const migrated = structuredClone(result.project) as any;
-    migrated.schemaVersion = '0.2.9.08';
-    migrated.views[0].lines[0].waypoints = migrated.views[0].lines[0].waypoints.map(
-      ({ flexPathId: _flexPathId, ...point }: { flexPathId: string | null; xMm: number; yMm: number }) =>
-        point,
-    );
-    expect(migrated).toEqual(before);
-  });
-
-  it('imports 0.2.9.09 through a shape-preserving route-polish migration', () => {
-    const project = currentProject();
-    project.schemaVersion = '0.2.9.09';
-    const before = structuredClone(project);
-
-    const result = importProjectValue(project);
-
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    const { schemaVersion: _beforeVersion, ...beforeData } = before;
-    const { schemaVersion: _afterVersion, ...afterData } = result.project;
-    expect(afterData).toEqual(beforeData);
   });
 
   it('requires Views on current files and round-trips exact View layout data', () => {

@@ -1,6 +1,8 @@
+import { getGeneralCableTypeError, getGeneralCableTypeId } from '../domain/cableTypes';
 import { allocateCableRange } from '../domain/cableNumbers';
-import { makeId, makeIndexedId, makeUniqueId, nowIso } from '../domain/id';
-import { formatPortLabel } from '../domain/portLabels';
+import { getFrameDeviceError } from '../domain/frameOperations';
+import { makeId, makeUniqueId, nowIso } from '../domain/id';
+import { createDevicePorts, resolveConnectorTopology } from '../domain/connectorTopology';
 import { createLinkedPlannedCablesForPorts } from '../domain/plannedCables';
 import { findProjectItemNameConflict, formatProjectItemNameConflict } from '../domain/projectItemNames';
 import { validateRackPlacement } from '../domain/rackPlacement';
@@ -12,6 +14,10 @@ export function createDeviceInProject(
   project: ProjectRoot,
   payload: { device: DeviceDraft; portGroups: DevicePortGroupDraft[] },
 ): { ok: true; project: ProjectRoot } | { ok: false; error: string } {
+  for (const group of payload.portGroups.filter((item) => item.createPlannedCables)) {
+    const error = getGeneralCableTypeError(project, group.categoryId);
+    if (error) return { ok: false, error: `Device creation blocked: ${error}` };
+  }
   const timestamp = nowIso();
   const nameConflict = findProjectItemNameConflict(project, payload.device.name);
 
@@ -39,7 +45,13 @@ export function createDeviceInProject(
   const device: Device = {
     id: deviceId,
     name: payload.device.name,
-    kind: 'device',
+    kind: payload.device.kind ?? 'device',
+    equipmentType: payload.device.equipmentType ?? 'standalone',
+    frameTypeId: payload.device.frameTypeId ?? null,
+    slotCount: payload.device.slotCount ?? null,
+    slotSpan: payload.device.slotSpan ?? 1,
+    frameId: null,
+    frameStartSlot: null,
     code: payload.device.code,
     manufacturer: payload.device.manufacturer,
     model: payload.device.model,
@@ -57,6 +69,8 @@ export function createDeviceInProject(
     createdAt: timestamp,
     updatedAt: timestamp,
   };
+  const frameError = getFrameDeviceError(project, device);
+  if (frameError) return { ok: false, error: frameError };
   let nextProject: ProjectRoot = {
     ...project,
     devices: [...project.devices, device],
@@ -67,6 +81,16 @@ export function createDeviceInProject(
 
   for (let groupIndex = 0; groupIndex < payload.portGroups.length; groupIndex += 1) {
     const draft = payload.portGroups[groupIndex];
+    const topology = resolveConnectorTopology(project.settings, draft);
+    if (
+      topology.errors.length ||
+      topology.directions.some((direction) => direction === 'rear' || direction === 'front')
+    ) {
+      return {
+        ok: false,
+        error: `Device creation blocked: ${draft.name}: ${topology.errors[0] ?? 'Invalid channel direction.'}`,
+      };
+    }
     const portGroupId = makeId('port-group', `${deviceId}-${draft.name}-${groupIndex + 1}`);
     const createPlannedCables = draft.createPlannedCables;
     const firstCableNumber = createPlannedCables ? draft.firstCableNumber : null;
@@ -104,12 +128,7 @@ export function createDeviceInProject(
       numberingRangeId = allocation.allocatedRange.id;
     }
 
-    const groupPorts = createPortsForDraft({
-      device,
-      portGroupId,
-      draft,
-      labelPrefix,
-    });
+    const groupPorts = createDevicePorts(project.settings, device, portGroupId, draft);
 
     if (createPlannedCables && firstCableNumber !== null) {
       if (!numberingRangeId) {
@@ -118,7 +137,13 @@ export function createDeviceInProject(
           error: `Device creation blocked: no allocated cable range for ${draft.name}.`,
         };
       }
-      const linked = createLinkedPlannedCablesForPorts(groupPorts, draft.cablePrefix, firstCableNumber);
+      const linked = createLinkedPlannedCablesForPorts(
+        groupPorts,
+        draft.cablePrefix,
+        firstCableNumber,
+        undefined,
+        (categoryId) => getGeneralCableTypeId(project, categoryId),
+      );
 
       if (linked.cables.length !== groupPorts.length || linked.ports.some((port) => !port.plannedCableId)) {
         return {
@@ -135,10 +160,11 @@ export function createDeviceInProject(
       id: portGroupId,
       deviceId,
       name: draft.name,
-      direction: draft.direction,
+      direction: topology.direction,
       categoryId: draft.categoryId,
       connectorTypeId: draft.connectorTypeId,
       count: draft.count,
+      connectorCount: topology.connectorCount,
       portLabelPattern: draft.portLabelPattern,
       devicePortLabelPattern: draft.devicePortLabelPattern ?? null,
       devicePortLabelMode: draft.devicePortLabels ? 'manual' : 'pattern',
@@ -168,6 +194,12 @@ export function createTerminalBlockInProject(
   project: ProjectRoot,
   draft: TerminalBlockDraft,
 ): { ok: true; project: ProjectRoot } | { ok: false; error: string } {
+  if (
+    project.settings.connectorTypes.find((connector) => connector.id === draft.connectorTypeId)?.mode ===
+    'multi'
+  ) {
+    return { ok: false, error: 'Terminal blocks currently support single-channel connectors only.' };
+  }
   const timestamp = nowIso();
   const nameConflict = findProjectItemNameConflict(project, draft.name);
 
@@ -188,6 +220,12 @@ export function createTerminalBlockInProject(
     id: draft.id ?? makeUniqueId('terminal-block', draft.labelPrefix || draft.name),
     name: draft.name.trim(),
     kind: 'terminal_block',
+    equipmentType: 'standalone',
+    frameTypeId: null,
+    slotCount: null,
+    slotSpan: 1,
+    frameId: null,
+    frameStartSlot: null,
     categoryId: draft.categoryId,
     locationId: rack.locationId,
     subLocationId: draft.subLocationId ?? null,
@@ -217,7 +255,6 @@ export function createTerminalBlockInProject(
   }
 
   const deviceId = placementProbe.id;
-  const labelPrefix = draft.labelPrefix || draft.name;
   const rearGroupId = makeId('port-group', `${deviceId}-rear`);
   const frontGroupId = makeId('port-group', `${deviceId}-front`);
   const cablePrefix =
@@ -253,23 +290,14 @@ export function createTerminalBlockInProject(
     devices: [...project.devices, placementProbe],
   };
 
-  const rearPorts = createPortsForDraft({
-    device: placementProbe,
-    portGroupId: rearGroupId,
-    draft: rearDraft,
-    labelPrefix,
-  });
-  const frontPorts = createPortsForDraft({
-    device: placementProbe,
-    portGroupId: frontGroupId,
-    draft: frontDraft,
-    labelPrefix,
-  });
+  const rearPorts = createDevicePorts(project.settings, placementProbe, rearGroupId, rearDraft);
+  const frontPorts = createDevicePorts(project.settings, placementProbe, frontGroupId, frontDraft);
 
   const rearGroup: PortGroup = {
     id: rearGroupId,
     deviceId,
     ...rearDraft,
+    connectorCount: draft.count,
     devicePortLabelPattern: rearDraft.devicePortLabelPattern ?? null,
     lastCableNumber: null,
     numberingRangeId: null,
@@ -281,6 +309,7 @@ export function createTerminalBlockInProject(
     id: frontGroupId,
     deviceId,
     ...frontDraft,
+    connectorCount: draft.count,
     devicePortLabelPattern: frontDraft.devicePortLabelPattern ?? null,
     lastCableNumber: null,
     numberingRangeId: null,
@@ -297,35 +326,4 @@ export function createTerminalBlockInProject(
       ports: [...nextProject.ports, ...rearPorts, ...frontPorts],
     },
   };
-}
-
-function createPortsForDraft({
-  device,
-  portGroupId,
-  draft,
-  labelPrefix,
-}: {
-  device: Device;
-  portGroupId: string;
-  draft: DevicePortGroupDraft;
-  labelPrefix: string;
-}): Port[] {
-  return Array.from({ length: Math.max(0, draft.count) }, (_, offset) => {
-    const index = offset + 1;
-
-    return {
-      id: makeIndexedId(`${portGroupId}-port`, index),
-      deviceId: device.id,
-      portGroupId,
-      index,
-      name: `${draft.name} ${index}`,
-      label: formatPortLabel(draft.portLabelPattern, labelPrefix, index, draft.name.trim()),
-      devicePortLabelOverride: draft.devicePortLabels?.[offset]?.trim() || null,
-      direction: draft.direction,
-      categoryId: draft.categoryId,
-      connectorTypeId: draft.connectorTypeId,
-      plannedCableId: null,
-      notes: '',
-    };
-  });
 }

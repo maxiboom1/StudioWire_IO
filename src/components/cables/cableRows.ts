@@ -1,10 +1,12 @@
 import type { Cable, Endpoint, ProjectRoot } from '../../domain/types';
+import { describePhysicalConnector } from '../../domain/connectorTopology';
 
 export const EMPTY_CABLE_CELL = 'N/C';
 
 export interface CableTableRow {
   id: string;
   cableNumber: string;
+  cableType: string;
   sideALabel: string;
   sideBLabel: string;
   locationA: string;
@@ -28,6 +30,9 @@ export function buildCableTableRows(project: ProjectRoot): CableTableRow[] {
     return {
       id: cable.id,
       cableNumber: cable.number,
+      cableType:
+        project.settings.cableTypes.find((item) => item.id === cable.cableTypeId)?.name ??
+        'Missing cable type',
       sideALabel: sideA.label,
       sideBLabel: sideB.label,
       locationA: sideA.location,
@@ -62,7 +67,7 @@ function resolveEndpoint(project: ProjectRoot, endpoint: Endpoint): ResolvedEndp
   return {
     label: endpoint.label || port.label || EMPTY_CABLE_CELL,
     location: location?.name ?? EMPTY_CABLE_CELL,
-    connector: connector?.name ?? EMPTY_CABLE_CELL,
+    connector: connector ? describePhysicalConnector(project.settings, port) : EMPTY_CABLE_CELL,
   };
 }
 

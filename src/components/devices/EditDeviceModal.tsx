@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { PortGroupEditor } from './PortGroupEditor';
 import { SubLocationSelect } from './SubLocationSelect';
 import { useEditDeviceForm } from './useEditDeviceForm';
+import { DeviceEquipmentFields } from './DeviceEquipmentFields';
 
 export function EditDeviceModal({
   device,
@@ -65,7 +66,7 @@ export function EditDeviceModal({
 
   return (
     <ModalFrame
-      title="Edit Device"
+      title={device.kind === 'frame' ? 'Edit Frame' : 'Edit Device'}
       description="Edit device metadata, relabel existing interfaces, and add new interfaces."
       onClose={onClose}
     >
@@ -83,9 +84,16 @@ export function EditDeviceModal({
           {activeTab === 'general' ? (
             <section className="modal-section device-modal-tab-panel">
               <div className="form-grid two">
+                <DeviceEquipmentFields
+                  device={form.device}
+                  project={project}
+                  onChange={form.setDevice}
+                  isFrame={device.kind === 'frame'}
+                  installed={Boolean(device.frameId)}
+                />
                 <div className="form-field">
                   <FieldLabel helper="appear as device header" htmlFor="edit-device-name">
-                    Device Name
+                    {device.kind === 'frame' ? 'Frame Name' : 'Device Name'}
                   </FieldLabel>
                   <Input
                     autoFocus
@@ -97,7 +105,7 @@ export function EditDeviceModal({
                 </div>
                 <div className="form-field">
                   <FieldLabel helper="appear as device 2nd line header" htmlFor="edit-device-code">
-                    Device sub-name
+                    {device.kind === 'frame' ? 'Frame sub-name' : 'Device sub-name'}
                   </FieldLabel>
                   <Input
                     id="edit-device-code"
@@ -143,6 +151,7 @@ export function EditDeviceModal({
                   <FieldLabel htmlFor="edit-device-location">Location</FieldLabel>
                   <Select
                     value={form.device.locationId}
+                    disabled={Boolean(device.frameId)}
                     onValueChange={(value) => form.setDevice({ locationId: value })}
                   >
                     <SelectTrigger id="edit-device-location">
@@ -158,6 +167,7 @@ export function EditDeviceModal({
                   </Select>
                 </div>
                 <SubLocationSelect
+                  disabled={Boolean(device.frameId)}
                   id="edit-device-sub-location"
                   locationId={form.device.locationId}
                   project={project}
@@ -168,6 +178,7 @@ export function EditDeviceModal({
                   <FieldLabel htmlFor="edit-device-rack-size">Mount height (RU)</FieldLabel>
                   <Select
                     value={form.device.rackSizeRu ? String(form.device.rackSizeRu) : 'none'}
+                    disabled={form.device.equipmentType === 'frame_card'}
                     onValueChange={(value) =>
                       form.setDevice({ rackSizeRu: value === 'none' ? null : Number(value) })
                     }
@@ -186,6 +197,11 @@ export function EditDeviceModal({
                   </Select>
                 </div>
               </div>
+              {form.validation.errors.length > 0 ? (
+                <p role="alert" className="inspector-form-error">
+                  {form.validation.errors.join(' ')}
+                </p>
+              ) : null}
             </section>
           ) : (
             <section className="modal-section device-modal-tab-panel">

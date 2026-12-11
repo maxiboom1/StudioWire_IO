@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import logoUrl from '../../assets/studiowire-logo.png';
 import { ProjectJsonInput } from '../../state/ProjectJsonInput';
 import { useProject } from '../../state/ProjectContext';
+import { StoredProjectRecovery } from './StoredProjectRecovery';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -126,6 +127,7 @@ export function TopBar({
       </nav>
 
       <div className="app-logo-zone">
+        <StoredProjectRecovery />
         {persistenceState === 'failed' ? (
           <button className="app-export-now" type="button" onClick={exportProjectJson}>
             Export JSON

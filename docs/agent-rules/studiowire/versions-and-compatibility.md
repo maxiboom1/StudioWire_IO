@@ -8,7 +8,7 @@
 - Each implementation prompt normally corresponds to one final owner-published or uploaded review version. Review fixes become the next versioned change; public history is not rewritten.
 - Planning and implementation-prompt document maintenance does not itself create an application release. The existing product-documentation release policy above remains in force.
 
-The owner explicitly requested this rule update and documentation reorganization without application changes. Its application/schema version therefore remains `0.2.9.10`. This is a scoped exception, not a general exemption for future documentation releases.
+The earlier owner-requested documentation reorganization retained `0.2.9.10` as a scoped historical exception. It does not exempt future product-documentation releases from synchronization. Current application/project version is `0.2.10.3`; independent template format is `0.4.0`.
 
 ## Development Compatibility Policy
 
@@ -25,10 +25,10 @@ Before the first production release, support only the current project and device
 
 The first production release establishes the compatibility baseline. Subsequent releases preserve compatibility from that baseline forward, with migrations when actual schema changes require them. Abandoned development versions do not become supported production baselines.
 
-## Implementation Transition
+## Current Runtime
 
-This policy supersedes the former retained View-series compatibility commitment. The owner requested rules and documentation changes first; runtime removal is a separate step.
+The `0.2.10` engineering-model phase removed the former retained View migration chain and older template import branches. Only project `0.2.10.3` and template `0.4.0` are supported. Runtime does not read legacy storage keys or normalize earlier project shapes.
 
-The unchanged application currently still imports `0.2.8.25` and staged `0.2.9.00` through `0.2.9.10`, reads legacy storage keys and accepts device-template `0.1.0` alongside current `0.2.0`. Existing migration code, fixtures and tests remain until the separate removal task. Do not extend that legacy chain during this documentation step.
+Unsupported/corrupt active autosaves remain untouched; access/read failures also block writes. Transient recovery state survives New Project, Load Sample and Import. Readable originals download exactly as stored. Only explicit confirmed replacement resumes autosave to the unchanged active key. Older files cannot be converted by editing version metadata.
 
-The [data model](../../specifications/DATA_MODEL.md), [validation specification](../../specifications/VALIDATION_RULES.md) and acceptance document describe the current implementation; their legacy sections are transition facts, not a renewed compatibility commitment.
+Historical release descriptions in README/roadmap remain history, not compatibility promises. See [data model](../../specifications/DATA_MODEL.md), [validation specification](../../specifications/VALIDATION_RULES.md) and acceptance for current behavior.

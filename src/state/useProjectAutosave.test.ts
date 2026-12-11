@@ -38,6 +38,19 @@ function createHarness() {
 }
 
 describe('project autosave lifecycle controller', () => {
+  it('never schedules writes while recovery is blocked, and resumes only when explicitly unblocked', () => {
+    const { controller, scheduled, actions } = createHarness();
+    controller.initializeStorage();
+    controller.scheduleProject(sampleProject, true);
+    controller.scheduleProject(
+      { ...sampleProject, project: { ...sampleProject.project, name: 'Replacement' } },
+      true,
+    );
+    expect(scheduled).toHaveLength(0);
+    expect(actions).toHaveLength(0);
+    controller.scheduleProject(sampleProject, false);
+    expect(scheduled).toHaveLength(1);
+  });
   it('reports unavailable storage without scheduling autosave', () => {
     const actions: ProjectAction[] = [];
     const controller = createProjectAutosaveController({

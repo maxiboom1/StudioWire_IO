@@ -1,4 +1,4 @@
-import { createDefaultSettings, DEFAULT_RACK_DEFAULTS } from './defaults';
+import { createDefaultSettings, DEFAULT_RACK_DEFAULTS, DEFAULT_CONNECTOR_TYPES } from './defaults';
 import { makeId, makeIndexedId, makeUniqueId, nowIso } from './id';
 import { DEFAULT_IO_PORT_LABEL_PATTERN, formatPortLabel } from './portLabels';
 import { createLinkedPlannedCablesForPorts } from './plannedCables';
@@ -14,6 +14,7 @@ import type {
   ObjectStatus,
   Port,
   PortDirection,
+  PortGroupDirection,
   PortGroup,
   ProjectInfo,
   ProjectRoot,
@@ -130,6 +131,11 @@ export function createRack(input: RackInput): Rack {
 }
 
 export interface DeviceInput {
+  kind?: Device['kind'];
+  equipmentType?: Device['equipmentType'];
+  frameTypeId?: string | null;
+  slotCount?: number | null;
+  slotSpan?: number;
   id?: string;
   name: string;
   code?: string;
@@ -155,7 +161,13 @@ export function createDevice(input: DeviceInput): Device {
 
   return {
     id: input.id ?? makeUniqueId('device', input.name),
-    kind: 'device',
+    kind: input.kind ?? 'device',
+    equipmentType: input.equipmentType ?? 'standalone',
+    frameTypeId: input.frameTypeId ?? null,
+    slotCount: input.slotCount ?? null,
+    slotSpan: input.slotSpan ?? 1,
+    frameId: null,
+    frameStartSlot: null,
     name: input.name,
     code: input.code ?? '',
     manufacturer: input.manufacturer ?? '',
@@ -198,6 +210,12 @@ export function createTerminalBlock(input: TerminalBlockInput): Device {
     id: input.id ?? makeUniqueId('terminal-block', input.name),
     name: input.name,
     kind: 'terminal_block',
+    equipmentType: 'standalone',
+    frameTypeId: null,
+    slotCount: null,
+    slotSpan: 1,
+    frameId: null,
+    frameStartSlot: null,
     categoryId: input.categoryId,
     locationId: input.locationId,
     subLocationId: input.subLocationId ?? null,
@@ -217,10 +235,11 @@ export interface PortGroupInput {
   id?: string;
   deviceId: string;
   name: string;
-  direction: PortDirection;
+  direction: PortGroupDirection;
   categoryId: string;
   connectorTypeId: string;
   count: number;
+  connectorCount?: number;
   portLabelPattern?: string;
   devicePortLabelPattern?: string | null;
   devicePortLabelMode?: PortGroup['devicePortLabelMode'];
@@ -244,6 +263,11 @@ export function createPortGroup(input: PortGroupInput): PortGroup {
     categoryId: input.categoryId,
     connectorTypeId: input.connectorTypeId,
     count: input.count,
+    connectorCount:
+      input.connectorCount ??
+      input.count /
+        (DEFAULT_CONNECTOR_TYPES.find((connector) => connector.id === input.connectorTypeId)?.channelCount ??
+          1),
     portLabelPattern: input.portLabelPattern ?? DEFAULT_IO_PORT_LABEL_PATTERN,
     devicePortLabelPattern: input.devicePortLabelPattern ?? null,
     devicePortLabelMode: input.devicePortLabelMode ?? 'pattern',
@@ -257,7 +281,11 @@ export function createPortGroup(input: PortGroupInput): PortGroup {
   };
 }
 
-export function createPortsForGroup(portGroup: PortGroup, deviceLabelPrefix = ''): Port[] {
+export function createPortsForGroup(
+  portGroup: PortGroup,
+  deviceLabelPrefix = '',
+  channelDirections?: PortDirection[],
+): Port[] {
   return Array.from({ length: portGroup.count }, (_, offset) => {
     const index = offset + 1;
 
@@ -266,6 +294,8 @@ export function createPortsForGroup(portGroup: PortGroup, deviceLabelPrefix = ''
       deviceId: portGroup.deviceId,
       portGroupId: portGroup.id,
       index,
+      connectorIndex: Math.floor(offset / (portGroup.count / portGroup.connectorCount)) + 1,
+      channelIndex: (offset % (portGroup.count / portGroup.connectorCount)) + 1,
       name: `${portGroup.name} ${index}`,
       label: formatPortLabel(
         portGroup.portLabelPattern,
@@ -274,7 +304,9 @@ export function createPortsForGroup(portGroup: PortGroup, deviceLabelPrefix = ''
         portGroup.name,
       ),
       devicePortLabelOverride: null,
-      direction: portGroup.direction,
+      direction:
+        channelDirections?.[offset] ??
+        (portGroup.direction === 'mixed' ? 'bidirectional' : portGroup.direction),
       categoryId: portGroup.categoryId,
       connectorTypeId: portGroup.connectorTypeId,
       plannedCableId: null,
@@ -287,6 +319,7 @@ export interface PlannedCablesInput {
   portGroup: PortGroup;
   ports: Port[];
   status?: CableStatus;
+  getCableTypeId?: (categoryId: string) => string;
 }
 
 export function createPlannedCablesForPorts(input: PlannedCablesInput): Cable[] {
@@ -308,6 +341,7 @@ export function createLinkedPlannedCablesForPortGroup(input: PlannedCablesInput)
     portGroup.cablePrefix,
     portGroup.firstCableNumber,
     input.status ?? 'planned',
+    input.getCableTypeId,
   );
 }
 
