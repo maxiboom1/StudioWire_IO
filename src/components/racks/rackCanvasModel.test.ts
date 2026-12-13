@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RackPlacementDiagnostic } from '../../domain/rackDiagnostics';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { Device, ProjectRoot, Rack } from '../../domain/types';
 import {
   MAX_VIEWED_RACKS,

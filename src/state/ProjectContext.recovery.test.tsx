@@ -47,6 +47,8 @@ describe('provider recovery isolation', () => {
       vi.advanceTimersByTime(1000);
     });
     expect(screen.getByText('Enabled')).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem(ACTIVE_STORAGE_KEY) ?? '{}').project.name).toBe('Demo Studio');
+    expect(JSON.parse(localStorage.getItem(ACTIVE_STORAGE_KEY) ?? '{}').project.name).toBe(
+      'StudioWire Engineering Demo',
+    );
   });
 });

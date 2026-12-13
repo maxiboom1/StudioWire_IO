@@ -9,6 +9,7 @@ type ViewCommandName =
   | 'updateFrameType'
   | 'deleteFrameType'
   | 'assignFrameCard'
+  | 'swapFrameCards'
   | 'unassignFrameCard'
   | 'deleteFrame'
   | 'addView'
@@ -37,6 +38,7 @@ export const noopViewCommands: Pick<ProjectCommands, ViewCommandName> &
   updateFrameType: () => undefined,
   deleteFrameType: () => undefined,
   assignFrameCard: () => undefined,
+  swapFrameCards: () => undefined,
   unassignFrameCard: () => undefined,
   deleteFrame: () => undefined,
   addView: () => 'view-test',

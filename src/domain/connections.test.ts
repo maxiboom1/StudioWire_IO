@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { connectPorts, describePortConnection, disconnectPort } from './connections';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { validateProject } from './validators';
 import { projectReducer, type ProjectState } from '../state/projectReducer';
 import type { Port, ProjectRoot } from './types';

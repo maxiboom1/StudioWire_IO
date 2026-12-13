@@ -1,4 +1,5 @@
 import { assignFrameCard, unassignFrameCard } from '../../domain/frameOperations';
+import { swapFrameCards } from '../../domain/frameCardSwap';
 import { deleteFrameFromProject } from '../../domain/deviceDeletion';
 import { stampProject } from '../projectStamping';
 import type { ProjectState } from '../projectTypes';
@@ -6,15 +7,21 @@ import type { ActionOf, ProjectHandlerContext } from './shared';
 
 export function handleFramePlacement(
   state: ProjectState,
-  action: ActionOf<'ASSIGN_FRAME_CARD'> | ActionOf<'UNASSIGN_FRAME_CARD'> | ActionOf<'DELETE_FRAME'>,
+  action:
+    | ActionOf<'ASSIGN_FRAME_CARD'>
+    | ActionOf<'SWAP_FRAME_CARDS'>
+    | ActionOf<'UNASSIGN_FRAME_CARD'>
+    | ActionOf<'DELETE_FRAME'>,
   context: ProjectHandlerContext,
 ): ProjectState {
   const result =
-    action.type === 'ASSIGN_FRAME_CARD'
-      ? assignFrameCard(state.project, action.payload)
-      : action.type === 'UNASSIGN_FRAME_CARD'
-        ? unassignFrameCard(state.project, action.payload.cardId)
-        : deleteFrameFromProject(state.project, action.payload.id);
+    action.type === 'SWAP_FRAME_CARDS'
+      ? swapFrameCards(state.project, action.payload)
+      : action.type === 'ASSIGN_FRAME_CARD'
+        ? assignFrameCard(state.project, action.payload)
+        : action.type === 'UNASSIGN_FRAME_CARD'
+          ? unassignFrameCard(state.project, action.payload.cardId)
+          : deleteFrameFromProject(state.project, action.payload.id);
   return result.ok
     ? {
         ...state,

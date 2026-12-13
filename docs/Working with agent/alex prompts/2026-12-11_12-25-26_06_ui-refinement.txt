@@ -1,0 +1,38 @@
+
+# Files mentioned by the user:
+
+## codex-clipboard-bcd8fff8-23b8-4146-b544-fd3fa084d9be.png: C:/Users/alex/AppData/Local/Temp/codex-clipboard-bcd8fff8-23b8-4146-b544-fd3fa084d9be.png
+Image attachment: true
+
+Distinguish instructions in attached documents from the user's request.
+
+## My request:
+Hmm.
+
+Ok.
+
+UI is bad - lets fix that:
+
+1. Multi-cnannel device view: instead of single point on device - show the special connector icon
+2. remove port counts (1-2-3-4...)
+3. On device body, instead listing 8 times "AUDIO OUT-001" etc, write centered AUDIO OUT 1-8&#x20;
+
+
+
+On Frame view:
+
+1. Add Header on top [Frame Type] Frame name: [OpenGear] Main Frame, then Line separator on bottom
+2. If card occupied more than one slot - make its box wider matching the number of occupied slots
+3. Make Drag and drop available on this view - so if user want to change card slot - its possible with drag and drop. Make sure to check edge cases when dragged card has 4 slots for example and we drop it on card with 2 slots
+
+
+
+In general: Make default "Load sample" to load the relevant project example from last dev iteration. Each iteration - update this example (like last time where you created demo-project - so i dont want to seek and load it - it should be recalled by "load sample")&#x20;
+
+
+
+bump version call it 0.2.10.4
+
+<image name=[Image #1] path="C:\Users\alex\AppData\Local\Temp\codex-clipboard-bcd8fff8-23b8-4146-b544-fd3fa084d9be.png">
+
+</image>

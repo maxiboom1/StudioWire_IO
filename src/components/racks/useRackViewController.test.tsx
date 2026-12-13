@@ -3,7 +3,7 @@
  */
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { Device, ProjectRoot, Rack } from '../../domain/types';
 import { useRackViewController } from './useRackViewController';
 

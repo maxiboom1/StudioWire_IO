@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import { connectPorts } from '../../domain/connections';
 import type { ProjectContextValue } from '../../state/projectContextTypes';
 import type { ProjectView } from '../../domain/types';

@@ -31,7 +31,14 @@ export function StudioWireShell() {
 }
 
 function StudioWireShellContent() {
-  const { project, importError, dismissImportError, projectLifecycleRevision = 0 } = useProject();
+  const {
+    project,
+    importError,
+    dismissImportError,
+    projectLifecycleRevision = 0,
+    persistenceState,
+    persistenceBlocked,
+  } = useProject();
   const chooseConfirmation = useConfirmationChoice();
   const [selection, setSelection] = useState<SelectionState>({
     selectedObjectType: null,
@@ -196,7 +203,10 @@ function StudioWireShellContent() {
 
   return (
     <ViewCanvasHistoryProvider activeViewId={activeCanvasViewId}>
-      <SidebarProvider className="app-frame">
+      <SidebarProvider
+        className="app-frame"
+        data-topbar-actions={Boolean(persistenceBlocked || persistenceState === 'failed')}
+      >
         <TopBar
           activeView={activeView}
           onSelectProject={selectProject}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from '../domain/sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import type { Device, ProjectRoot } from '../domain/types';
 import { createProjectReducer, type ProjectAction, type ProjectState } from './projectReducer';
 import { createNewProject, stampProject } from './projectStamping';
@@ -81,7 +81,7 @@ describe('projectReducer action characterization', () => {
       expectedStatus: 'Sample project loaded',
       expectedChange: 'Sample project loaded',
       assert: (result) => {
-        expect(result.project.project.name).toBe('Demo Studio');
+        expect(result.project.project.name).toBe('StudioWire Engineering Demo');
         expect(result.persistenceState).toBe('unsaved');
       },
     },

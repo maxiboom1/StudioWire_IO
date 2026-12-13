@@ -3,7 +3,7 @@
  */
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ProjectRoot } from '../../domain/types';
 import type { AddDeviceInput } from '../../state/projectContextTypes';
 import { createSequentialAddDeviceLocalIdFactory } from './addDeviceLocalIds';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from '../domain/sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { projectReducer } from './projectReducer';
 import { ACTIVE_STORAGE_KEY } from './projectStorage';
 import type { ProjectAction, ProjectState } from './projectTypes';

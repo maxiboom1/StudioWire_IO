@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyProject } from './projectFactory';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { validateProject } from './validators';
 import { projectReducer, type ProjectState } from '../state/projectReducer';
 

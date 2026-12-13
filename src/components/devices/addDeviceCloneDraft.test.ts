@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ProjectRoot } from '../../domain/types';
 import { createClonedAddDeviceDraft } from './addDeviceCloneDraft';
 import { createSequentialAddDeviceLocalIdFactory } from './addDeviceLocalIds';

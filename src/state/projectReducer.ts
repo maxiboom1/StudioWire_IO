@@ -130,6 +130,7 @@ function dispatchProjectAction(
     case 'DELETE_FRAME_TYPE':
       return handleFrameType(state, action, context);
     case 'ASSIGN_FRAME_CARD':
+    case 'SWAP_FRAME_CARDS':
     case 'UNASSIGN_FRAME_CARD':
     case 'DELETE_FRAME':
       return handleFramePlacement(state, action, context);

@@ -2,7 +2,7 @@
 
 ## Current Phase And Scope
 
-Current application/project schema: `0.2.10.3`. Phase: internal development before the first production release. Current scope: the local editor, View authoring, multi-channel wiring, physical cable types and modular frames/cards; export/document generation and service-backed collaboration remain deferred to the phases below. Version metadata alone does not authorize deferred capabilities; update this scope when the owner approves a new phase.
+Current application/project schema: `0.2.10.5`. Phase: internal development before the first production release. Current scope: the local editor, View authoring, multi-channel wiring, physical cable types and modular frames/cards; export/document generation and service-backed collaboration remain deferred to the phases below. Version metadata alone does not authorize deferred capabilities; update this scope when the owner approves a new phase.
 
 The approved development policy supports only current formats. Runtime legacy removal is complete; older formats are rejected while rejected autosave contents remain recoverable. See [versions and compatibility](../agent-rules/studiowire/versions-and-compatibility.md).
 
@@ -70,12 +70,16 @@ View printing, title blocks, PDF/SVG generation, and document export remain v0.3
 
 ## v0.2.10.x - Engineering Model
 
-Implemented through final current `0.2.10.3`:
+Implemented through current `0.2.10.5`:
 
 - `0.2.10.0`: current-only imports, removal of legacy migrations/fixtures, exact stored-content recovery and an explicit overwrite guard surviving lifecycle project replacement.
 - `0.2.10.1`: Settings Cables with vertical category tabs, protected General defaults, Cable type assignment/filtering and record-attached metadata preservation.
 - `0.2.10.2`: Single-channel/Multi-channel connectors, physical quantities, per-channel direction/numbering/connections and shared Device/View fanout.
 - `0.2.10.3`: project frame families, frames with own I/O, multi-slot cards, validated slot operations, independent card diagrams and names-only slot workspace; current-only device/card templates `0.4.0`.
+
+- `0.2.10.4`: grouped connector icons/range labels, proportional frame card blocks, validated slot drag/drop, and current-iteration Load Sample content.
+
+- `0.2.10.5`: responsive recovery UI, atomic card swaps, internal frame headers, vertical shared D-sub icons and nested frame/card navigation.
 
 Excluded: pins/electrical verification, numbered harness trunks, rear modules/backplanes, multi-channel TBs, frame template/clone workflows and locked vendor collections. Broader topology editing, batch/matrix connection workflows and installation-management extensions remain follow-up work. Export/collaboration boundaries remain below.
 

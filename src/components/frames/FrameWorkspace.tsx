@@ -5,6 +5,7 @@ import { useProject } from '../../state/ProjectContext';
 import { HorizontalTabs } from '../common/AppTabs';
 import { Button } from '../ui/button';
 import { DeviceDiagram } from '../devices/DeviceDiagram';
+import { FrameSlotGrid } from './FrameSlotGrid';
 
 export function FrameWorkspace({
   frame,
@@ -29,17 +30,8 @@ export function FrameWorkspace({
   const placementError = cardId
     ? getFramePlacementError(project, { cardId, frameId: frame.id, startSlot: selectedSlot })
     : 'Select a card.';
-  const type = project.settings.frameTypes.find((item) => item.id === frame.frameTypeId);
   return (
     <section className="workspace" aria-label="Frame workspace">
-      <div className="section-heading">
-        <div>
-          <h1>{frame.name}</h1>
-          <p>
-            {type?.name} · {cards.length} card(s) · {frame.slotCount} slots
-          </p>
-        </div>
-      </div>
       <HorizontalTabs
         activeTab={tab}
         ariaLabel="Frame sections"
@@ -53,40 +45,15 @@ export function FrameWorkspace({
         <DeviceDiagram device={frame} project={project} />
       ) : (
         <>
-          <div
-            className="my-6 flex flex-wrap gap-2 rounded-xl border-2 border-slate-400 bg-slate-50 p-4"
-            aria-label="Frame slots"
-          >
-            {Array.from({ length: frame.slotCount ?? 0 }, (_, index) => {
-              const slot = index + 1;
-              const card = cards.find(
-                (item) =>
-                  (item.frameStartSlot ?? 0) <= slot &&
-                  (item.frameStartSlot ?? 0) + item.slotSpan - 1 >= slot,
-              );
-              return (
-                <button
-                  type="button"
-                  key={slot}
-                  aria-label={`Slot ${slot}: ${card?.name ?? 'Empty'}`}
-                  aria-pressed={selectedSlot === slot}
-                  onClick={() => {
-                    setSelectedSlot(slot);
-                    setCardId('');
-                  }}
-                  className={`flex min-h-40 w-24 flex-col items-center gap-4 rounded border p-2 ${selectedSlot === slot ? 'border-blue-600 ring-2 ring-blue-200' : 'border-slate-400'} ${card ? 'bg-slate-200' : 'bg-white'}`}
-                >
-                  <strong>{slot}</strong>
-                  <span className="break-all text-sm">{card?.name ?? 'Empty'}</span>
-                  {card && card.slotSpan > 1 ? (
-                    <span className="text-xs">
-                      Slots {card.frameStartSlot}–{(card.frameStartSlot ?? 1) + card.slotSpan - 1}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+          <FrameSlotGrid
+            frame={frame}
+            cards={cards}
+            selectedSlot={selectedSlot}
+            onSelectSlot={(slot) => {
+              setSelectedSlot(slot);
+              setCardId('');
+            }}
+          />
           <div className="rounded-lg border border-studio-border bg-white p-4">
             <h2>Slot {selectedSlot}</h2>
             {selectedCard ? (

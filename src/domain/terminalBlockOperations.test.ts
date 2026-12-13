@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { projectReducer, type ProjectState } from '../state/projectReducer';
 import { connectPorts } from './connections';
 import { deleteTerminalBlockFromProject } from './deviceDeletion';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { editTerminalBlockInProject } from './terminalBlockOperations';
 import type { ProjectRoot } from './types';
 

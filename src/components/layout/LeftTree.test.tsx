@@ -1,10 +1,11 @@
 /**
  * @vitest-environment jsdom
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
+import { createEngineeringSampleProject } from '../../domain/engineeringSampleProject';
 import type { Device, ProjectRoot } from '../../domain/types';
 import { STUDIOWIRE_CURRENT_VERSION } from '../../domain/version';
 import type { ProjectContextValue } from '../../state/projectContextTypes';
@@ -197,6 +198,90 @@ afterEach(() => {
 });
 
 describe('LeftTree', () => {
+  it('shows installed cards once under an expanded frame and separates keyboard disclosure from selection', async () => {
+    const user = userEvent.setup();
+    const project = createEngineeringSampleProject();
+    const before = structuredClone(project);
+    const { callbacks } = renderTree(project);
+    const list = screen.getByRole('list', { name: 'Main Frame cards' });
+    expect(
+      within(list)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual([expect.stringContaining('Audio Card'), expect.stringContaining('Wide Card')]);
+    expect(screen.getAllByRole('button', { name: /^Audio Card Card/ })).toHaveLength(1);
+    const disclosure = screen.getByRole('button', { name: 'Collapse Main Frame' });
+    disclosure.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('button', { name: /^Audio Card Card/ })).toBeNull();
+    expect(callbacks.onSelectObject).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Open frame Main Frame' }));
+    expect(callbacks.onSelectObject).toHaveBeenCalledWith('device', 'acceptance-frame');
+    expect(screen.getByRole('button', { name: 'Expand Main Frame' })).toBeTruthy();
+    screen.getByRole('button', { name: 'Expand Main Frame' }).focus();
+    await user.keyboard(' ');
+    await user.click(screen.getByRole('button', { name: /^Audio Card Card/ }));
+    expect(callbacks.onSelectObject).toHaveBeenLastCalledWith('device', 'acceptance-card');
+    expect(project).toEqual(before);
+  });
+
+  it('preserves frame/card context actions and drag payloads for nested rows', async () => {
+    const user = userEvent.setup();
+    const { callbacks } = renderTree(createEngineeringSampleProject());
+    const frame = screen.getByRole('button', { name: 'Open frame Main Frame' });
+    fireEvent.contextMenu(frame);
+    await user.click(await screen.findByText('Edit Frame'));
+    expect(callbacks.onEditDevice).toHaveBeenCalledWith('acceptance-frame');
+    const card = screen.getByRole('button', { name: /^Audio Card Card/ });
+    fireEvent.contextMenu(card);
+    expect(await screen.findByText('Export Device Template')).toBeTruthy();
+    await user.click(await screen.findByText('Clone and Edit'));
+    expect(callbacks.onCloneDevice).toHaveBeenCalledWith('acceptance-card');
+    fireEvent.contextMenu(card);
+    await user.click(await screen.findByText('Edit Device'));
+    expect(callbacks.onEditDevice).toHaveBeenCalledWith('acceptance-card');
+    for (const [row, id] of [
+      [frame, 'acceptance-frame'],
+      [card, 'acceptance-card'],
+    ] as const) {
+      const transfer = createDataTransfer();
+      fireEvent.dragStart(row, { dataTransfer: transfer });
+      expect(transfer.getData('application/x-studiowire-device-id')).toBe(id);
+      expect(row.getAttribute('data-canvas-draggable')).toBe('true');
+      fireEvent.dragEnd(row);
+      expect(window.__studioWireDraggingDeviceId).toBeUndefined();
+    }
+  });
+
+  it('keeps transient frame collapse across ordinary edits and resets it on project replacement', async () => {
+    const user = userEvent.setup();
+    const project = createEngineeringSampleProject();
+    const { callbacks, rerender } = renderTree(project);
+    await user.click(screen.getByRole('button', { name: 'Collapse Main Frame' }));
+    const props = {
+      ...callbacks,
+      selection: { selectedObjectType: 'project' as const, selectedObjectId: project.project.id },
+    };
+    contextHarness.current = createContext(structuredClone(project));
+    rerender(<LeftTree {...props} />);
+    expect(screen.getByRole('button', { name: 'Expand Main Frame' })).toBeTruthy();
+    contextHarness.current = createContext(structuredClone(project), { projectLifecycleRevision: 1 });
+    rerender(<LeftTree {...props} />);
+    expect(screen.getByRole('button', { name: 'Collapse Main Frame' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Audio Card Card/ })).toBeTruthy();
+  });
+
+  it('keeps invalid parent references visible outside the frame branch', () => {
+    const project = createEngineeringSampleProject();
+    project.devices.find((device) => device.id === 'acceptance-card')!.frameId = 'missing-frame';
+    renderTree(project);
+    expect(screen.getByRole('button', { name: /^Audio Card Card/ })).toBeTruthy();
+    expect(
+      within(screen.getByRole('list', { name: 'Main Frame cards' })).queryByRole('button', {
+        name: /^Audio Card Card/,
+      }),
+    ).toBeNull();
+  });
   it('keeps the independent Views section visible when the location navigator is empty', () => {
     const project = projectFixture();
     project.locations = [];

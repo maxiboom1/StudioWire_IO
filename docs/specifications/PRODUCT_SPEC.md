@@ -1,12 +1,20 @@
-# StudioWire IO Product Spec v0.2.10.3
+# StudioWire IO Product Spec v0.2.10.5
 
-StudioWire IO v0.2.10.3 is the current local, frontend-only broadcast engineering project editor. The application edits structured project data and validates that data before it is saved or exported as JSON.
+StudioWire IO v0.2.10.5 is the current local, frontend-only broadcast engineering project editor. The application edits structured project data and validates that data before it is saved or exported as JSON.
 
 Drawings, spreadsheets, and CAD artifacts are not source documents. They are generated views or future v0.3.0.0 exports of the project data.
 
 Version `0.2.10.3` completes the engineering-model phase: configurable multi-channel physical connectors, per-channel wiring and cable numbers, category-specific physical cable types, and modular frames/cards with slot/family validation. The model stops at channel level; it does not model pins or electrical suitability.
 
 Project Views remain persistent presentation data inside normal project JSON. Their manual lines cannot create, remove, connect, disconnect or renumber engineering records. Existing orthogonal routing, Flex paths, canvas history and shared live rendering remain available.
+
+Version `0.2.10.4` refines the engineering UI. Multi-channel equipment shows the catalog connector icon at the shared fan-out origin, without individual channel ordinal text. Its body shows one centered I/O-name/channel-range label for each physical connector and side, such as `AUDIO OUT 1–8`; mixed-direction subsets list their actual channels. Individual cable numbers, pickers, logical ports and drawing anchors remain intact. Single-channel presentation is unchanged.
+
+The frame enclosure contains its `[Frame Type] Frame name` header and separator above slot numbers. One card box spans its occupied slot width. Dragging onto an empty/self slot previews a full-span move preserving the grabbed offset. Dropping onto another installed card proposes exchanging their original starting slots, preserving both spans. Both complete resulting spans must fit, avoid each other and all third cards, and remain compatible; invalid swaps reject atomically. No cards are shifted or disconnected. Properties remain an alternative to ordinary dragging. Cancellation, stale sources/targets and foreign payloads leave engineering records unchanged.
+
+Version `0.2.10.5` places recovery/export controls in a responsive top-bar action area that cannot overflow or clip the logo. Its recovery dialog uses a compact content-sized layout, an aligned normal-sized acknowledgement checkbox, scrolling content when needed and a pinned action footer. Shared multi-channel connectors retain accessible identities without visible DB25/# text; D-sub icons are enlarged and rotated 90 degrees on the device border. Frames appear as folder-like expandable navigator branches containing their installed cards. Unassigned cards remain direct location/folder items; expanding/collapsing does not change equipment data.
+
+Load Sample always loads the bundled current-iteration engineering example, including frames/cards, multi-channel audio, mixed GPIO, cable types and drawing Views. Each development iteration must refresh this example and its checked JSON; external files are not needed.
 
 ## Application Layout
 
@@ -33,7 +41,7 @@ The left tree is the primary project navigator. It shows the hierarchy of:
 - Project settings.
 - Locations.
 - Folders within locations.
-- A flat mixed list of racks, frames, cards, devices, and terminal blocks under each location or folder.
+- A mixed list of racks, frame branches, unassigned cards, devices, and terminal blocks under each location or folder; installed cards appear once beneath their owning frame.
 - A separate flat Views section that is independent from Locations and remains visible when no locations exist.
 
 Selecting an item in the tree opens it in the center workspace and exposes editable fields in the right inspector.
@@ -271,4 +279,4 @@ StudioWire IO v0.2 tracks planned cable numbers, direct device links, device/TB 
 
 The app excludes pin-level wiring, automatic pinout/electrical verification, numbered harness trunks, rear modules/backplanes, multi-channel TBs, frame cloning/template export, View print/export, prewire, Excel, Bartender, Visio, SVG/PDF document output, authentication and backend/database storage.
 
-Browser autosave is local-only and uses `studiowire.io.project.current`. Only current project `0.2.10.3` and template `0.4.0` formats are accepted; older formats are rejected and legacy keys are not read. Unsupported/corrupt active contents remain untouched. Access/read failures also pause writes. Recovery offers an exact original-content download when readable and requires explicit acknowledgement before replacing the stored record with the working project. New Project, Load Sample and Import preserve this guard. In-memory JSON export remains available after autosave failure.
+Browser autosave is local-only and uses `studiowire.io.project.current`. Only current project `0.2.10.5` and template `0.4.0` formats are accepted; older formats are rejected and legacy keys are not read. Unsupported/corrupt active contents remain untouched. Access/read failures also pause writes. Recovery offers an exact original-content download when readable and requires explicit acknowledgement before replacing the stored record with the working project. New Project, Load Sample and Import preserve this guard. In-memory JSON export remains available after autosave failure.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { importProjectJsonText, importProjectValue, parseImportedProject } from './projectImport';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { STUDIOWIRE_CURRENT_VERSION, SUPPORTED_SCHEMA_VERSIONS } from './version';
 
 function currentProject() {

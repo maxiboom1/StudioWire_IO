@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ProjectRoot } from '../../domain/types';
 import type { EditDeviceInput } from '../../state/projectTypes';
 import type { ProjectContextValue } from '../../state/projectContextTypes';

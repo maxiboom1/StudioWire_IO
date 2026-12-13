@@ -1,4 +1,4 @@
-export const STUDIOWIRE_CURRENT_VERSION = '0.2.10.3' as const;
+export const STUDIOWIRE_CURRENT_VERSION = '0.2.10.5' as const;
 
 export const SUPPORTED_SCHEMA_VERSIONS = [STUDIOWIRE_CURRENT_VERSION] as const;
 

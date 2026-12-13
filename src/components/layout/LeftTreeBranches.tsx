@@ -1,15 +1,8 @@
-import { Cable, ChevronDown, ChevronRight, Folder, HardDrive, MapPin, Server } from 'lucide-react';
+import { ChevronDown, ChevronRight, Folder, MapPin } from 'lucide-react';
 import type { DragEvent, ReactNode } from 'react';
-import {
-  clearDeviceDragData,
-  readNavigatorDragData,
-  writeDeviceDragData,
-  writeNavigatorDragData,
-  type NavigatorDragPayload,
-} from '../common/deviceDrag';
+import { clearDeviceDragData, readNavigatorDragData, type NavigatorDragPayload } from '../common/deviceDrag';
 import { isSelected, type SelectedObjectType, type SelectionState } from '../common/selection';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible';
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '../ui/context-menu';
 import {
   SidebarMenuBadge,
   SidebarMenuButton,
@@ -18,17 +11,16 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from '../ui/sidebar';
-import { getDeviceTreeTitle, type LocationTreeBranchModel, type NavigatorTreeItem } from './leftTreeModel';
+import type { LocationTreeBranchModel } from './leftTreeModel';
+import { ActionContextMenu, type ContextAction } from './NavigatorActionMenu';
+import { NavigatorItemList } from './NavigatorTreeItems';
 
-export type ContextAction = {
-  label: string;
-  onSelect: () => void;
-};
+export { ActionContextMenu } from './NavigatorActionMenu';
 
 export function LocationBranch({
   branch,
   isOpen,
-  isSubLocationOpen,
+  isBranchOpen,
   selection,
   onSelectObject,
   onAddRack,
@@ -46,7 +38,7 @@ export function LocationBranch({
 }: {
   branch: LocationTreeBranchModel;
   isOpen: boolean;
-  isSubLocationOpen: (key: string) => boolean;
+  isBranchOpen: (key: string) => boolean;
   selection: SelectionState;
   onSelectObject: (selectedObjectType: SelectedObjectType, selectedObjectId: string) => void;
   onAddRack: (locationId: string) => void;
@@ -128,7 +120,7 @@ export function LocationBranch({
                 count={subLocationBranch.count}
                 emptyLabel="No items"
                 isActive={isSelected(selection, 'folder', subLocationBranch.subLocation.id)}
-                isOpen={isSubLocationOpen(subLocationBranch.key)}
+                isOpen={isBranchOpen(subLocationBranch.key)}
                 key={subLocationBranch.subLocation.id}
                 label={subLocationBranch.subLocation.name}
                 onDropNavigatorItem={(payload) =>
@@ -144,6 +136,8 @@ export function LocationBranch({
               >
                 <NavigatorItemList
                   items={subLocationBranch.items}
+                  isBranchOpen={isBranchOpen}
+                  onToggle={onToggle}
                   selection={selection}
                   onEditDevice={onEditDevice}
                   onCloneDevice={onCloneDevice}
@@ -156,6 +150,8 @@ export function LocationBranch({
 
             <NavigatorItemList
               items={branch.items}
+              isBranchOpen={isBranchOpen}
+              onToggle={onToggle}
               selection={selection}
               onEditDevice={onEditDevice}
               onCloneDevice={onCloneDevice}
@@ -238,130 +234,6 @@ export function FolderBranch({
   );
 }
 
-export function NavigatorItemList({
-  items,
-  selection,
-  onEditDevice,
-  onCloneDevice,
-  onEditTerminalBlock,
-  onExportDeviceTemplate,
-  onSelectObject,
-}: {
-  items: NavigatorTreeItem[];
-  selection: SelectionState;
-  onEditDevice: (deviceId: string) => void;
-  onCloneDevice: (deviceId: string) => void;
-  onEditTerminalBlock: (deviceId: string) => void;
-  onExportDeviceTemplate: (deviceId: string) => void;
-  onSelectObject: (selectedObjectType: SelectedObjectType, selectedObjectId: string) => void;
-}) {
-  return (
-    <>
-      {items.map((item) => (
-        <NavigatorItem
-          active={isSelected(selection, item.type, item.id)}
-          item={item}
-          key={`${item.type}-${item.id}`}
-          onEditDevice={onEditDevice}
-          onCloneDevice={onCloneDevice}
-          onEditTerminalBlock={onEditTerminalBlock}
-          onExportDeviceTemplate={onExportDeviceTemplate}
-          onSelect={() => onSelectObject(item.type, item.id)}
-        />
-      ))}
-    </>
-  );
-}
-
-export function NavigatorItem({
-  active,
-  item,
-  onEditDevice,
-  onCloneDevice,
-  onEditTerminalBlock,
-  onExportDeviceTemplate,
-  onSelect,
-}: {
-  active: boolean;
-  item: NavigatorTreeItem;
-  onEditDevice: (deviceId: string) => void;
-  onCloneDevice: (deviceId: string) => void;
-  onEditTerminalBlock: (deviceId: string) => void;
-  onExportDeviceTemplate: (deviceId: string) => void;
-  onSelect: () => void;
-}) {
-  const button = (
-    <SidebarMenuSubItem>
-      <SidebarMenuSubButton
-        className="device-tree-draggable"
-        data-canvas-draggable="true"
-        draggable
-        isActive={active}
-        title={item.type === 'device' ? getDeviceTreeTitle(item.device) : 'Drag to organize this rack'}
-        onClick={onSelect}
-        onDragEnd={clearDeviceDragData}
-        onDragStart={(event) =>
-          item.type === 'device'
-            ? writeDeviceDragData(event, item.id)
-            : writeNavigatorDragData(event, { type: 'rack', id: item.id })
-        }
-      >
-        {item.type === 'rack' ? (
-          <Server className="h-3.5 w-3.5 text-studio-muted" />
-        ) : item.device.kind === 'terminal_block' ? (
-          <Cable className="h-3.5 w-3.5 text-studio-muted" />
-        ) : (
-          <HardDrive className="h-3.5 w-3.5 text-studio-muted" />
-        )}
-        <span className="min-w-0 flex-1 truncate">{item.label}</span>
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[0.66rem] font-semibold text-studio-muted">
-          {item.type === 'rack'
-            ? 'Rack'
-            : item.device.kind === 'terminal_block'
-              ? 'TB'
-              : item.device.kind === 'frame'
-                ? 'Frame'
-                : item.device.equipmentType === 'frame_card'
-                  ? 'Card'
-                  : 'Device'}
-        </span>
-        <span className="text-[0.68rem] text-studio-muted">{item.meta}</span>
-      </SidebarMenuSubButton>
-    </SidebarMenuSubItem>
-  );
-
-  if (item.type === 'device') {
-    return (
-      <ActionContextMenu
-        actions={[
-          item.device.kind === 'terminal_block'
-            ? { label: 'Edit TB', onSelect: () => onEditTerminalBlock(item.id) }
-            : {
-                label: item.device.kind === 'frame' ? 'Edit Frame' : 'Edit Device',
-                onSelect: () => onEditDevice(item.id),
-              },
-          ...(item.device.kind === 'device'
-            ? [
-                {
-                  label: 'Clone and Edit',
-                  onSelect: () => onCloneDevice(item.id),
-                },
-                {
-                  label: 'Export Device Template',
-                  onSelect: () => onExportDeviceTemplate(item.id),
-                },
-              ]
-            : []),
-        ]}
-      >
-        {button}
-      </ActionContextMenu>
-    );
-  }
-
-  return button;
-}
-
 function DropTargetButton({
   children,
   isActive,
@@ -431,19 +303,4 @@ function useNavigatorDropTarget(onDropNavigatorItem?: (payload: NavigatorDragPay
   }
 
   return { onDragOver: handleDragOver, onDrop: handleDrop };
-}
-
-export function ActionContextMenu({ actions, children }: { actions: ContextAction[]; children: ReactNode }) {
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent>
-        {actions.map((action) => (
-          <ContextMenuItem key={action.label} onSelect={action.onSelect}>
-            {action.label}
-          </ContextMenuItem>
-        ))}
-      </ContextMenuContent>
-    </ContextMenu>
-  );
 }

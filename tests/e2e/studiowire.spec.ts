@@ -20,7 +20,21 @@ test.afterEach(async ({ page }) => {
 test('boots empty and loads the sample project', async ({ page }) => {
   await expect(page.getByText('Untitled Project')).toBeVisible();
   await loadSample(page);
-  await expectProject(page, 'Demo Studio');
+  await expectProject(page, 'StudioWire Engineering Demo');
+  await page.getByRole('button', { name: 'Open frame Main Frame', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Slots 3–4: Audio Card' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Slots 6–9: Wide Card' })).toBeVisible();
+  const project = await exportProject(page);
+  expect(project.portGroups.find((group: any) => group.deviceId === 'acceptance-card')).toMatchObject({
+    count: 8,
+    connectorCount: 1,
+  });
+  expect(project.portGroups.find((group: any) => group.deviceId === 'acceptance-gpio')).toMatchObject({
+    count: 15,
+    direction: 'mixed',
+  });
+  expect(project.settings.cableTypes.some((type: any) => type.name === 'Percon VK7')).toBe(true);
+  expect(project.views).toHaveLength(2);
 });
 
 test('completes the v0.2 project lifecycle and preserves exported data after import', async ({ page }) => {
@@ -74,7 +88,7 @@ test('imports current files and rejects older versions without replacing the ope
   page,
 }) => {
   await importProject(page, currentSamplePath);
-  await expectProject(page, 'Demo Studio');
+  await expectProject(page, 'StudioWire Engineering Demo');
   const unsupported = JSON.parse(readFileSync(currentSamplePath, 'utf8'));
   unsupported.schemaVersion = '0.2.9.10';
   await page.locator('input[aria-label="Import Project JSON"]').setInputFiles({
@@ -83,14 +97,14 @@ test('imports current files and rejects older versions without replacing the ope
     buffer: Buffer.from(JSON.stringify(unsupported)),
   });
   await expect(page.getByRole('alert')).toContainText('Unsupported schemaVersion');
-  await expectProject(page, 'Demo Studio');
+  await expectProject(page, 'StudioWire Engineering Demo');
 });
 
 test('rejects malformed import without losing the open project', async ({ page }) => {
   await loadSample(page);
   await importProject(page, invalidSamplePath);
   await expect(page.getByRole('alert')).toContainText('status');
-  await expectProject(page, 'Demo Studio');
+  await expectProject(page, 'StudioWire Engineering Demo');
 });
 
 test('edits settings and connector compatibility data', async ({ page }) => {
@@ -102,15 +116,15 @@ test('edits settings and connector compatibility data', async ({ page }) => {
 
 test('creates a device through Add Device defaults and port-group edits', async ({ page }) => {
   await loadSample(page);
-  await locationButton(page, 'Machine Room').click({ button: 'right' });
+  await locationButton(page, 'Engineering Room').click({ button: 'right' });
   await page.getByText('Add Device').click();
 
   await expect(page.getByRole('heading', { name: 'Add Device' })).toBeVisible();
   await page.getByRole('tab', { name: 'I/O' }).click();
   await expect(page.getByText('SDI IN')).toBeVisible();
   await expect(page.getByText('SDI OUT')).toBeVisible();
-  await expect(page.getByText('V-009 -> V-012')).toBeVisible();
-  await expect(page.getByText('V-013 -> V-016')).toBeVisible();
+  await expect(page.getByText('V-003 -> V-006')).toBeVisible();
+  await expect(page.getByText('V-007 -> V-010')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Create Device' })).toBeDisabled();
 
   await page.getByRole('tab', { name: 'General' }).click();
@@ -120,13 +134,13 @@ test('creates a device through Add Device defaults and port-group edits', async 
   await page.getByRole('tab', { name: 'I/O' }).click();
   await expect(page.getByText('AUDIO IN')).toBeVisible();
   await expect(page.getByText('AUDIO OUT')).toBeVisible();
-  await expect(page.getByText('A-001 -> A-004')).toBeVisible();
-  await expect(page.getByText('A-005 -> A-008')).toBeVisible();
+  await expect(page.getByText('A-009 -> A-012')).toBeVisible();
+  await expect(page.getByText('A-013 -> A-016')).toBeVisible();
 
   await page.getByRole('button', { name: 'Add I/O Interface' }).click();
-  await expect(page.getByText('A-009 -> A-009')).toBeVisible();
+  await expect(page.getByText('A-017 -> A-017')).toBeVisible();
   await page.getByLabel('Remove PORTS').click();
-  await expect(page.getByText('A-009 -> A-009')).not.toBeVisible();
+  await expect(page.getByText('A-017 -> A-017')).not.toBeVisible();
 
   await page.getByRole('button', { name: 'Create Device' }).click();
   await expect(page.getByRole('button', { name: /E2E Detailed Source/ })).toBeVisible();
@@ -141,44 +155,46 @@ test('creates a device through Add Device defaults and port-group edits', async 
     expect.objectContaining({
       name: 'AUDIO IN',
       connectorTypeId: 'connector-xlr',
-      firstCableNumber: 1,
-      lastCableNumber: 4,
+      firstCableNumber: 9,
+      lastCableNumber: 12,
       createPlannedCables: true,
     }),
     expect.objectContaining({
       name: 'AUDIO OUT',
       connectorTypeId: 'connector-xlr',
-      firstCableNumber: 5,
-      lastCableNumber: 8,
+      firstCableNumber: 13,
+      lastCableNumber: 16,
       createPlannedCables: true,
     }),
   ]);
   expect(exported.ports.filter((port: any) => port.deviceId === device.id)).toHaveLength(8);
-  expect(exported.cables.filter((cable: any) => cable.prefix === 'A')).toHaveLength(8);
+  expect(exported.cables.filter((cable: any) => cable.prefix === 'A')).toHaveLength(16);
 });
 
 test('exercises rack multi-view drag and navigator collapse/context menu workflows', async ({ page }) => {
   await loadSample(page);
-  await page.getByLabel('Collapse Machine Room').click();
-  await expect(rackTreeButton(page, 'MCR Rack A')).not.toBeVisible();
-  await page.getByLabel('Expand Machine Room').click();
-  await expect(rackTreeButton(page, 'MCR Rack A')).toBeVisible();
+  await page.getByLabel('Collapse Engineering Room').click();
+  await expect(rackTreeButton(page, 'Engineering Rack')).not.toBeVisible();
+  await page.getByLabel('Expand Engineering Room').click();
+  await expect(rackTreeButton(page, 'Engineering Rack')).toBeVisible();
 
-  await createRack(page, 'Machine Room', 'E2E Rack B');
-  await rackTreeButton(page, 'MCR Rack A').click();
+  await createRack(page, 'Engineering Room', 'E2E Rack B');
+  await rackTreeButton(page, 'Engineering Rack').click();
   await page.getByLabel('Add rack to canvas').click();
-  await page.getByRole('option', { name: 'Machine Room / E2E Rack B' }).click();
+  await page.getByRole('option', { name: 'Engineering Room / E2E Rack B' }).click();
 
-  const sourceRack = page.locator('.rack-canvas-card', { hasText: 'MCR Rack A' });
+  const sourceRack = page.locator('.rack-canvas-card', { hasText: 'Engineering Rack' });
   const targetRack = page.locator('.rack-canvas-card', { hasText: 'E2E Rack B' });
 
-  await expect(sourceRack.locator('.rack-device-block', { hasText: 'Router 1' })).toBeVisible();
+  await expect(sourceRack.locator('.rack-device-block', { hasText: 'SDI Source' })).toBeVisible();
   await expect(targetRack).toBeVisible();
   await page.evaluate(() => {
     const rackCards = Array.from(document.querySelectorAll<HTMLElement>('.rack-canvas-card'));
-    const sourceCard = rackCards.find((card) => card.textContent?.includes('MCR Rack A'));
+    const sourceCard = rackCards.find((card) => card.textContent?.includes('Engineering Rack'));
     const targetCard = rackCards.find((card) => card.textContent?.includes('E2E Rack B'));
-    const sourceBlock = sourceCard?.querySelector<HTMLElement>('.rack-device-block');
+    const sourceBlock = Array.from(
+      sourceCard?.querySelectorAll<HTMLElement>('.rack-device-block') ?? [],
+    ).find((block) => block.textContent?.includes('SDI Source'));
     const targetStack = targetCard?.querySelector<HTMLElement>('.rack-stack');
 
     if (!sourceBlock || !targetStack) {
@@ -199,10 +215,10 @@ test('exercises rack multi-view drag and navigator collapse/context menu workflo
     targetStack.dispatchEvent(new DragEvent('drop', dragOptions));
     sourceBlock.dispatchEvent(new DragEvent('dragend', dragOptions));
   });
-  await expect(targetRack.locator('.rack-device-block', { hasText: 'Router 1' })).toBeVisible();
+  await expect(targetRack.locator('.rack-device-block', { hasText: 'SDI Source' })).toBeVisible();
 
   const exported = await exportProject(page);
-  const movedDevice = exported.devices.find((device: any) => device.name === 'Router 1');
+  const movedDevice = exported.devices.find((device: any) => device.name === 'SDI Source');
   const targetRackData = exported.racks.find((rack: any) => rack.name === 'E2E Rack B');
 
   expect(movedDevice.rackId).toBe(targetRackData.id);
@@ -211,12 +227,12 @@ test('exercises rack multi-view drag and navigator collapse/context menu workflo
 
 test('deletes a device and removes reconnection candidates', async ({ page }) => {
   await loadSample(page);
-  await page.getByText('Multiviewer 1').click();
+  await page.getByRole('button', { name: /^SDI Monitor Device/ }).click();
   await page.getByRole('button', { name: 'Delete Device' }).click();
   await confirmDeviceDeletion(page);
-  await page.getByText('Router 1').click();
-  await page.getByLabel('Connect OUT-001').click();
-  await page.getByLabel('Search ports').fill('MV1');
+  await page.getByRole('button', { name: /^SDI Source Device/ }).click();
+  await page.getByLabel('Connect SDI OUT-001').click();
+  await page.getByLabel('Search ports').fill('SDI Monitor');
   await expect(page.getByText('No matching ports.')).toBeVisible();
 });
 
@@ -224,9 +240,9 @@ test('exports and re-imports JSON', async ({ page }) => {
   await loadSample(page);
   const exported = await exportProject(page);
 
-  expect(exported.schemaVersion).toBe('0.2.10.3');
+  expect(exported.schemaVersion).toBe('0.2.10.4');
   await importProject(page, exported.path);
-  await expectProject(page, 'Demo Studio');
+  await expectProject(page, 'StudioWire Engineering Demo');
 });
 
 test('handles storage failure and preserves rejected stored data', async ({ browser }) => {

@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import type { ProjectView } from '../../domain/types';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ViewCanvasSelection } from './viewEditorTypes';
 
 const contextHarness = vi.hoisted(() => ({ current: null as any }));

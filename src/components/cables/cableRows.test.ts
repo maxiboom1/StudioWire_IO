@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { connectPorts } from '../../domain/connections';
 import { createPlannedCableForPort } from '../../domain/plannedCables';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ProjectRoot } from '../../domain/types';
 import { projectReducer, type ProjectState } from '../../state/projectReducer';
 import { buildCableTableRows } from './cableRows';

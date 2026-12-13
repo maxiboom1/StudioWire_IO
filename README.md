@@ -2,7 +2,7 @@
 
 StudioWire IO is a local broadcast engineering project editor. Structured project data describes equipment, ports, connections and cable numbering; technical views present that data.
 
-This repository contains the v0.2.10.3 React, TypeScript, Vite, Tailwind CSS and shadcn/ui app. It runs entirely in the browser with localStorage autosave and JSON import/export. The application and current project schema are both `0.2.10.3`.
+This repository contains the v0.2.10.5 React, TypeScript, Vite, Tailwind CSS and shadcn/ui app. It runs entirely in the browser with localStorage autosave and JSON import/export. The application and current project schema are both `0.2.10.5`.
 
 ## Agent Instructions
 
@@ -21,7 +21,7 @@ The local editor supports:
 - Persistent A3/A4 Views with live equipment/rack placements, manual port/range-anchored lines, Text, Areas, I/O Ranges, orthogonal route/Flex editing and transient 50-entry canvas undo/redo.
 - Current-format JSON import/export and local autosave. Unsupported or corrupt active autosaves remain untouched, with autosave blocked until explicit user replacement; original readable contents can be downloaded.
 
-View lines are presentation data; drawing a line does not establish an engineering connection. Current exports use project schema `0.2.10.3`. Device templates use the independent current-only `0.4.0` format. Older project/template formats are rejected with a clear version error; there is no migration or legacy-key recovery path.
+View lines are presentation data; drawing a line does not establish an engineering connection. Current exports use project schema `0.2.10.5`. Device templates use the independent current-only `0.4.0` format. Older project/template formats are rejected with a clear version error; there is no migration or legacy-key recovery path.
 
 The engineering model intentionally stops at connector channels. It contains no pin wiring, electrical suitability rules, numbered harness trunks, rear modules or backplane connections. Frames show card names in their slot workspace, while cards retain their individual device diagrams. Generic frame families match exactly and are not wildcards.
 
@@ -58,6 +58,19 @@ The available development, stabilization and release checks are described in [Va
 - [Roadmap and version boundaries](docs/planning/ROADMAP.md).
 
 ## Version Changelog
+
+### v0.2.10.5
+
+- Fixed recovery-mode header overflow by separating recovery/export controls from the logo, and made the recovery dialog compact with a correctly sized acknowledgement checkbox.
+- Added atomic frame-card swaps when both exchanged starting-slot spans fit safely; moved frame headers inside the enclosure above slot numbers.
+- Enlarged and rotated shared D-sub connector icons on the device border and removed their visible connector captions.
+- Frames now expand as folder-like navigator branches containing their installed cards, without duplicate flat entries. Refreshed Load Sample to demonstrate unequal-span swaps.
+
+### v0.2.10.4
+
+- Replaced shared multi-channel connector points with the configured connector icons and centered I/O channel-range labels; removed repeated body labels and branch ordinal clutter while retaining individual numbered cables and drawing anchors.
+- Added frame type/name headers, proportional multi-slot card boxes and validated drag-and-drop moves with complete-span occupancy checks, cancellation and stale-source protection. Invalid drops never swap or displace cards.
+- Load Sample now opens the bundled current engineering example, including multi-channel audio, mixed GPIO, physical cable types and two-/four-slot cards. Future development iterations must keep the bundled example current.
 
 ### v0.2.10.3
 

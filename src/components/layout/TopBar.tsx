@@ -105,34 +105,37 @@ export function TopBar({
         />
       </div>
 
-      <nav className="app-section-tabs" aria-label="Primary workspace sections">
-        <button
-          className="app-section-tab"
-          data-active={activeView === 'workspace'}
-          data-ui="app-section-tab"
-          onClick={showWorkspace}
-          type="button"
-        >
-          Workspace
-        </button>
-        <button
-          className="app-section-tab"
-          data-active={activeView === 'cables'}
-          data-ui="app-section-tab"
-          onClick={() => onViewChange('cables')}
-          type="button"
-        >
-          Cables
-        </button>
-      </nav>
-
-      <div className="app-logo-zone">
-        <StoredProjectRecovery />
-        {persistenceState === 'failed' ? (
-          <button className="app-export-now" type="button" onClick={exportProjectJson}>
-            Export JSON
+      <div className="app-topbar-middle">
+        <nav className="app-section-tabs" aria-label="Primary workspace sections">
+          <button
+            className="app-section-tab"
+            data-active={activeView === 'workspace'}
+            data-ui="app-section-tab"
+            onClick={showWorkspace}
+            type="button"
+          >
+            Workspace
           </button>
-        ) : null}
+          <button
+            className="app-section-tab"
+            data-active={activeView === 'cables'}
+            data-ui="app-section-tab"
+            onClick={() => onViewChange('cables')}
+            type="button"
+          >
+            Cables
+          </button>
+        </nav>
+        <div className="app-topbar-actions" aria-label="Project recovery and export">
+          <StoredProjectRecovery />
+          {persistenceState === 'failed' ? (
+            <button className="app-export-now" type="button" onClick={exportProjectJson}>
+              Export JSON
+            </button>
+          ) : null}
+        </div>
+      </div>
+      <div className="app-logo-zone">
         <img alt="StudioWire IO logo" className="app-topbar-logo" src={logoUrl} />
       </div>
     </header>

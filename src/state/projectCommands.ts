@@ -75,6 +75,7 @@ export function createProjectCommands(dependencies: ProjectCommandDependencies):
     updateFrameType: (id, name) => dispatch({ type: 'UPDATE_FRAME_TYPE', payload: { id, name } }),
     deleteFrameType: (id) => dispatch({ type: 'DELETE_FRAME_TYPE', payload: { id } }),
     assignFrameCard: (input) => dispatch({ type: 'ASSIGN_FRAME_CARD', payload: input }),
+    swapFrameCards: (input) => dispatch({ type: 'SWAP_FRAME_CARDS', payload: input }),
     unassignFrameCard: (cardId) => dispatch({ type: 'UNASSIGN_FRAME_CARD', payload: { cardId } }),
     deleteFrame: (id) => dispatch({ type: 'DELETE_FRAME', payload: { id } }),
     createNewProject: () => dispatch({ type: 'NEW_PROJECT' }),

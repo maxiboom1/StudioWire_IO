@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function toggleCollapsedKey(current: ReadonlySet<string>, key: string): Set<string> {
   const next = new Set(current);
@@ -16,8 +16,9 @@ export function isTreeKeyOpen(collapsedKeys: ReadonlySet<string>, key: string): 
   return !collapsedKeys.has(key);
 }
 
-export function useCollapsedTree() {
+export function useCollapsedTree(resetKey?: string) {
   const [collapsedKeys, setCollapsedKeys] = useState<Set<string>>(() => new Set());
+  useEffect(() => setCollapsedKeys(new Set()), [resetKey]);
 
   function toggle(key: string) {
     setCollapsedKeys((current) => toggleCollapsedKey(current, key));

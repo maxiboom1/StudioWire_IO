@@ -5,6 +5,7 @@ import { ConnectorIcon } from '../common/ConnectorIcon';
 import { CrosspointPicker } from '../connections/CrosspointPicker';
 import { buildDevicePresentationModel, type DevicePortPresentation } from './devicePresentationModel';
 import { GroupedConnectorFanout } from './GroupedConnectorFanout';
+import { GroupedConnectorBodyLabels } from './GroupedConnectorBodyLabels';
 import { DEVICE_DIAGRAM_FANOUT_WIDTH_PX } from '../../domain/viewGeometry';
 
 export interface DeviceDiagramViewLineAnchors {
@@ -52,7 +53,7 @@ export function DeviceDiagram({
       style={diagramStyle}
     >
       <div className="device-line-column device-line-column-left" aria-label="Input cable rows">
-        <GroupedConnectorFanout rows={model.rows} side="left" />
+        <GroupedConnectorFanout groups={model.connectorGroups.left} rowCount={model.rowCount} side="left" />
         <div className="device-line-header-spacer" />
         {rowIndexes.map((index) => (
           <CableLineRow
@@ -65,6 +66,8 @@ export function DeviceDiagram({
         ))}
       </div>
       <div className="device-body">
+        <GroupedConnectorBodyLabels groups={model.connectorGroups.left} side="left" />
+        <GroupedConnectorBodyLabels groups={model.connectorGroups.right} side="right" />
         <div
           className={`device-body-header${onHeaderPointerDown ? ' is-draggable' : ''}`}
           onPointerDown={onHeaderPointerDown}
@@ -80,7 +83,7 @@ export function DeviceDiagram({
         ))}
       </div>
       <div className="device-line-column device-line-column-right" aria-label="Output cable rows">
-        <GroupedConnectorFanout rows={model.rows} side="right" />
+        <GroupedConnectorFanout groups={model.connectorGroups.right} rowCount={model.rowCount} side="right" />
         <div className="device-line-header-spacer" />
         {rowIndexes.map((index) => (
           <CableLineRow
@@ -105,7 +108,7 @@ function DevicePortLabel({
   row: DevicePortPresentation | undefined;
   side: 'input' | 'output';
 }) {
-  if (!row) {
+  if (!row || row.physicalConnector) {
     return <span className={`device-port-label device-port-label-${side}`} />;
   }
 
@@ -120,15 +123,7 @@ function DevicePortLabel({
 }
 
 function DevicePortAnchor({ row }: { row: DevicePortPresentation }) {
-  if (row.physicalConnector)
-    return (
-      <span
-        className="multi-channel-ordinal"
-        title={`${row.physicalConnector.label} / Channel ${row.port.channelIndex}`}
-      >
-        {row.port.channelIndex}
-      </span>
-    );
+  if (row.physicalConnector) return null;
   return (
     <ConnectorIcon className="device-port-anchor" color={row.accentColor} decorative iconKey={row.iconKey} />
   );

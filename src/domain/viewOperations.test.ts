@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { deleteNormalDeviceFromProject } from './deviceDeletion';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import type { ProjectRoot, ProjectView, ViewLine, ViewPlacement } from './types';
 import {
   addProjectView,

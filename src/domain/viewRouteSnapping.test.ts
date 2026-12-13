@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import type { ProjectView, ViewLine } from './types';
 import { getViewLayoutMetrics, snapViewLayoutPosition } from './viewLayoutGrid';
 import { makeLineRouteManual, moveLineSegment } from './viewRouteEditing';

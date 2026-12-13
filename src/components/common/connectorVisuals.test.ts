@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import { getPortGroupColor, getPortGroupConnectorIconKey, resolveConnectorIconKey } from './connectorVisuals';
 
 describe('connector visuals', () => {

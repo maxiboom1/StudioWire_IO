@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import { buildConnectionCandidates, groupConnectionCandidates } from './connectionCandidates';
 
 describe('connection candidate builders', () => {

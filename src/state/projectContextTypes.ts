@@ -90,6 +90,7 @@ export interface ProjectCommands {
   updateFrameType: (id: string, name: string) => void;
   deleteFrameType: (id: string) => void;
   assignFrameCard: (input: { cardId: string; frameId: string; startSlot: number }) => void;
+  swapFrameCards: (input: { frameId: string; sourceCardId: string; targetCardId: string }) => void;
   unassignFrameCard: (cardId: string) => void;
   deleteFrame: (id: string) => void;
   createNewProject: () => void;

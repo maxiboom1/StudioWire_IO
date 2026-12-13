@@ -47,6 +47,6 @@ describe('project file transfer orchestration', () => {
       downloadProject: (project) => exported.push(project.project.name),
     });
 
-    expect(exported).toEqual(['Demo Studio']);
+    expect(exported).toEqual(['StudioWire Engineering Demo']);
   });
 });

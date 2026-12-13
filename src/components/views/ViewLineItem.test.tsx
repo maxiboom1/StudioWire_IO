@@ -3,7 +3,7 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ProjectView, ViewLine } from '../../domain/types';
 import type { ViewEditorController } from './useViewEditorController';
 import { ViewLineItem } from './ViewLineItem';

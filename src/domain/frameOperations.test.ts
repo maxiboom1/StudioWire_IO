@@ -18,7 +18,7 @@ import {
 import { createDeviceInProject } from '../state/projectDeviceCommands';
 import { createProjectView, createViewPlacement } from './viewOperations';
 import { resolveViewLineEndpoint } from './viewLineEndpoints';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { connectPorts } from './connections';
 import { validateRackPlacement } from './rackPlacement';
 import { projectReducer } from '../state/projectReducer';

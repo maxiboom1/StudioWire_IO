@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_VIEW_LINE_STYLE } from '../domain/viewLineStyles';
-import { sampleProject } from '../domain/sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import type { ProjectRoot } from '../domain/types';
 import { createProjectCommands, type ProjectDispatch } from './projectCommands';
 import type { ProjectAction } from './projectTypes';

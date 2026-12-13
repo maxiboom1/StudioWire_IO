@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getOrderedDevicePortColumns } from './devicePortLayout';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import type { Device, ProjectRoot, ProjectView, ViewPortRangeAnnotation } from './types';
 import { addViewAnnotation, removeViewPlacement } from './viewOperations';
 import {

@@ -1,13 +1,13 @@
 {
-  "schemaVersion": "0.2.10.3",
+  "schemaVersion": "0.2.10.5",
   "project": {
-    "id": "project-demo-studio",
-    "name": "Demo Studio",
+    "id": "engineering-demo",
+    "name": "StudioWire Engineering Demo",
     "customer": "Example Broadcast",
-    "revision": "0.1",
+    "revision": "1",
     "status": "draft",
-    "createdAt": "2026-05-06T00:00:00.000Z",
-    "updatedAt": "2026-05-06T00:00:00.000Z",
+    "createdAt": "2026-12-11T10:00:00.000Z",
+    "updatedAt": "2026-12-11T10:00:00.000Z",
     "createdBy": "StudioWire IO",
     "updatedBy": "StudioWire IO"
   },
@@ -54,6 +54,84 @@
         "name": "AV",
         "defaultCablePrefix": "AV",
         "color": "#2563EB"
+      }
+    ],
+    "cableTypes": [
+      {
+        "id": "cable-type-general-category-video",
+        "categoryId": "category-video",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-audio",
+        "categoryId": "category-audio",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-network",
+        "categoryId": "category-network",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-reference",
+        "categoryId": "category-reference",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-rf",
+        "categoryId": "category-rf",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-control",
+        "categoryId": "category-control",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "cable-type-general-category-av",
+        "categoryId": "category-av",
+        "name": "General",
+        "isGeneral": true
+      },
+      {
+        "id": "sample-video-cable",
+        "categoryId": "category-video",
+        "name": "Percon VK7",
+        "isGeneral": false
+      },
+      {
+        "id": "acceptance-audio-cable",
+        "name": "Shielded audio pair",
+        "categoryId": "category-audio",
+        "isGeneral": false
+      }
+    ],
+    "frameTypes": [
+      {
+        "id": "frame-type-1",
+        "name": "openGear"
+      },
+      {
+        "id": "frame-type-2",
+        "name": "LYNX"
+      },
+      {
+        "id": "frame-type-3",
+        "name": "Evertz"
+      },
+      {
+        "id": "frame-type-4",
+        "name": "Generic"
+      },
+      {
+        "id": "frame-type-5",
+        "name": "Calrec modular I/O"
       }
     ],
     "connectorTypes": [
@@ -175,6 +253,13 @@
         "iconKey": "generic",
         "mode": "single",
         "channelCount": 1
+      },
+      {
+        "id": "connector-d15-15",
+        "name": "D15 \u2014 15 channels",
+        "iconKey": "generic",
+        "mode": "multi",
+        "channelCount": 15
       }
     ],
     "categoryConnectorAssignments": [
@@ -277,6 +362,11 @@
         "id": "assignment-av-dvi",
         "categoryId": "category-av",
         "connectorTypeId": "connector-dvi"
+      },
+      {
+        "id": "assignment-d15-control",
+        "connectorTypeId": "connector-d15-15",
+        "categoryId": "category-control"
       }
     ],
     "connectorCompatibilityGroups": [
@@ -306,6 +396,16 @@
         "id": "member-audio-rca",
         "groupId": "group-audio-analog",
         "connectorTypeId": "connector-rca"
+      },
+      {
+        "id": "sample-video-bnc-group",
+        "groupId": "group-video-sdi-coax",
+        "connectorTypeId": "connector-bnc"
+      },
+      {
+        "id": "sample-video-micro-bnc-group",
+        "groupId": "group-video-sdi-coax",
+        "connectorTypeId": "connector-micro-bnc"
       }
     ],
     "cablePrefixes": [
@@ -352,473 +452,1871 @@
     "labelRules": {
       "cableNumberFormat": "PREFIX-001",
       "cableNumberPadding": 3
-    },
-    "frameTypes": [
-      {
-        "id": "frame-type-1",
-        "name": "openGear"
-      },
-      {
-        "id": "frame-type-2",
-        "name": "LYNX"
-      },
-      {
-        "id": "frame-type-3",
-        "name": "Evertz"
-      },
-      {
-        "id": "frame-type-4",
-        "name": "Generic"
-      },
-      {
-        "id": "frame-type-5",
-        "name": "Calrec modular I/O"
-      }
-    ],
-    "cableTypes": [
-      {
-        "id": "cable-type-general-category-video",
-        "categoryId": "category-video",
-        "name": "General",
-        "isGeneral": true
-      },
-      {
-        "id": "cable-type-general-category-audio",
-        "categoryId": "category-audio",
-        "name": "General",
-        "isGeneral": true
-      },
-      {
-        "id": "cable-type-general-category-network",
-        "categoryId": "category-network",
-        "name": "General",
-        "isGeneral": true
-      },
-      {
-        "id": "cable-type-general-category-reference",
-        "categoryId": "category-reference",
-        "name": "General",
-        "isGeneral": true
-      },
-      {
-        "id": "cable-type-general-category-rf",
-        "categoryId": "category-rf",
-        "name": "General",
-        "isGeneral": true
-      },
-      {
-        "id": "cable-type-general-category-control",
-        "categoryId": "category-control",
-        "name": "General",
-        "isGeneral": true
-      },
-      {
-        "id": "cable-type-general-category-av",
-        "categoryId": "category-av",
-        "name": "General",
-        "isGeneral": true
-      }
-    ]
+    }
   },
   "locations": [
     {
-      "id": "location-control-room",
-      "name": "Control Room",
-      "description": "Primary production control room."
-    },
-    {
-      "id": "location-machine-room",
-      "name": "Machine Room",
-      "description": "Central equipment rack area."
+      "id": "engineering-room",
+      "name": "Engineering Room",
+      "description": ""
     }
   ],
   "subLocations": [],
   "racks": [
     {
-      "id": "rack-mcr-a",
-      "locationId": "location-machine-room",
+      "id": "engineering-rack",
+      "locationId": "engineering-room",
       "subLocationId": null,
-      "name": "MCR Rack A",
-      "heightRu": 42,
+      "name": "Engineering Rack",
+      "heightRu": 48,
       "numberingDirection": "bottom_to_top"
     }
   ],
-  "views": [],
+  "views": [
+    {
+      "id": "acceptance-view",
+      "name": "Audio breakout drawing",
+      "description": "",
+      "pageSize": "a3",
+      "orientation": "landscape",
+      "placements": [
+        {
+          "id": "frame-placement",
+          "sourceType": "device",
+          "sourceId": "acceptance-frame",
+          "xMm": 15,
+          "yMm": 15,
+          "scale": 1,
+          "labelOverride": null
+        },
+        {
+          "id": "card-placement",
+          "sourceType": "device",
+          "sourceId": "acceptance-card",
+          "xMm": 15,
+          "yMm": 60,
+          "scale": 1,
+          "labelOverride": null
+        },
+        {
+          "id": "destination-placement",
+          "sourceType": "device",
+          "sourceId": "acceptance-destination",
+          "xMm": 205,
+          "yMm": 60,
+          "scale": 1,
+          "labelOverride": null
+        }
+      ],
+      "lines": [
+        {
+          "id": "sample-audio-line",
+          "from": {
+            "kind": "port",
+            "placementId": "card-placement",
+            "portId": "port-group-acceptance-card-audio-out-1-port-0001"
+          },
+          "to": {
+            "kind": "port",
+            "placementId": "destination-placement",
+            "portId": "port-group-acceptance-destination-audio-in-1-port-0001"
+          },
+          "label": "Audio channel 1",
+          "waypoints": [],
+          "color": "red",
+          "width": "medium",
+          "labelOrientation": "horizontal",
+          "labelPosition": 0.5
+        }
+      ],
+      "annotations": []
+    },
+    {
+      "id": "sample-gpio-view",
+      "name": "GPIO and video drawing",
+      "description": "",
+      "pageSize": "a3",
+      "orientation": "landscape",
+      "placements": [
+        {
+          "id": "gpio-placement",
+          "sourceType": "device",
+          "sourceId": "acceptance-gpio",
+          "xMm": 15,
+          "yMm": 25,
+          "scale": 1,
+          "labelOverride": null
+        },
+        {
+          "id": "video-source-placement",
+          "sourceType": "device",
+          "sourceId": "sample-video-source",
+          "xMm": 15,
+          "yMm": 120,
+          "scale": 1,
+          "labelOverride": null
+        },
+        {
+          "id": "video-monitor-placement",
+          "sourceType": "device",
+          "sourceId": "sample-video-monitor",
+          "xMm": 205,
+          "yMm": 120,
+          "scale": 1,
+          "labelOverride": null
+        }
+      ],
+      "lines": [
+        {
+          "id": "sample-video-line",
+          "from": {
+            "kind": "port",
+            "placementId": "video-source-placement",
+            "portId": "port-group-sample-video-source-sdi-out-1-port-0001"
+          },
+          "to": {
+            "kind": "port",
+            "placementId": "video-monitor-placement",
+            "portId": "port-group-sample-video-monitor-sdi-in-1-port-0001"
+          },
+          "label": "SDI / Percon VK7",
+          "waypoints": [],
+          "color": "blue",
+          "width": "medium",
+          "labelOrientation": "horizontal",
+          "labelPosition": 0.5
+        }
+      ],
+      "annotations": []
+    }
+  ],
   "devices": [
     {
-      "id": "device-router-1",
-      "kind": "device",
-      "name": "Router 1",
-      "code": "RTR1",
-      "manufacturer": "Example Systems",
-      "model": "XR-16",
-      "categoryId": "category-video",
-      "locationId": "location-machine-room",
+      "id": "acceptance-frame",
+      "name": "Main Frame",
+      "kind": "frame",
+      "equipmentType": "standalone",
+      "frameTypeId": "frame-type-1",
+      "slotCount": 10,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
+      "code": "acceptance-frame",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-audio",
+      "locationId": "engineering-room",
       "subLocationId": null,
-      "role": "Video router",
-      "labelPrefix": "RTR1",
+      "role": "",
+      "labelPrefix": "Main Frame",
       "mountType": "rack",
-      "rackId": "rack-mcr-a",
+      "rackId": "engineering-rack",
       "rackSizeRu": 2,
-      "rackBottomRu": 20,
+      "rackBottomRu": 1,
       "status": "planned",
       "notes": "",
-      "createdAt": "2026-05-06T00:00:00.000Z",
-      "updatedAt": "2026-05-06T00:00:00.000Z",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
+      "id": "acceptance-card",
+      "name": "Audio Card",
+      "kind": "device",
+      "equipmentType": "frame_card",
+      "frameTypeId": "frame-type-1",
+      "slotCount": null,
+      "slotSpan": 2,
+      "frameId": "acceptance-frame",
+      "frameStartSlot": 3,
+      "code": "acceptance-card",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-audio",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "role": "",
+      "labelPrefix": "Audio Card",
+      "mountType": "frame",
+      "rackId": null,
+      "rackSizeRu": null,
+      "rackBottomRu": null,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
+      "id": "sample-invalid-tb",
+      "name": "Invalid TB",
+      "kind": "terminal_block",
       "equipmentType": "standalone",
       "frameTypeId": null,
       "slotCount": null,
       "slotSpan": 1,
       "frameId": null,
-      "frameStartSlot": null
+      "frameStartSlot": null,
+      "code": "Forbidden TB metadata",
+      "categoryId": "category-video",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "labelPrefix": "Main Frame",
+      "mountType": "rack",
+      "rackId": "engineering-rack",
+      "rackSizeRu": 1,
+      "rackBottomRu": 40,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
     },
     {
-      "id": "device-multiviewer-1",
+      "id": "acceptance-wide-card",
+      "name": "Wide Card",
       "kind": "device",
-      "name": "Multiviewer 1",
-      "code": "MV1",
-      "manufacturer": "Example Vision",
-      "model": "MV-4",
-      "categoryId": "category-video",
-      "locationId": "location-control-room",
+      "equipmentType": "frame_card",
+      "frameTypeId": "frame-type-1",
+      "slotCount": null,
+      "slotSpan": 4,
+      "frameId": "acceptance-frame",
+      "frameStartSlot": 6,
+      "code": "acceptance-wide-card",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-audio",
+      "locationId": "engineering-room",
       "subLocationId": null,
-      "role": "Monitoring",
-      "labelPrefix": "MV1",
+      "role": "",
+      "labelPrefix": "Wide Card",
+      "mountType": "frame",
+      "rackId": null,
+      "rackSizeRu": null,
+      "rackBottomRu": null,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
+      "id": "sample-video-source",
+      "name": "SDI Source",
+      "kind": "device",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
+      "code": "sample-video-source",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-video",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "role": "",
+      "labelPrefix": "SDI Source",
+      "mountType": "rack",
+      "rackId": "engineering-rack",
+      "rackSizeRu": 1,
+      "rackBottomRu": 20,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
+      "id": "sample-video-monitor",
+      "name": "SDI Monitor",
+      "kind": "device",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
+      "code": "sample-video-monitor",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-video",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "role": "",
+      "labelPrefix": "SDI Monitor",
       "mountType": "non_rack",
       "rackId": null,
       "rackSizeRu": null,
       "rackBottomRu": null,
       "status": "planned",
       "notes": "",
-      "createdAt": "2026-05-06T00:00:00.000Z",
-      "updatedAt": "2026-05-06T00:00:00.000Z",
-      "equipmentType": "standalone",
-      "frameTypeId": null,
-      "slotCount": null,
-      "slotSpan": 1,
-      "frameId": null,
-      "frameStartSlot": null
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
     },
     {
-      "id": "device-tb-strict-import",
-      "name": "TB Strict Import",
-      "kind": "terminal_block",
-      "code": "TB",
-      "manufacturer": "Legacy",
-      "model": "Legacy Model",
-      "categoryId": "category-video",
-      "locationId": "location-machine-room",
-      "subLocationId": null,
-      "role": "Legacy Role",
-      "labelPrefix": "TB",
-      "mountType": "rack",
-      "rackId": "rack-mcr-a",
-      "rackSizeRu": 1,
-      "rackBottomRu": 1,
-      "status": "planned",
-      "notes": "",
-      "createdAt": "2026-05-06T00:00:00.000Z",
-      "updatedAt": "2026-05-06T00:00:00.000Z",
+      "id": "acceptance-destination",
+      "name": "Audio Destination",
+      "kind": "device",
       "equipmentType": "standalone",
       "frameTypeId": null,
       "slotCount": null,
       "slotSpan": 1,
       "frameId": null,
-      "frameStartSlot": null
+      "frameStartSlot": null,
+      "code": "acceptance-destination",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-audio",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "role": "",
+      "labelPrefix": "Audio Destination",
+      "mountType": "non_rack",
+      "rackId": null,
+      "rackSizeRu": null,
+      "rackBottomRu": null,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
+      "id": "acceptance-gpio",
+      "name": "GPIO Device",
+      "kind": "device",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
+      "code": "acceptance-gpio",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-audio",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "role": "",
+      "labelPrefix": "GPIO Device",
+      "mountType": "non_rack",
+      "rackId": null,
+      "rackSizeRu": null,
+      "rackBottomRu": null,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
     }
   ],
   "portGroups": [
     {
-      "id": "port-group-router-outputs",
-      "deviceId": "device-router-1",
-      "name": "OUT",
+      "id": "port-group-acceptance-frame-eth-1",
+      "deviceId": "acceptance-frame",
+      "name": "ETH",
+      "direction": "bidirectional",
+      "categoryId": "category-network",
+      "connectorTypeId": "connector-rj45",
+      "count": 1,
+      "connectorCount": 1,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "N",
+      "firstCableNumber": 1,
+      "lastCableNumber": 1,
+      "numberingRangeId": "range-n-1-1-portgroup-port-group-acceptance-frame-eth-1",
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-acceptance-frame-ref-2",
+      "deviceId": "acceptance-frame",
+      "name": "REF",
+      "direction": "input",
+      "categoryId": "category-reference",
+      "connectorTypeId": "connector-bnc",
+      "count": 1,
+      "connectorCount": 1,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "R",
+      "firstCableNumber": 1,
+      "lastCableNumber": 1,
+      "numberingRangeId": "range-r-1-1-portgroup-port-group-acceptance-frame-ref-2",
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-acceptance-card-audio-out-1",
+      "deviceId": "acceptance-card",
+      "name": "AUDIO OUT",
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "count": 8,
+      "connectorCount": 1,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "A",
+      "firstCableNumber": 1,
+      "lastCableNumber": 8,
+      "numberingRangeId": "range-a-1-8-portgroup-port-group-acceptance-card-audio-out-1",
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-acceptance-wide-card-eth-1",
+      "deviceId": "acceptance-wide-card",
+      "name": "ETH",
+      "direction": "bidirectional",
+      "categoryId": "category-network",
+      "connectorTypeId": "connector-rj45",
+      "count": 1,
+      "connectorCount": 1,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "N",
+      "firstCableNumber": 2,
+      "lastCableNumber": 2,
+      "numberingRangeId": "range-n-2-2-portgroup-port-group-acceptance-wide-card-eth-1",
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-sample-video-source-sdi-out-1",
+      "deviceId": "sample-video-source",
+      "name": "SDI OUT",
       "direction": "output",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
-      "count": 4,
+      "count": 2,
+      "connectorCount": 2,
       "portLabelPattern": "{I/O NAME}-{000}",
-      "cablePrefix": "V",
-      "firstCableNumber": 1,
-      "lastCableNumber": 4,
-      "numberingRangeId": "range-v-router-outputs",
-      "createPlannedCables": true,
-      "locked": false,
-      "colorOverride": null,
       "devicePortLabelPattern": null,
       "devicePortLabelMode": "pattern",
-      "connectorCount": 4
+      "cablePrefix": "V",
+      "firstCableNumber": 1,
+      "lastCableNumber": 2,
+      "numberingRangeId": "range-v-1-2-portgroup-port-group-sample-video-source-sdi-out-1",
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
     },
     {
-      "id": "port-group-multiviewer-inputs",
-      "deviceId": "device-multiviewer-1",
-      "name": "IN",
+      "id": "port-group-sample-video-monitor-sdi-in-1",
+      "deviceId": "sample-video-monitor",
+      "name": "SDI IN",
       "direction": "input",
       "categoryId": "category-video",
-      "connectorTypeId": "connector-bnc",
-      "count": 4,
+      "connectorTypeId": "connector-micro-bnc",
+      "count": 2,
+      "connectorCount": 2,
       "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
       "cablePrefix": "V",
       "firstCableNumber": null,
       "lastCableNumber": null,
       "numberingRangeId": null,
       "createPlannedCables": false,
-      "locked": false,
-      "colorOverride": null,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1",
+      "deviceId": "acceptance-destination",
+      "name": "AUDIO IN",
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "count": 8,
+      "connectorCount": 8,
+      "portLabelPattern": "{I/O NAME}-{000}",
       "devicePortLabelPattern": null,
       "devicePortLabelMode": "pattern",
-      "connectorCount": 4
+      "cablePrefix": "A",
+      "firstCableNumber": null,
+      "lastCableNumber": null,
+      "numberingRangeId": null,
+      "createPlannedCables": false,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1",
+      "deviceId": "acceptance-gpio",
+      "name": "GPIO",
+      "direction": "mixed",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "count": 15,
+      "connectorCount": 1,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "C",
+      "firstCableNumber": 1,
+      "lastCableNumber": 15,
+      "numberingRangeId": "range-c-1-15-portgroup-port-group-acceptance-gpio-gpio-1",
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
     }
   ],
   "ports": [
     {
-      "id": "port-group-router-outputs-port-0001",
-      "deviceId": "device-router-1",
-      "portGroupId": "port-group-router-outputs",
+      "id": "port-group-acceptance-frame-eth-1-port-0001",
+      "deviceId": "acceptance-frame",
+      "portGroupId": "port-group-acceptance-frame-eth-1",
       "index": 1,
-      "name": "OUT 1",
-      "label": "OUT-001",
-      "direction": "output",
-      "categoryId": "category-video",
-      "connectorTypeId": "connector-bnc",
-      "plannedCableId": "cable-v-0001",
-      "notes": "",
-      "devicePortLabelOverride": null,
       "connectorIndex": 1,
-      "channelIndex": 1
-    },
-    {
-      "id": "port-group-router-outputs-port-0002",
-      "deviceId": "device-router-1",
-      "portGroupId": "port-group-router-outputs",
-      "index": 2,
-      "name": "OUT 2",
-      "label": "OUT-002",
-      "direction": "output",
-      "categoryId": "category-video",
-      "connectorTypeId": "connector-bnc",
-      "plannedCableId": "cable-v-0002",
-      "notes": "",
+      "channelIndex": 1,
+      "name": "ETH 1",
+      "label": "ETH-001",
       "devicePortLabelOverride": null,
-      "connectorIndex": 2,
-      "channelIndex": 1
+      "direction": "bidirectional",
+      "categoryId": "category-network",
+      "connectorTypeId": "connector-rj45",
+      "plannedCableId": "cable-n-001",
+      "notes": ""
     },
     {
-      "id": "port-group-router-outputs-port-0003",
-      "deviceId": "device-router-1",
-      "portGroupId": "port-group-router-outputs",
-      "index": 3,
-      "name": "OUT 3",
-      "label": "OUT-003",
-      "direction": "output",
-      "categoryId": "category-video",
-      "connectorTypeId": "connector-bnc",
-      "plannedCableId": "cable-v-0003",
-      "notes": "",
-      "devicePortLabelOverride": null,
-      "connectorIndex": 3,
-      "channelIndex": 1
-    },
-    {
-      "id": "port-group-router-outputs-port-0004",
-      "deviceId": "device-router-1",
-      "portGroupId": "port-group-router-outputs",
-      "index": 4,
-      "name": "OUT 4",
-      "label": "OUT-004",
-      "direction": "output",
-      "categoryId": "category-video",
-      "connectorTypeId": "connector-bnc",
-      "plannedCableId": "cable-v-0004",
-      "notes": "",
-      "devicePortLabelOverride": null,
-      "connectorIndex": 4,
-      "channelIndex": 1
-    },
-    {
-      "id": "port-group-multiviewer-inputs-port-0001",
-      "deviceId": "device-multiviewer-1",
-      "portGroupId": "port-group-multiviewer-inputs",
+      "id": "port-group-acceptance-frame-ref-2-port-0001",
+      "deviceId": "acceptance-frame",
+      "portGroupId": "port-group-acceptance-frame-ref-2",
       "index": 1,
-      "name": "IN 1",
-      "label": "IN-001",
-      "direction": "input",
-      "categoryId": "category-video",
-      "connectorTypeId": "connector-bnc",
-      "plannedCableId": null,
-      "notes": "",
-      "devicePortLabelOverride": null,
       "connectorIndex": 1,
-      "channelIndex": 1
+      "channelIndex": 1,
+      "name": "REF 1",
+      "label": "REF-001",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-reference",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "cable-r-001",
+      "notes": ""
     },
     {
-      "id": "port-group-multiviewer-inputs-port-0002",
-      "deviceId": "device-multiviewer-1",
-      "portGroupId": "port-group-multiviewer-inputs",
+      "id": "port-group-acceptance-card-audio-out-1-port-0001",
+      "deviceId": "acceptance-card",
+      "portGroupId": "port-group-acceptance-card-audio-out-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "AUDIO OUT 1",
+      "label": "AUDIO OUT-001",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "plannedCableId": "cable-a-001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-card-audio-out-1-port-0002",
+      "deviceId": "acceptance-card",
+      "portGroupId": "port-group-acceptance-card-audio-out-1",
       "index": 2,
-      "name": "IN 2",
-      "label": "IN-002",
-      "direction": "input",
-      "categoryId": "category-video",
-      "connectorTypeId": "connector-bnc",
-      "plannedCableId": null,
-      "notes": "",
+      "connectorIndex": 1,
+      "channelIndex": 2,
+      "name": "AUDIO OUT 2",
+      "label": "AUDIO OUT-002",
       "devicePortLabelOverride": null,
-      "connectorIndex": 2,
-      "channelIndex": 1
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "plannedCableId": "cable-a-002",
+      "notes": ""
     },
     {
-      "id": "port-group-multiviewer-inputs-port-0003",
-      "deviceId": "device-multiviewer-1",
-      "portGroupId": "port-group-multiviewer-inputs",
+      "id": "port-group-acceptance-card-audio-out-1-port-0003",
+      "deviceId": "acceptance-card",
+      "portGroupId": "port-group-acceptance-card-audio-out-1",
       "index": 3,
-      "name": "IN 3",
-      "label": "IN-003",
-      "direction": "input",
-      "categoryId": "category-video",
-      "connectorTypeId": "connector-bnc",
-      "plannedCableId": null,
-      "notes": "",
+      "connectorIndex": 1,
+      "channelIndex": 3,
+      "name": "AUDIO OUT 3",
+      "label": "AUDIO OUT-003",
       "devicePortLabelOverride": null,
-      "connectorIndex": 3,
-      "channelIndex": 1
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "plannedCableId": "cable-a-003",
+      "notes": ""
     },
     {
-      "id": "port-group-multiviewer-inputs-port-0004",
-      "deviceId": "device-multiviewer-1",
-      "portGroupId": "port-group-multiviewer-inputs",
+      "id": "port-group-acceptance-card-audio-out-1-port-0004",
+      "deviceId": "acceptance-card",
+      "portGroupId": "port-group-acceptance-card-audio-out-1",
       "index": 4,
-      "name": "IN 4",
-      "label": "IN-004",
-      "direction": "input",
+      "connectorIndex": 1,
+      "channelIndex": 4,
+      "name": "AUDIO OUT 4",
+      "label": "AUDIO OUT-004",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "plannedCableId": "cable-a-004",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-card-audio-out-1-port-0005",
+      "deviceId": "acceptance-card",
+      "portGroupId": "port-group-acceptance-card-audio-out-1",
+      "index": 5,
+      "connectorIndex": 1,
+      "channelIndex": 5,
+      "name": "AUDIO OUT 5",
+      "label": "AUDIO OUT-005",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "plannedCableId": "cable-a-005",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-card-audio-out-1-port-0006",
+      "deviceId": "acceptance-card",
+      "portGroupId": "port-group-acceptance-card-audio-out-1",
+      "index": 6,
+      "connectorIndex": 1,
+      "channelIndex": 6,
+      "name": "AUDIO OUT 6",
+      "label": "AUDIO OUT-006",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "plannedCableId": "cable-a-006",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-card-audio-out-1-port-0007",
+      "deviceId": "acceptance-card",
+      "portGroupId": "port-group-acceptance-card-audio-out-1",
+      "index": 7,
+      "connectorIndex": 1,
+      "channelIndex": 7,
+      "name": "AUDIO OUT 7",
+      "label": "AUDIO OUT-007",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "plannedCableId": "cable-a-007",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-card-audio-out-1-port-0008",
+      "deviceId": "acceptance-card",
+      "portGroupId": "port-group-acceptance-card-audio-out-1",
+      "index": 8,
+      "connectorIndex": 1,
+      "channelIndex": 8,
+      "name": "AUDIO OUT 8",
+      "label": "AUDIO OUT-008",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-db25",
+      "plannedCableId": "cable-a-008",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-wide-card-eth-1-port-0001",
+      "deviceId": "acceptance-wide-card",
+      "portGroupId": "port-group-acceptance-wide-card-eth-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "ETH 1",
+      "label": "ETH-001",
+      "devicePortLabelOverride": null,
+      "direction": "bidirectional",
+      "categoryId": "category-network",
+      "connectorTypeId": "connector-rj45",
+      "plannedCableId": "cable-n-002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-video-source-sdi-out-1-port-0001",
+      "deviceId": "sample-video-source",
+      "portGroupId": "port-group-sample-video-source-sdi-out-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "SDI OUT 1",
+      "label": "SDI OUT-001",
+      "devicePortLabelOverride": null,
+      "direction": "output",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
-      "plannedCableId": null,
-      "notes": "",
+      "plannedCableId": "cable-v-001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-video-source-sdi-out-1-port-0002",
+      "deviceId": "sample-video-source",
+      "portGroupId": "port-group-sample-video-source-sdi-out-1",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "SDI OUT 2",
+      "label": "SDI OUT-002",
       "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "cable-v-002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-video-monitor-sdi-in-1-port-0001",
+      "deviceId": "sample-video-monitor",
+      "portGroupId": "port-group-sample-video-monitor-sdi-in-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "SDI IN 1",
+      "label": "SDI IN-001",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-micro-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-video-monitor-sdi-in-1-port-0002",
+      "deviceId": "sample-video-monitor",
+      "portGroupId": "port-group-sample-video-monitor-sdi-in-1",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "SDI IN 2",
+      "label": "SDI IN-002",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-micro-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1-port-0001",
+      "deviceId": "acceptance-destination",
+      "portGroupId": "port-group-acceptance-destination-audio-in-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "AUDIO IN 1",
+      "label": "AUDIO IN-001",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1-port-0002",
+      "deviceId": "acceptance-destination",
+      "portGroupId": "port-group-acceptance-destination-audio-in-1",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "AUDIO IN 2",
+      "label": "AUDIO IN-002",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1-port-0003",
+      "deviceId": "acceptance-destination",
+      "portGroupId": "port-group-acceptance-destination-audio-in-1",
+      "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
+      "name": "AUDIO IN 3",
+      "label": "AUDIO IN-003",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1-port-0004",
+      "deviceId": "acceptance-destination",
+      "portGroupId": "port-group-acceptance-destination-audio-in-1",
+      "index": 4,
       "connectorIndex": 4,
-      "channelIndex": 1
+      "channelIndex": 1,
+      "name": "AUDIO IN 4",
+      "label": "AUDIO IN-004",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1-port-0005",
+      "deviceId": "acceptance-destination",
+      "portGroupId": "port-group-acceptance-destination-audio-in-1",
+      "index": 5,
+      "connectorIndex": 5,
+      "channelIndex": 1,
+      "name": "AUDIO IN 5",
+      "label": "AUDIO IN-005",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1-port-0006",
+      "deviceId": "acceptance-destination",
+      "portGroupId": "port-group-acceptance-destination-audio-in-1",
+      "index": 6,
+      "connectorIndex": 6,
+      "channelIndex": 1,
+      "name": "AUDIO IN 6",
+      "label": "AUDIO IN-006",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1-port-0007",
+      "deviceId": "acceptance-destination",
+      "portGroupId": "port-group-acceptance-destination-audio-in-1",
+      "index": 7,
+      "connectorIndex": 7,
+      "channelIndex": 1,
+      "name": "AUDIO IN 7",
+      "label": "AUDIO IN-007",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-destination-audio-in-1-port-0008",
+      "deviceId": "acceptance-destination",
+      "portGroupId": "port-group-acceptance-destination-audio-in-1",
+      "index": 8,
+      "connectorIndex": 8,
+      "channelIndex": 1,
+      "name": "AUDIO IN 8",
+      "label": "AUDIO IN-008",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-audio",
+      "connectorTypeId": "connector-xlr",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0001",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "GPIO 1",
+      "label": "GPIO-001",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0002",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 2,
+      "connectorIndex": 1,
+      "channelIndex": 2,
+      "name": "GPIO 2",
+      "label": "GPIO-002",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0003",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 3,
+      "connectorIndex": 1,
+      "channelIndex": 3,
+      "name": "GPIO 3",
+      "label": "GPIO-003",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-003",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0004",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 4,
+      "connectorIndex": 1,
+      "channelIndex": 4,
+      "name": "GPIO 4",
+      "label": "GPIO-004",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-004",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0005",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 5,
+      "connectorIndex": 1,
+      "channelIndex": 5,
+      "name": "GPIO 5",
+      "label": "GPIO-005",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-005",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0006",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 6,
+      "connectorIndex": 1,
+      "channelIndex": 6,
+      "name": "GPIO 6",
+      "label": "GPIO-006",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-006",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0007",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 7,
+      "connectorIndex": 1,
+      "channelIndex": 7,
+      "name": "GPIO 7",
+      "label": "GPIO-007",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-007",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0008",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 8,
+      "connectorIndex": 1,
+      "channelIndex": 8,
+      "name": "GPIO 8",
+      "label": "GPIO-008",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-008",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0009",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 9,
+      "connectorIndex": 1,
+      "channelIndex": 9,
+      "name": "GPIO 9",
+      "label": "GPIO-009",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-009",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0010",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 10,
+      "connectorIndex": 1,
+      "channelIndex": 10,
+      "name": "GPIO 10",
+      "label": "GPIO-010",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-010",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0011",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 11,
+      "connectorIndex": 1,
+      "channelIndex": 11,
+      "name": "GPIO 11",
+      "label": "GPIO-011",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-011",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0012",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 12,
+      "connectorIndex": 1,
+      "channelIndex": 12,
+      "name": "GPIO 12",
+      "label": "GPIO-012",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-012",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0013",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 13,
+      "connectorIndex": 1,
+      "channelIndex": 13,
+      "name": "GPIO 13",
+      "label": "GPIO-013",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-013",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0014",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 14,
+      "connectorIndex": 1,
+      "channelIndex": 14,
+      "name": "GPIO 14",
+      "label": "GPIO-014",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-014",
+      "notes": ""
+    },
+    {
+      "id": "port-group-acceptance-gpio-gpio-1-port-0015",
+      "deviceId": "acceptance-gpio",
+      "portGroupId": "port-group-acceptance-gpio-gpio-1",
+      "index": 15,
+      "connectorIndex": 1,
+      "channelIndex": 15,
+      "name": "GPIO 15",
+      "label": "GPIO-015",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-control",
+      "connectorTypeId": "connector-d15-15",
+      "plannedCableId": "cable-c-015",
+      "notes": ""
     }
   ],
   "cables": [
     {
-      "id": "cable-v-0001",
-      "number": "V-0001",
-      "prefix": "V",
+      "categoryId": "category-network",
+      "cableTypeId": "cable-type-general-category-network",
+      "id": "cable-n-001",
+      "number": "N-001",
+      "prefix": "N",
       "index": 1,
       "status": "planned",
       "sideAEndpoint": {
         "type": "device_port",
-        "id": "port-group-router-outputs-port-0001",
-        "label": "OUT-001"
+        "id": "port-group-acceptance-frame-eth-1-port-0001",
+        "label": "ETH-001"
       },
       "sideBEndpoint": {
         "type": "unknown",
         "id": null,
         "label": "Unknown"
       },
-      "labelTop": "OUT-001",
-      "labelMiddle": "V-0001",
+      "labelTop": "ETH-001",
+      "labelMiddle": "N-001",
       "labelBottom": "",
-      "notes": "",
-      "categoryId": "category-video",
-      "cableTypeId": "cable-type-general-category-video"
+      "notes": ""
     },
     {
-      "id": "cable-v-0002",
-      "number": "V-0002",
+      "categoryId": "category-reference",
+      "cableTypeId": "cable-type-general-category-reference",
+      "id": "cable-r-001",
+      "number": "R-001",
+      "prefix": "R",
+      "index": 1,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-frame-ref-2-port-0001",
+        "label": "REF-001"
+      },
+      "labelTop": "",
+      "labelMiddle": "R-001",
+      "labelBottom": "REF-001",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-audio",
+      "cableTypeId": "acceptance-audio-cable",
+      "id": "cable-a-001",
+      "number": "A-001",
+      "prefix": "A",
+      "index": 1,
+      "status": "connected",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-card-audio-out-1-port-0001",
+        "label": "AUDIO OUT-001"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-destination-audio-in-1-port-0001",
+        "label": "AUDIO IN-001"
+      },
+      "labelTop": "AUDIO OUT-001",
+      "labelMiddle": "A-001",
+      "labelBottom": "AUDIO IN-001",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-audio",
+      "cableTypeId": "cable-type-general-category-audio",
+      "id": "cable-a-002",
+      "number": "A-002",
+      "prefix": "A",
+      "index": 2,
+      "status": "connected",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-card-audio-out-1-port-0002",
+        "label": "AUDIO OUT-002"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-destination-audio-in-1-port-0002",
+        "label": "AUDIO IN-002"
+      },
+      "labelTop": "AUDIO OUT-002",
+      "labelMiddle": "A-002",
+      "labelBottom": "AUDIO IN-002",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-audio",
+      "cableTypeId": "cable-type-general-category-audio",
+      "id": "cable-a-003",
+      "number": "A-003",
+      "prefix": "A",
+      "index": 3,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-card-audio-out-1-port-0003",
+        "label": "AUDIO OUT-003"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "AUDIO OUT-003",
+      "labelMiddle": "A-003",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-audio",
+      "cableTypeId": "cable-type-general-category-audio",
+      "id": "cable-a-004",
+      "number": "A-004",
+      "prefix": "A",
+      "index": 4,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-card-audio-out-1-port-0004",
+        "label": "AUDIO OUT-004"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "AUDIO OUT-004",
+      "labelMiddle": "A-004",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-audio",
+      "cableTypeId": "cable-type-general-category-audio",
+      "id": "cable-a-005",
+      "number": "A-005",
+      "prefix": "A",
+      "index": 5,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-card-audio-out-1-port-0005",
+        "label": "AUDIO OUT-005"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "AUDIO OUT-005",
+      "labelMiddle": "A-005",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-audio",
+      "cableTypeId": "cable-type-general-category-audio",
+      "id": "cable-a-006",
+      "number": "A-006",
+      "prefix": "A",
+      "index": 6,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-card-audio-out-1-port-0006",
+        "label": "AUDIO OUT-006"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "AUDIO OUT-006",
+      "labelMiddle": "A-006",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-audio",
+      "cableTypeId": "cable-type-general-category-audio",
+      "id": "cable-a-007",
+      "number": "A-007",
+      "prefix": "A",
+      "index": 7,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-card-audio-out-1-port-0007",
+        "label": "AUDIO OUT-007"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "AUDIO OUT-007",
+      "labelMiddle": "A-007",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-audio",
+      "cableTypeId": "cable-type-general-category-audio",
+      "id": "cable-a-008",
+      "number": "A-008",
+      "prefix": "A",
+      "index": 8,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-card-audio-out-1-port-0008",
+        "label": "AUDIO OUT-008"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "AUDIO OUT-008",
+      "labelMiddle": "A-008",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-network",
+      "cableTypeId": "cable-type-general-category-network",
+      "id": "cable-n-002",
+      "number": "N-002",
+      "prefix": "N",
+      "index": 2,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-wide-card-eth-1-port-0001",
+        "label": "ETH-001"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "ETH-001",
+      "labelMiddle": "N-002",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "sample-video-cable",
+      "id": "cable-v-001",
+      "number": "V-001",
+      "prefix": "V",
+      "index": 1,
+      "status": "connected",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-sample-video-source-sdi-out-1-port-0001",
+        "label": "SDI OUT-001"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-sample-video-monitor-sdi-in-1-port-0001",
+        "label": "SDI IN-001"
+      },
+      "labelTop": "SDI OUT-001",
+      "labelMiddle": "V-001",
+      "labelBottom": "SDI IN-001",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "cable-v-002",
+      "number": "V-002",
       "prefix": "V",
       "index": 2,
       "status": "planned",
       "sideAEndpoint": {
         "type": "device_port",
-        "id": "port-group-router-outputs-port-0002",
-        "label": "OUT-002"
+        "id": "port-group-sample-video-source-sdi-out-1-port-0002",
+        "label": "SDI OUT-002"
       },
       "sideBEndpoint": {
         "type": "unknown",
         "id": null,
         "label": "Unknown"
       },
-      "labelTop": "OUT-002",
-      "labelMiddle": "V-0002",
+      "labelTop": "SDI OUT-002",
+      "labelMiddle": "V-002",
       "labelBottom": "",
-      "notes": "",
-      "categoryId": "category-video",
-      "cableTypeId": "cable-type-general-category-video"
+      "notes": ""
     },
     {
-      "id": "cable-v-0003",
-      "number": "V-0003",
-      "prefix": "V",
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-001",
+      "number": "C-001",
+      "prefix": "C",
+      "index": 1,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0001",
+        "label": "GPIO-001"
+      },
+      "labelTop": "",
+      "labelMiddle": "C-001",
+      "labelBottom": "GPIO-001",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-002",
+      "number": "C-002",
+      "prefix": "C",
+      "index": 2,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0002",
+        "label": "GPIO-002"
+      },
+      "labelTop": "",
+      "labelMiddle": "C-002",
+      "labelBottom": "GPIO-002",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-003",
+      "number": "C-003",
+      "prefix": "C",
       "index": 3,
       "status": "planned",
       "sideAEndpoint": {
-        "type": "device_port",
-        "id": "port-group-router-outputs-port-0003",
-        "label": "OUT-003"
-      },
-      "sideBEndpoint": {
         "type": "unknown",
         "id": null,
         "label": "Unknown"
       },
-      "labelTop": "OUT-003",
-      "labelMiddle": "V-0003",
-      "labelBottom": "",
-      "notes": "",
-      "categoryId": "category-video",
-      "cableTypeId": "cable-type-general-category-video"
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0003",
+        "label": "GPIO-003"
+      },
+      "labelTop": "",
+      "labelMiddle": "C-003",
+      "labelBottom": "GPIO-003",
+      "notes": ""
     },
     {
-      "id": "cable-v-0004",
-      "number": "V-0004",
-      "prefix": "V",
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-004",
+      "number": "C-004",
+      "prefix": "C",
       "index": 4,
       "status": "planned",
       "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
         "type": "device_port",
-        "id": "port-group-router-outputs-port-0004",
-        "label": "OUT-004"
+        "id": "port-group-acceptance-gpio-gpio-1-port-0004",
+        "label": "GPIO-004"
+      },
+      "labelTop": "",
+      "labelMiddle": "C-004",
+      "labelBottom": "GPIO-004",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-005",
+      "number": "C-005",
+      "prefix": "C",
+      "index": 5,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0005",
+        "label": "GPIO-005"
+      },
+      "labelTop": "",
+      "labelMiddle": "C-005",
+      "labelBottom": "GPIO-005",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-006",
+      "number": "C-006",
+      "prefix": "C",
+      "index": 6,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0006",
+        "label": "GPIO-006"
+      },
+      "labelTop": "",
+      "labelMiddle": "C-006",
+      "labelBottom": "GPIO-006",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-007",
+      "number": "C-007",
+      "prefix": "C",
+      "index": 7,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0007",
+        "label": "GPIO-007"
+      },
+      "labelTop": "",
+      "labelMiddle": "C-007",
+      "labelBottom": "GPIO-007",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-008",
+      "number": "C-008",
+      "prefix": "C",
+      "index": 8,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0008",
+        "label": "GPIO-008"
+      },
+      "labelTop": "",
+      "labelMiddle": "C-008",
+      "labelBottom": "GPIO-008",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-009",
+      "number": "C-009",
+      "prefix": "C",
+      "index": 9,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0009",
+        "label": "GPIO-009"
       },
       "sideBEndpoint": {
         "type": "unknown",
         "id": null,
         "label": "Unknown"
       },
-      "labelTop": "OUT-004",
-      "labelMiddle": "V-0004",
+      "labelTop": "GPIO-009",
+      "labelMiddle": "C-009",
       "labelBottom": "",
-      "notes": "",
-      "categoryId": "category-video",
-      "cableTypeId": "cable-type-general-category-video"
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-010",
+      "number": "C-010",
+      "prefix": "C",
+      "index": 10,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0010",
+        "label": "GPIO-010"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "GPIO-010",
+      "labelMiddle": "C-010",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-011",
+      "number": "C-011",
+      "prefix": "C",
+      "index": 11,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0011",
+        "label": "GPIO-011"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "GPIO-011",
+      "labelMiddle": "C-011",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-012",
+      "number": "C-012",
+      "prefix": "C",
+      "index": 12,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0012",
+        "label": "GPIO-012"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "GPIO-012",
+      "labelMiddle": "C-012",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-013",
+      "number": "C-013",
+      "prefix": "C",
+      "index": 13,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0013",
+        "label": "GPIO-013"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "GPIO-013",
+      "labelMiddle": "C-013",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-014",
+      "number": "C-014",
+      "prefix": "C",
+      "index": 14,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0014",
+        "label": "GPIO-014"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "GPIO-014",
+      "labelMiddle": "C-014",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-control",
+      "cableTypeId": "cable-type-general-category-control",
+      "id": "cable-c-015",
+      "number": "C-015",
+      "prefix": "C",
+      "index": 15,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-acceptance-gpio-gpio-1-port-0015",
+        "label": "GPIO-015"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "GPIO-015",
+      "labelMiddle": "C-015",
+      "labelBottom": "",
+      "notes": ""
     }
   ],
   "numberingLedgers": [
     {
-      "prefix": "V",
+      "prefix": "N",
+      "nextSuggested": 3,
+      "ranges": [
+        {
+          "id": "range-n-1-1-portgroup-port-group-acceptance-frame-eth-1",
+          "prefix": "N",
+          "from": 1,
+          "to": 1,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-acceptance-frame-eth-1",
+          "reason": "Planned cables for Main Frame ETH",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        },
+        {
+          "id": "range-n-2-2-portgroup-port-group-acceptance-wide-card-eth-1",
+          "prefix": "N",
+          "from": 2,
+          "to": 2,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-acceptance-wide-card-eth-1",
+          "reason": "Planned cables for Wide Card ETH",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "prefix": "R",
+      "nextSuggested": 2,
+      "ranges": [
+        {
+          "id": "range-r-1-1-portgroup-port-group-acceptance-frame-ref-2",
+          "prefix": "R",
+          "from": 1,
+          "to": 1,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-acceptance-frame-ref-2",
+          "reason": "Planned cables for Main Frame REF",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "prefix": "A",
       "nextSuggested": 9,
       "ranges": [
         {
-          "id": "range-v-router-outputs",
-          "prefix": "V",
+          "id": "range-a-1-8-portgroup-port-group-acceptance-card-audio-out-1",
+          "prefix": "A",
           "from": 1,
-          "to": 4,
+          "to": 8,
           "status": "allocated",
           "ownerType": "portGroup",
-          "ownerId": "port-group-router-outputs",
-          "reason": "Planned router output cables",
-          "createdAt": "2026-05-06T00:00:00.000Z"
-        },
+          "ownerId": "port-group-acceptance-card-audio-out-1",
+          "reason": "Planned cables for Audio Card AUDIO OUT",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "prefix": "V",
+      "nextSuggested": 3,
+      "ranges": [
         {
-          "id": "range-v-reserved-gap-0005-0008",
+          "id": "range-v-1-2-portgroup-port-group-sample-video-source-sdi-out-1",
           "prefix": "V",
-          "from": 5,
-          "to": 8,
-          "status": "reserved_gap",
-          "ownerType": "project",
-          "ownerId": "project-demo-studio",
-          "reason": "Reserved for future router expansion",
-          "createdAt": "2026-05-06T00:00:00.000Z"
+          "from": 1,
+          "to": 2,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-sample-video-source-sdi-out-1",
+          "reason": "Planned cables for SDI Source SDI OUT",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "prefix": "C",
+      "nextSuggested": 16,
+      "ranges": [
+        {
+          "id": "range-c-1-15-portgroup-port-group-acceptance-gpio-gpio-1",
+          "prefix": "C",
+          "from": 1,
+          "to": 15,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-acceptance-gpio-gpio-1",
+          "reason": "Planned cables for GPIO Device GPIO",
+          "createdAt": "2026-12-11T10:00:00.000Z"
         }
       ]
     }
@@ -826,8 +2324,8 @@
   "validationIssues": [],
   "changeLog": [
     {
-      "id": "change-project-demo-studio-created",
-      "timestamp": "2026-05-06T00:00:00.000Z",
+      "id": "change-engineering-demo-created",
+      "timestamp": "2026-12-11T10:00:00.000Z",
       "message": "Project created",
       "author": "StudioWire IO"
     }

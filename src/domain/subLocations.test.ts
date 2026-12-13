@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { getSubLocationOptions, normalizeSubLocationForLocation } from './subLocations';
 
 describe('sub-location helpers', () => {

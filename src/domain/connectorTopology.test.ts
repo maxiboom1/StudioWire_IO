@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDeviceInProject } from '../state/projectDeviceCommands';
 import { createInitialDeviceDraft, updatePortGroupDrafts } from '../components/devices/addDeviceDraft';
 import { createClonedAddDeviceDraft } from '../components/devices/addDeviceCloneDraft';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { getNextSuggestedForPrefix } from './cableNumbers';
 import { getOrderedDevicePortColumns } from './devicePortLayout';
 import { connectPorts, disconnectPort } from './connections';

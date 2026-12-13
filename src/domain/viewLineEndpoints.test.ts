@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getOrderedDevicePortColumns } from './devicePortLayout';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import type { ProjectRoot, ProjectView } from './types';
 import { getCoveredViewPortIds, resolveViewLineEndpoint } from './viewLineEndpoints';
 

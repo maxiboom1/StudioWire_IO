@@ -4,7 +4,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ProjectView, ViewLine } from '../../domain/types';
 import { makeLineRouteManual, moveLineSegment } from '../../domain/viewRouteEditing';
 import { getRenderedLineRoute, getViewLineSegments } from '../../domain/viewRouting';

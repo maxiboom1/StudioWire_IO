@@ -1,6 +1,6 @@
 # StudioWire IO v0.2 Acceptance
 
-This document defines repeatable acceptance for the maintained local v0.2 release line, including the View presentation model and current `0.2.10.3` engineering-model additions. Project engineering data is the source of truth; View records are project-owned presentation data, while generated document packages remain future v0.3.0.0 scope.
+This document defines repeatable acceptance for the maintained local v0.2 release line, including the View presentation model and current `0.2.10.5` engineering-model additions. Project engineering data is the source of truth; View records are project-owned presentation data, while generated document packages remain future v0.3.0.0 scope.
 
 ## Scope Statement
 
@@ -24,7 +24,7 @@ v0.2 is complete around:
 - Accessible keyboard-first canvas operation, safe pointer cancellation/stale-gesture rejection, and populated page-format confirmation with exact target-page overflow counts and coordinate preservation.
 - Validated frame family/slot assignment, multi-slot occupancy, identity-preserving moves/unassignment, frame-owned I/O and a names-only slot workspace.
 
-Current `0.2.10.3` preserves View orthogonal routing, snapping/Flex editing, endpoint reconnection, source-safe geometry, three-digit cable numbering and View-only history. The model stops at connector channels; pins, electrical verification, numbered harness trunks, rear modules/backplanes, multi-channel TBs, frame templates/cloning, printing/export, backend storage and collaboration remain outside this phase.
+Current `0.2.10.5` preserves View orthogonal routing, snapping/Flex editing, endpoint reconnection, source-safe geometry, three-digit cable numbering and View-only history. The model stops at connector channels; pins, electrical verification, numbered harness trunks, rear modules/backplanes, multi-channel TBs, frame templates/cloning, printing/export, backend storage and collaboration remain outside this phase.
 
 This document is an acceptance contract and coverage map, not a fresh test-run report. See the implementation/test report under `docs/Working with agent/Closing func gaps on V0.2` for observed results and remaining manual checks.
 

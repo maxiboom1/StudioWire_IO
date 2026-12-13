@@ -4,7 +4,7 @@ import schema from '../../schema/studiowire.project.schema.json';
 import { connectPorts } from './connections';
 import { createEmptyProject } from './projectFactory';
 import { importProjectJsonText, importProjectValue } from './projectImport';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import {
   CABLE_STATUS_VALUES,
   CONNECTOR_ICON_KEY_VALUES,
@@ -41,16 +41,19 @@ describe('current project contract', () => {
     if (result.ok) {
       expect(result.project.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
       expect(result.validationIssues.filter((issue) => issue.severity === 'error')).toHaveLength(0);
-      expect(result.project.views).toEqual([
-        expect.objectContaining({
-          id: 'view-signal-overview',
-          placements: expect.arrayContaining([
-            expect.objectContaining({ id: 'view-placement-router-1' }),
-            expect.objectContaining({ id: 'view-placement-multiviewer-1' }),
-          ]),
-          lines: [expect.objectContaining({ id: 'view-line-router-to-multiviewer' })],
-        }),
-      ]);
+      expect(result.project.views).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: 'acceptance-view',
+            placements: expect.arrayContaining([
+              expect.objectContaining({ id: 'frame-placement' }),
+              expect.objectContaining({ id: 'card-placement' }),
+            ]),
+            lines: [expect.objectContaining({ id: 'sample-audio-line' })],
+          }),
+          expect.objectContaining({ id: 'sample-gpio-view' }),
+        ]),
+      );
       const roundTrip = importProjectJsonText(JSON.stringify(result.project));
       expect(roundTrip.ok).toBe(true);
       if (roundTrip.ok) expect(roundTrip.project).toEqual(result.project);

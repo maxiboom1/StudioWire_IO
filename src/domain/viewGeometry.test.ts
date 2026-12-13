@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import type { Device, ViewPlacement } from './types';
 import {
   DEVICE_DIAGRAM_SOURCE_HEADER_HEIGHT_PX,

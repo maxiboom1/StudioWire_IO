@@ -7,6 +7,10 @@ import { getOrderedDevicePortColumns } from '../../domain/devicePortLayout';
 import { getDevicePortLabel } from '../../domain/devicePortLabels';
 import type { Device, Port, PortDirection, ProjectRoot } from '../../domain/types';
 import { getPortGroupColor, getPortGroupConnectorIconKey } from '../common/connectorVisuals';
+import {
+  buildGroupedConnectorPresentations,
+  type GroupedConnectorPresentation,
+} from './groupedConnectorPresentation';
 
 export interface DevicePortPresentation {
   port: Port;
@@ -19,7 +23,7 @@ export interface DevicePortPresentation {
   cableNumbers: string[];
   terminalBlockMarker: Extract<PortConnectionChainPart, { type: 'terminal_block' }> | null;
   remoteLabel: string;
-  physicalConnector: { key: string; label: string } | null;
+  physicalConnector: { key: string; label: string; ioName: string } | null;
 }
 
 export interface DevicePortRowSlot {
@@ -31,6 +35,7 @@ export interface DevicePresentationModel {
   device: Device;
   rows: DevicePortRowSlot[];
   rowCount: number;
+  connectorGroups: { left: GroupedConnectorPresentation[]; right: GroupedConnectorPresentation[] };
 }
 
 export interface TerminalBlockPortPair {
@@ -50,14 +55,16 @@ export function buildDevicePresentationModel(project: ProjectRoot, device: Devic
   const left = columns.left.map((port) => buildPortPresentation(project, device, port, 'left'));
   const right = columns.right.map((port) => buildPortPresentation(project, device, port, 'right'));
   const rowCount = Math.max(left.length, right.length, 1);
+  const rows = Array.from({ length: rowCount }, (_, index) => ({ left: left[index], right: right[index] }));
 
   return {
     device,
     rowCount,
-    rows: Array.from({ length: rowCount }, (_, index) => ({
-      left: left[index],
-      right: right[index],
-    })),
+    rows,
+    connectorGroups: {
+      left: buildGroupedConnectorPresentations(rows, 'left'),
+      right: buildGroupedConnectorPresentations(rows, 'right'),
+    },
   };
 }
 
@@ -102,6 +109,7 @@ function buildPortPresentation(
       'multi'
         ? {
             key: `${port.portGroupId}:${port.connectorIndex}`,
+            ioName: group?.name ?? 'I/O',
             label: `${project.settings.connectorTypes.find((connector) => connector.id === port.connectorTypeId)?.name} #${port.connectorIndex}`,
           }
         : null,

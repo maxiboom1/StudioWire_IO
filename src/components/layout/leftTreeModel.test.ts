@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
+import { createEngineeringSampleProject } from '../../domain/engineeringSampleProject';
 import type { Device, ProjectRoot } from '../../domain/types';
 import {
   buildLeftTreeModel,
   getDeviceTreeMeta,
   getDeviceTreeTitle,
   getLocationKey,
+  getFrameKey,
   getSubLocationKey,
 } from './leftTreeModel';
 import { isTreeKeyOpen, toggleCollapsedKey } from './useCollapsedTree';
@@ -87,6 +89,71 @@ function device(overrides: Partial<Device>): Device {
 }
 
 describe('leftTreeModel', () => {
+  it('nests installed cards under their frame in slot order and counts every engineering item once', () => {
+    const project = createEngineeringSampleProject();
+    project.devices.reverse();
+    const before = structuredClone(project);
+    const location = buildLeftTreeModel(project).locations[0];
+    const frame = location.items.find((item) => item.id === 'acceptance-frame');
+    if (!frame || frame.type !== 'device') throw new Error('Expected frame branch');
+    expect(frame.frameBranch?.key).toBe(getFrameKey(frame.id));
+    expect(frame.frameBranch?.cards.map((item) => item.id)).toEqual([
+      'acceptance-card',
+      'acceptance-wide-card',
+    ]);
+    expect(
+      location.items.some((item) => item.id === 'acceptance-card' || item.id === 'acceptance-wide-card'),
+    ).toBe(false);
+    expect(location.count).toBe(project.devices.length + project.racks.length);
+    expect(project).toEqual(before);
+  });
+
+  it('places a frame and its children in the owning folder without duplicate or empty-branch counts', () => {
+    const project = createEngineeringSampleProject();
+    project.subLocations.push(
+      { id: 'frame-folder', locationId: 'engineering-room', name: 'Frames', description: '' },
+      { id: 'old-card-folder', locationId: 'engineering-room', name: 'Old card folder', description: '' },
+    );
+    project.devices.find((device) => device.id === 'acceptance-frame')!.subLocationId = 'frame-folder';
+    project.devices.find((device) => device.id === 'acceptance-card')!.subLocationId = 'old-card-folder';
+    const location = buildLeftTreeModel(project).locations[0];
+    expect(location.subLocations[0].count).toBe(3);
+    expect(location.subLocations[0].items.map((item) => item.id)).toEqual(['acceptance-frame']);
+    expect(location.subLocations[1].count).toBe(0);
+    expect(location.count).toBe(project.devices.length + project.racks.length);
+    expect(location.items.some((item) => ['acceptance-card', 'acceptance-wide-card'].includes(item.id))).toBe(
+      false,
+    );
+  });
+
+  it('keeps unassigned cards and invalid missing/non-frame parent assignments discoverable flat', () => {
+    const project = createEngineeringSampleProject();
+    const card = project.devices.find((device) => device.id === 'acceptance-card')!;
+    for (const parentId of [null, 'missing-frame', 'acceptance-destination']) {
+      card.frameId = parentId;
+      const location = buildLeftTreeModel(project).locations[0];
+      expect(location.items.some((item) => item.id === card.id)).toBe(true);
+      const frame = location.items.find((item) => item.id === 'acceptance-frame');
+      expect(frame?.type === 'device' && frame.frameBranch?.cards.some((item) => item.id === card.id)).toBe(
+        false,
+      );
+      expect(location.count).toBe(project.devices.length + project.racks.length);
+    }
+  });
+
+  it('breaks equal-slot ordering ties by name then stable ID', () => {
+    const project = createEngineeringSampleProject();
+    const card = project.devices.find((device) => device.id === 'acceptance-card')!;
+    project.devices.push({ ...card, id: 'card-z', name: 'Alpha' }, { ...card, id: 'card-a', name: 'Alpha' });
+    const frame = buildLeftTreeModel(project).locations[0].items.find(
+      (item) => item.id === 'acceptance-frame',
+    );
+    expect(frame?.type === 'device' && frame.frameBranch?.cards.slice(0, 3).map((item) => item.id)).toEqual([
+      'card-a',
+      'card-z',
+      'acceptance-card',
+    ]);
+  });
   it('builds location branches in project order with flat folder/item grouping', () => {
     const model = buildLeftTreeModel(projectFixture());
 

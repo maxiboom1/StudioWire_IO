@@ -4,7 +4,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ProjectContextValue } from '../../state/projectContextTypes';
 import { noopViewCommands } from '../../test/projectContextStubs';
 import { AddLocationModal } from './AddLocationModal';

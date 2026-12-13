@@ -4,7 +4,7 @@ import {
   findProjectItemNameConflict,
   normalizeProjectItemName,
 } from './projectItemNames';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 
 describe('project item names', () => {
   it('normalizes names with trimmed case-insensitive matching', () => {

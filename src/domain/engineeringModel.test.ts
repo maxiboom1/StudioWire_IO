@@ -39,7 +39,7 @@ describe('combined engineering model acceptance', () => {
     const moved = assignFrameCard(project, {
       cardId: 'acceptance-card',
       frameId: 'acceptance-frame',
-      startSlot: 6,
+      startSlot: 1,
     });
     if (!moved.ok) throw new Error(moved.error);
     const unassigned = unassignFrameCard(moved.project, 'acceptance-card');

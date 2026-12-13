@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { connectPorts } from '../domain/connections';
-import { sampleProject } from '../domain/sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import type { Device, ProjectRoot } from '../domain/types';
 import { editDeviceInProject } from './projectDeviceEdits';
 import type { EditDeviceInput } from './projectTypes';

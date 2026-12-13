@@ -152,6 +152,7 @@ export type ProjectAction =
   | { type: 'UPDATE_FRAME_TYPE'; payload: { id: string; name: string } }
   | { type: 'DELETE_FRAME_TYPE'; payload: { id: string } }
   | { type: 'ASSIGN_FRAME_CARD'; payload: { cardId: string; frameId: string; startSlot: number } }
+  | { type: 'SWAP_FRAME_CARDS'; payload: { frameId: string; sourceCardId: string; targetCardId: string } }
   | { type: 'UNASSIGN_FRAME_CARD'; payload: { cardId: string } }
   | { type: 'DELETE_FRAME'; payload: { id: string } }
   | { type: 'RESUME_AUTOSAVE' }

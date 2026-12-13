@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arePortConnectorsCompatible } from './connectorCompatibility';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 
 describe('connector compatibility', () => {
   it('allows different connectors in the same category and compatibility group', () => {

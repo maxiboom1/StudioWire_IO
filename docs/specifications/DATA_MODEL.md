@@ -1,10 +1,12 @@
 # StudioWire IO Data Model
 
-Project data is the source of truth. StudioWire IO imports and exports one JSON document using current schema version `0.2.10.3`. Application and project schema versions match and use four numeric components. The independent current device-template schema is `0.4.0`.
+Project data is the source of truth. StudioWire IO imports and exports one JSON document using current schema version `0.2.10.5`. Application and project schema versions match and use four numeric components. The independent current device-template schema is `0.4.0`.
 
 Development imports accept only these current formats. Unsupported versions are rejected without migration or mutation; rejected autosave contents remain recoverable. See [versions and compatibility](../agent-rules/studiowire/versions-and-compatibility.md).
 
 IDs are stable strings. References use IDs, not display names. Dates use ISO 8601 strings. Connector channels have no pin-level representation or electrical compatibility semantics.
+
+Version `0.2.10.5` preserves the engineering shape. Multi-channel group icons/range labels do not replace or renumber child Ports. Frame drag sessions/previews and navigator collapse state are transient, not JSON. An ordinary drop uses frame-card assignment; a swap exchanges two installed cards' original starting slots in one transaction while preserving identities, spans and wiring. Both resulting spans must fit without overlap. Load Sample replaces the active project with the bundled current engineering example through the normal guarded persistence lifecycle.
 
 ## Device Templates
 
@@ -20,7 +22,7 @@ Templates use semantic names rather than project-local IDs. Loading resolves cat
 
 Top-level project object:
 
-- `schemaVersion`: current fixed string `0.2.10.3`.
+- `schemaVersion`: current fixed string `0.2.10.5`.
 - `project`: `ProjectInfo`.
 - `settings`: `Settings`.
 - `locations`: `Location[]`.

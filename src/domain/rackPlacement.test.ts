@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Device, ProjectRoot, Rack } from './types';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { validateRackPlacement } from './rackPlacement';
 
 const baseProject = structuredClone(sampleProject);

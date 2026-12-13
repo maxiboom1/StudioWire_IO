@@ -15,6 +15,7 @@ export function StoredProjectRecovery() {
       <Button
         type="button"
         variant="outline"
+        className="app-recovery-trigger"
         onClick={() => {
           setConfirmed(false);
           setOpen(true);
@@ -24,12 +25,13 @@ export function StoredProjectRecovery() {
       </Button>
       {open ? (
         <ModalFrame
+          className="recovery-modal-frame"
           title="Stored project recovery"
           description="The stored project could not be opened. Autosave is paused so the original record remains untouched."
           onClose={() => setOpen(false)}
         >
-          <div className="standard-modal-content space-y-4">
-            <p className="break-words">{storageRecovery.message}</p>
+          <div className="standard-modal-content recovery-modal-content">
+            <p className="recovery-error-message">{storageRecovery.message}</p>
             {storageRecovery.raw === null ? (
               <p>
                 The stored contents could not be read. Restore storage access and reload to try again, or
@@ -44,13 +46,17 @@ export function StoredProjectRecovery() {
               New Project, Load Sample and Import change the working project while autosave stays paused.
               Export JSON remains available.
             </p>
-            <label className="flex gap-2">
+            <label className="recovery-acknowledgement">
               <input
+                data-ui="recovery-checkbox"
                 type="checkbox"
                 checked={confirmed}
                 onChange={(event) => setConfirmed(event.target.checked)}
               />
-              I understand that resuming autosave replaces the stored record with the current working project.
+              <span>
+                I understand that resuming autosave replaces the stored record with the current working
+                project.
+              </span>
             </label>
           </div>
           <StandardModalFooter>

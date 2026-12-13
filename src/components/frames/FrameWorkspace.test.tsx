@@ -72,6 +72,10 @@ describe('Frame workspace', () => {
   it('offers compatible cards, validates fit and assigns selected slot', () => {
     const frame = setup();
     render(<FrameWorkspace frame={frame} onOpenDevice={vi.fn()} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('[openGear] Audio Frame');
+    expect(screen.getByLabelText('Frame slots').contains(screen.getByRole('heading', { level: 1 }))).toBe(
+      true,
+    );
     expect(screen.getAllByRole('button', { name: /^Slot \d:/ })).toHaveLength(4);
     expect(screen.queryByRole('option', { name: /Wrong family/ })).toBeNull();
     fireEvent.change(screen.getByLabelText('Compatible card'), { target: { value: 'card' } });
@@ -87,7 +91,7 @@ describe('Frame workspace', () => {
     const frame = setup(true);
     const open = vi.fn();
     render(<FrameWorkspace frame={frame} onOpenDevice={open} />);
-    expect(screen.getByRole('button', { name: 'Slot 2: Audio Card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Slots 1–2: Audio Card' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Open Device' }));
     expect(open).toHaveBeenCalledWith('card');
     fireEvent.click(screen.getByRole('button', { name: 'Unassign Card' }));

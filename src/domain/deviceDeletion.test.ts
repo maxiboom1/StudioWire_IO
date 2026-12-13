@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { allocateCableRange } from './cableNumbers';
 import { connectPorts } from './connections';
 import { deleteNormalDeviceFromProject } from './deviceDeletion';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 
 describe('deleteNormalDeviceFromProject', () => {
   it('removes a normal device, its owned records, rack placement, and owned cable ranges', () => {

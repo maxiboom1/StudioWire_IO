@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createEmptyProject } from '../projectFactory';
 import type { ProjectRoot, ProjectView } from '../types';
 import { validateProject } from '../validators';
-import { sampleProject } from '../sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import { getOrderedDevicePortColumns } from '../devicePortLayout';
 import { DEFAULT_VIEW_LINE_STYLE } from '../viewLineStyles';
 

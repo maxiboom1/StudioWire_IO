@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assignCableType, changeCableTypeCatalog, getGeneralCableTypeId } from './cableTypes';
 import { connectPorts, disconnectPort } from './connections';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { projectReducer, createProjectReducer } from '../state/projectReducer';
 import { defaultProjectReducerDependencies } from '../state/projectReducerContext';
 import { validateProject } from './validators';

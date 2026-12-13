@@ -3,7 +3,7 @@
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import { projectReducer } from '../../state/projectReducer';
 import { TerminalBlockDiagram } from './TerminalBlockDiagram';
 

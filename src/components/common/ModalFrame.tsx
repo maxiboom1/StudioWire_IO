@@ -6,11 +6,13 @@ export function ModalFrame({
   description,
   children,
   onClose,
+  className = '',
 }: {
   title: string;
   description?: string;
   children: ReactNode;
   onClose: () => void;
+  className?: string;
 }) {
   return (
     <Dialog
@@ -21,7 +23,7 @@ export function ModalFrame({
         }
       }}
     >
-      <DialogContent className="standard-modal-frame">
+      <DialogContent className={`standard-modal-frame ${className}`}>
         <DialogHeader className="standard-modal-header">
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

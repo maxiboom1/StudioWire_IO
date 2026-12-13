@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseImportedProject } from '../domain/projectImport';
-import { sampleProject } from '../domain/sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { STUDIOWIRE_CURRENT_VERSION } from '../domain/version';
 import { createInitialProjectState, projectReducer, type ProjectState } from './projectReducer';
 

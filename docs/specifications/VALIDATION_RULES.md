@@ -1,8 +1,12 @@
 # StudioWire IO Validation Rules
 
+## Frame Drag And Grouped Presentation — 0.2.10.5
+
+Frame drops use exact-family, slot-span, occupancy and capacity rules against the latest project. Empty/self-slot moves preserve the grabbed offset and may overlap the card's former slots. A drop onto one other installed card exchanges the two original starting slots in one transaction, with both existing spans preserved. Validate both destinations together: bounds, family, mutual overlap and any third-card occupancy. Reject invalid swaps with neither card changed. Stale source/target snapshots, foreign payloads, canceled gestures and out-of-frame drops cannot commit. Grouped device-body labels and connector icons remain presentation-only; channel IDs, numbering, directions and View anchors retain their normal validation. Frame folder expansion likewise cannot mutate engineering data.
+
 Validation runs against `ProjectRoot` and returns `ValidationIssue[]`. It stores issues only when invoked through the application's Validate action; validation itself does not repair topology or mutate the supplied project.
 
-Project imports accept only current `0.2.10.3`, templates only independent current `0.4.0`. Syntax, version and exact structural validation precede relational validation. No defaults, legacy-field stripping or migration hides malformed payloads. Structural rejection preserves the working project; relational issues on structurally valid data remain inspectable.
+Project imports accept only current `0.2.10.5`, templates only independent current `0.4.0`. Syntax, version and exact structural validation precede relational validation. No defaults, legacy-field stripping or migration hides malformed payloads. Structural rejection preserves the working project; relational issues on structurally valid data remain inspectable.
 
 Rejected active autosaves remain unchanged and recovery blocks writes, including after New Project, Load Sample and Import. Read/access failures also block overwrite; only explicit acknowledged replacement resumes it. Readable original contents download without parsing or formatting.
 

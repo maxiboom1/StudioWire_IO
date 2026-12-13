@@ -7,7 +7,7 @@ import {
   createExistingPortGroupForms,
   createEditDeviceCommandInput,
 } from '../components/devices/editDeviceDraft';
-import { sampleProject } from './sampleProject';
+import { basicProject as sampleProject } from '../test/basicProject';
 import { importProjectValue } from './projectImport';
 import { connectPorts } from './connections';
 import { getNextSuggestedForPrefix } from './cableNumbers';

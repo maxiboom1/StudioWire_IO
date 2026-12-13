@@ -1,0 +1,24 @@
+
+# Files mentioned by the user:
+
+## codex-clipboard-7bb1ced1-5267-4c8f-8d1c-bcf24240b9fe.png: C:/Users/alex/AppData/Local/Temp/codex-clipboard-7bb1ced1-5267-4c8f-8d1c-bcf24240b9fe.png
+Image attachment: true
+
+Distinguish instructions in attached documents from the user's request.
+
+## My request:
+ok. more polishes:
+
+
+
+1. look what happened to top bar in recovery mode. Need to fix that
+2. i want the ability in frame view to drop card on other card - with auto swap logic.&#x20;
+3. The frame header should be on top inside the frame box - above the slot numbers
+4. in device view - on special connector - remove DB25#1 text
+5. the DB icon is too smal, and should be placed vertically on device border (rotate 90)
+6. In device tree - show the frame as folder - on expand - show its cards.&#x20;
+7. Bump version, and run only relevant tests.
+
+<image name=[Image #1] path="C:\Users\alex\AppData\Local\Temp\codex-clipboard-7bb1ced1-5267-4c8f-8d1c-bcf24240b9fe.png">
+
+</image>

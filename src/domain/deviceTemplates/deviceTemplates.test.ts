@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleProject } from '../sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import { buildDeviceTemplateCatalog } from './catalog';
 import { checkDeviceTemplateCompatibility } from './compatibility';
 import { exportDeviceTemplate, serializeDeviceTemplate } from './templateExport';

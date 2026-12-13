@@ -55,11 +55,17 @@ export function LeftTree({
   onRenameView: (viewId: string) => void;
   onDeleteView: (viewId: string) => void;
 }) {
-  const { project, addSubLocation, moveNavigatorItemToFolder, updateSubLocation } = useProject();
+  const {
+    project,
+    projectLifecycleRevision = 0,
+    addSubLocation,
+    moveNavigatorItemToFolder,
+    updateSubLocation,
+  } = useProject();
   const [folderModal, setFolderModal] = useState<FolderModalState | null>(null);
   const [templateExportResult, setTemplateExportResult] = useState<DeviceTemplateExportResult | null>(null);
   const tree = useMemo(() => buildLeftTreeModel(project), [project]);
-  const collapsedTree = useCollapsedTree();
+  const collapsedTree = useCollapsedTree(`${project.project.id}:${projectLifecycleRevision}`);
   const rootActions = [
     { label: 'Add Location', onSelect: onAddLocation },
     { label: 'Add TB', onSelect: () => onAddTerminalBlock(null) },
@@ -152,7 +158,7 @@ export function LeftTree({
                       <LocationBranch
                         branch={branch}
                         isOpen={collapsedTree.isOpen(branch.key)}
-                        isSubLocationOpen={collapsedTree.isOpen}
+                        isBranchOpen={collapsedTree.isOpen}
                         key={branch.location.id}
                         onAddDevice={onAddDevice}
                         onAddFrame={onAddFrame}

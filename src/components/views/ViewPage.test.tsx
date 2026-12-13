@@ -4,7 +4,7 @@
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sampleProject } from '../../domain/sampleProject';
+import { basicProject as sampleProject } from '../../test/basicProject';
 import type { ProjectView } from '../../domain/types';
 import type { ProjectContextValue } from '../../state/projectContextTypes';
 import { NAVIGATOR_DRAG_MIME } from '../common/deviceDrag';
