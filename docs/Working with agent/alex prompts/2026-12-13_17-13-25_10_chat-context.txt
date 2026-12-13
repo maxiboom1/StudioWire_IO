@@ -1,0 +1,5 @@
+Great
+Hi
+This is new day, and new session :)
+Question:
+For new task - is it ok to keep here, or open new chat under same project? I think about context window.

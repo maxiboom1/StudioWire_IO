@@ -58,6 +58,15 @@ function fixture() {
 }
 
 describe('atomic frame card swaps', () => {
+  it('protects installed positions in Production for previews and direct swaps', () => {
+    const { project, input } = fixture();
+    project.project.mode = 'production';
+    expect(getFrameSwapError(project, input)).toContain('Start Upgrade');
+    expect(swapFrameCards(project, input).ok).toBe(false);
+    project.project.mode = 'upgrade';
+    expect(swapFrameCards(project, input).ok).toBe(true);
+  });
+
   it('exchanges original starts for unequal spans and preserves connected topology and Views', () => {
     const { project, source, target, input } = fixture();
     const before = JSON.stringify(project);

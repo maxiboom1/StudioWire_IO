@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { changeProjectMode, trackUpgradeEdit } from '../domain/projectModes';
 import { sampleProject } from '../domain/sampleProject';
 import { STUDIOWIRE_CURRENT_VERSION } from '../domain/version';
+import { basicProject } from '../test/basicProject';
 import {
   ACTIVE_STORAGE_KEY,
   restoreStoredProject,
@@ -68,6 +70,34 @@ describe('projectStorage recovery', () => {
     const before = new Map(storage.values);
     expect(restoreStoredProject(storage).project).toBeNull();
     expect(storage.values).toEqual(before);
+  });
+
+  it('protects unreadable Upgrade history and keeps the rejected autosave bytes for recovery', () => {
+    const now = '2026-12-13T12:00:00.000Z';
+    const production = changeProjectMode(basicProject, 'startProduction', now);
+    if (!production.ok) throw Error(production.error);
+    const session = changeProjectMode(production.project, 'startUpgrade', now);
+    if (!session.ok) throw Error(session.error);
+    const edit = structuredClone(session.project);
+    edit.devices[0].model = 'Changed model';
+    const tracked = trackUpgradeEdit(session.project, edit);
+    const completed = changeProjectMode(tracked, 'completeUpgrade', now);
+    if (!completed.ok) throw Error(completed.error);
+    const storage = new MemoryStorage();
+    for (const project of [tracked, completed.project]) {
+      expect(saveStoredProject(storage, project)).toEqual({ ok: true });
+      expect(restoreStoredProject(storage).project).toEqual(project);
+    }
+    tracked.upgrade!.collections = {};
+    completed.project.lastUpgradeReport!.completedAt = '2026-12-13T11:00:00.000Z';
+    for (const project of [tracked, completed.project]) {
+      const raw = JSON.stringify(project, null, 2) + '\n';
+      storage.values.set(ACTIVE_STORAGE_KEY, raw);
+      const result = restoreStoredProject(storage);
+      expect(result.project).toBeNull();
+      expect(result.recovery?.raw).toBe(raw);
+      expect(storage.values.get(ACTIVE_STORAGE_KEY)).toBe(raw);
+    }
   });
 
   it('does not write or delete rejected data even when storage writes fail', () => {

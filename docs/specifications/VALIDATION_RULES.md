@@ -1,12 +1,22 @@
 # StudioWire IO Validation Rules
 
+## Lifecycle and numbering — 0.2.11.00
+
+New projects start in Planning. Only dedicated transitions may change mode. Production permits additions, initial assignment of additions, unused-port connections, administrative project metadata and presentation. Existing engineering changes require Upgrade. Errors block freezing and completing. Discard restores the exact Production state. Reset to Planning releases retired numbers, clears reports and repacks live allocations around explicit reserved gaps.
+
+- `upgrade-baseline-invalid` and `upgrade-report-invalid` reject imports with unusable lifecycle data and preserve the original autosave for recovery. Validate the reconstructed Production project independently, verify its checksum, and enforce unchanged installed numbers, existing retirements and reserved gaps.
+- `port-group-allocation-invalid`, `cable-allocation-invalid`, `numbering-range-coverage-invalid` and `ledger-availability-invalid` identify inconsistent range order, invalid owners or cable status, incomplete coverage, and ambiguous or incorrect ledger availability.
+- `port-group-allocation-invalid`, `cable-allocation-invalid`, `numbering-range-coverage-invalid` and `ledger-availability-invalid` identify inconsistent slot order, ownership, range coverage and prefix availability.
+- Number uniqueness is numeric per prefix, regardless of padding. Validate all planned, connected, standby and permanently retired records against nonoverlapping allocations. A retired cable is unowned by ports, immutable and unavailable. Standby requires a port whose connection uses another allocation. Group range IDs in port order must cover each AUTO slot. Non-AUTO groups have no ranges.
+- Planning recalculates affected prefixes in stored device, interface, connector and channel order. Production and Upgrade allocate fresh numbers without shifting existing allocations. Destructive edits are atomic. Upgrade removal retires the broken link and associated inactive reservations and immediately replenishes surviving AUTO ports. Only a confirmed direct reroute can preserve one compatible existing cable. Clearing or deleting permanently retires it. Unchanged topology, anchors and compatible links survive ordinary edits.
+
 ## Frame Drag And Grouped Presentation — 0.2.10.5
 
 Frame drops use exact-family, slot-span, occupancy and capacity rules against the latest project. Empty/self-slot moves preserve the grabbed offset and may overlap the card's former slots. A drop onto one other installed card exchanges the two original starting slots in one transaction, with both existing spans preserved. Validate both destinations together: bounds, family, mutual overlap and any third-card occupancy. Reject invalid swaps with neither card changed. Stale source/target snapshots, foreign payloads, canceled gestures and out-of-frame drops cannot commit. Grouped device-body labels and connector icons remain presentation-only; channel IDs, numbering, directions and View anchors retain their normal validation. Frame folder expansion likewise cannot mutate engineering data.
 
 Validation runs against `ProjectRoot` and returns `ValidationIssue[]`. It stores issues only when invoked through the application's Validate action; validation itself does not repair topology or mutate the supplied project.
 
-Project imports accept only current `0.2.10.5`, templates only independent current `0.4.0`. Syntax, version and exact structural validation precede relational validation. No defaults, legacy-field stripping or migration hides malformed payloads. Structural rejection preserves the working project; relational issues on structurally valid data remain inspectable.
+Project imports accept only current `0.2.11.00`, templates only independent current `0.4.0`. Syntax, version and exact structural validation precede relational validation. No defaults, legacy-field stripping or migration hides malformed payloads. Structural rejection preserves the working project; relational issues on structurally valid data remain inspectable.
 
 Rejected active autosaves remain unchanged and recovery blocks writes, including after New Project, Load Sample and Import. Read/access failures also block overwrite; only explicit acknowledged replacement resumes it. Readable original contents download without parsing or formatting.
 
@@ -113,15 +123,15 @@ The `0.2.9.06` populated-format predictor reuses these same bounds, endpoint, ro
 - `terminal-block-planned-cables`: neither terminal-block face may allocate planned cables or retain planned numbering fields.
 - `port-without-parent-device`: each port must reference an existing parent device.
 - `port-without-parent-port-group`: each port must reference an existing parent port group.
-- `port-group-numbering-range-missing`: locked port group numbering range references must resolve to a ledger range.
+- `port-group-numbering-range-missing` requires each saved allocation run to resolve in the ledger.
 - `port-group-numbering-range-reserved-gap`: port groups must reference allocated ranges, not reserved gaps.
 - `port-group-planned-cables-first-required`: planned-cables port groups require `firstCableNumber`.
 - `port-group-planned-cables-last-required`: planned-cables port groups require `lastCableNumber`.
-- `port-group-planned-cables-range-required`: planned-cables port groups require `numberingRangeId`.
+- `port-group-planned-cables-range-required`: planned-cables port groups require `numberingRangeIds`.
 - `port-group-planned-cable-count-mismatch`: planned-cables port groups must have one linked planned cable per generated port.
 - `port-group-port-missing-planned-cable`: every port in a planned-cables group must have `plannedCableId`.
 - `port-group-planned-cable-outside-range`: planned cable numbers must be covered by the port group's allocated ledger range.
-- `port-group-no-planned-cables-has-allocation`: no-planned-cables port groups must keep `firstCableNumber`, `lastCableNumber`, and `numberingRangeId` as `null`.
+- `port-group-no-planned-cables-has-allocation` requires null first and last numbers and an empty `numberingRangeIds` array for groups without AUTO numbering.
 - `port-group-no-planned-cables-port-linked`: ports in no-planned-cables groups must not have `plannedCableId`.
 - `port-group-no-planned-cables-cable-reference`: planned cables must not reference ports from no-planned-cables groups.
 - `cable-linked-to-missing-port`: device-port and terminal-block-port cable endpoints and port planned cable links must resolve.
@@ -179,11 +189,11 @@ Cable numbers are unique project data. Allocating a later first number creates a
 
 When a port group has `createPlannedCables` set to `false`, StudioWire IO does not allocate ledger ranges, does not create reserved gaps, and does not generate planned cables for that group.
 
-Reserved gaps remain unavailable. Deleting a standard device removes that device's owned allocated ranges and planned cables, so those released cable numbers can be suggested and reallocated again.
+Reserved gaps remain unavailable. In Planning, deleting a standard device removes that device's owned allocated ranges and planned cables, so those released cable numbers can be suggested and reallocated again.
 
-Terminal-block creation allocates no planned cable numbers for either face. A TB front-to-front patch without a planned owner allocates one connection-owned category number at connection time and retires it on disconnect.
+Terminal-block creation allocates no planned cable numbers for either face. A TB front-to-front patch without a planned owner allocates one connection-owned category number at connection time and retires it on Upgrade disconnect.
 
-When a connection is created, at least one selected endpoint must already have a planned cable slot. If both selected endpoints have planned cable numbers, the lower cable number becomes the active `connected` cable and the higher number is marked `retired`.
+When a connection is created, at least one selected endpoint must already have a planned cable slot. If both selected endpoints have planned cable numbers, the lower cable number becomes the active `connected` cable and the higher number is marked `standby`.
 
 Connection endpoints share a category and both parent connectors are assigned to it. Two simple endpoints require an exact connector match or shared category group. Multi-channel endpoints are routed channels and do not require shell-type equality; actual channel direction still applies. This performs no pin/electrical verification.
 

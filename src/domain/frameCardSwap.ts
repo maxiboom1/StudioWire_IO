@@ -1,5 +1,6 @@
 import { getFramePlacementError, type FrameOperationResult } from './frameOperations';
 import type { ProjectRoot } from './types';
+import { PRODUCTION_LOCK } from './modePolicy';
 
 export interface FrameCardSwap {
   frameId: string;
@@ -23,6 +24,7 @@ function exchangeFrameStarts(project: ProjectRoot, input: FrameCardSwap): Projec
 }
 
 export function getFrameSwapError(project: ProjectRoot, input: FrameCardSwap): string | null {
+  if (project.project.mode === 'production') return PRODUCTION_LOCK;
   const source = project.devices.find((card) => card.id === input.sourceCardId);
   const target = project.devices.find((card) => card.id === input.targetCardId);
   if (source?.id === target?.id || !source || !target) return 'Select two different installed cards to swap.';

@@ -23,7 +23,13 @@ interface ResolvedEndpoint {
 }
 
 export function buildCableTableRows(project: ProjectRoot): CableTableRow[] {
-  return project.cables.map((cable) => {
+  // Planning can reassign numbers without changing the creation order of cable records.
+  const prefixes = [...new Set(project.cables.map((cable) => cable.prefix))];
+  const order = new Map(prefixes.map((prefix, index) => [prefix, index]));
+  const cables = [...project.cables].sort(
+    (a, b) => order.get(a.prefix)! - order.get(b.prefix)! || a.index - b.index,
+  );
+  return cables.map((cable) => {
     const sideA = resolveEndpoint(project, cable.sideAEndpoint);
     const sideB = resolveEndpoint(project, cable.sideBEndpoint);
 

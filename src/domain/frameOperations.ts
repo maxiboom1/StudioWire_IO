@@ -1,4 +1,5 @@
 import type { Device, ProjectRoot } from './types';
+import { canPlaceDevice, PRODUCTION_LOCK } from './modePolicy';
 
 export type FramePlacement = { cardId: string; frameId: string; startSlot: number };
 export type FrameOperationResult = { ok: true; project: ProjectRoot } | { ok: false; error: string };
@@ -86,6 +87,8 @@ export function getFramePlacementError(
   const card = proposedCard ?? project.devices.find((device) => device.id === placement.cardId);
   const frame = project.devices.find((device) => device.id === placement.frameId && device.kind === 'frame');
   if (!card || card.kind !== 'device' || card.equipmentType !== 'frame_card') return 'Select a frame card.';
+  // A proposed card is checked for structural validity, including on an installed frame.
+  if (!proposedCard && !canPlaceDevice(project, card)) return PRODUCTION_LOCK;
   if (!Number.isSafeInteger(card.slotSpan) || card.slotSpan < 1)
     return 'Card slot span must be a positive integer.';
   if (!frame) return 'Select a valid frame.';
@@ -127,26 +130,28 @@ export function assignFrameCard(project: ProjectRoot, placement: FramePlacement)
     ok: true,
     project: {
       ...project,
-      devices: project.devices.map((card) =>
-        card.id === placement.cardId
-          ? {
-              ...card,
-              frameId: frame.id,
-              frameStartSlot: placement.startSlot,
-              mountType: 'frame',
-              rackId: null,
-              rackBottomRu: null,
-              rackSizeRu: null,
-              locationId: frame.locationId,
-              subLocationId: frame.subLocationId,
-            }
-          : card,
-      ),
+      devices: project.devices.map((card) => {
+        if (card.id !== placement.cardId) return card;
+        const installed: Device = {
+          ...card,
+          frameId: frame.id,
+          frameStartSlot: placement.startSlot,
+          mountType: 'frame',
+          rackId: null,
+          rackBottomRu: null,
+          rackSizeRu: null,
+          locationId: frame.locationId,
+          subLocationId: frame.subLocationId,
+        };
+        delete installed.initialPlacement;
+        return installed;
+      }),
     },
   };
 }
 
 export function unassignFrameCard(project: ProjectRoot, cardId: string): FrameOperationResult {
+  if (project.project.mode === 'production') return { ok: false, error: PRODUCTION_LOCK };
   const card = project.devices.find((device) => device.id === cardId);
   if (!card || card.equipmentType !== 'frame_card') return { ok: false, error: 'Select a frame card.' };
   return {

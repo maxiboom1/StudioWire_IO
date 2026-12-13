@@ -5,11 +5,13 @@ import { ConnectorIcon } from '../common/ConnectorIcon';
 import { CONNECTOR_ICON_OPTIONS } from '../common/connectorVisuals';
 
 export function ConnectorsPanel({
+  protectedMode = false,
   connectorTypes,
   usedConnectorIds,
   onAddConnectorType,
   onUpdateConnectorType,
 }: {
+  protectedMode?: boolean;
   connectorTypes: ConnectorType[];
   usedConnectorIds?: ReadonlySet<string>;
   onAddConnectorType: (input: ConnectorTypeInput) => string;
@@ -50,6 +52,7 @@ export function ConnectorsPanel({
         {connectorTypes.map((connectorType) => (
           <div className="settings-table-row connector-catalog-row" key={connectorType.id}>
             <input
+              disabled={protectedMode}
               aria-label={`${connectorType.name} connector name`}
               defaultValue={connectorType.name}
               onBlur={(event) => {
@@ -63,6 +66,7 @@ export function ConnectorsPanel({
             <div className="connector-icon-select">
               <ConnectorIcon iconKey={connectorType.iconKey} label={`${connectorType.name} icon`} />
               <select
+                disabled={protectedMode}
                 aria-label={`${connectorType.name} connector icon`}
                 value={connectorType.iconKey}
                 onChange={(event) =>
@@ -81,7 +85,7 @@ export function ConnectorsPanel({
             <select
               aria-label={`${connectorType.name} connector mode`}
               value={connectorType.mode}
-              disabled={usedConnectorIds?.has(connectorType.id)}
+              disabled={protectedMode || usedConnectorIds?.has(connectorType.id)}
               onChange={(event) =>
                 onUpdateConnectorType(connectorType.id, {
                   mode: event.target.value as ConnectorType['mode'],
@@ -98,7 +102,9 @@ export function ConnectorsPanel({
               min={connectorType.mode === 'multi' ? 2 : 1}
               key={`${connectorType.id}-${connectorType.channelCount}`}
               defaultValue={connectorType.channelCount}
-              disabled={connectorType.mode === 'single' || usedConnectorIds?.has(connectorType.id)}
+              disabled={
+                protectedMode || connectorType.mode === 'single' || usedConnectorIds?.has(connectorType.id)
+              }
               title={
                 usedConnectorIds?.has(connectorType.id)
                   ? 'Channel settings are locked while used by device I/O.'

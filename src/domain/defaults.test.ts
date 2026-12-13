@@ -66,9 +66,31 @@ describe('project settings defaults', () => {
 
   it('keeps the current sample settings synchronized with new-project defaults', () => {
     const sample = JSON.parse(readFileSync('docs/samples/sample-project.studiowire.json', 'utf8')) as {
-      settings: unknown;
+      settings: ReturnType<typeof createDefaultSettings>;
     };
 
-    expect(sample.settings).toEqual(createDefaultSettings());
+    const baseline = createDefaultSettings();
+    const {
+      connectorTypes,
+      categoryConnectorAssignments,
+      connectorCompatibilityGroupMembers,
+      cableTypes,
+      ...general
+    } = sample.settings;
+    expect({
+      ...general,
+      connectorTypes: connectorTypes.filter((item) => item.id !== 'connector-d15-15'),
+      categoryConnectorAssignments: categoryConnectorAssignments.filter(
+        (item) => item.id !== 'assignment-d15-control',
+      ),
+      connectorCompatibilityGroupMembers: connectorCompatibilityGroupMembers.filter(
+        (item) => !['sample-video-bnc-group', 'sample-video-micro-bnc-group'].includes(item.id),
+      ),
+      cableTypes: cableTypes.filter(
+        (item) => !['sample-video-cable', 'acceptance-audio-cable'].includes(item.id),
+      ),
+    }).toEqual(baseline);
+    expect(connectorTypes.find((item) => item.id === 'connector-d15-15')?.channelCount).toBe(15);
+    expect(cableTypes.filter((item) => !item.isGeneral)).toHaveLength(2);
   });
 });

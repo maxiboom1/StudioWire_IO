@@ -188,6 +188,24 @@ describe('useAddDeviceForm', () => {
     expect(onCreated).not.toHaveBeenCalled();
   });
 
+  it('previews the same segmented Planning allocation across reserved numbers as the create command', () => {
+    const project = projectFixture();
+    const gap = project.numberingLedgers[0].ranges[1];
+    // Two positions remain free directly before this reservation. A new interface spans the gap.
+    gap.from = 7;
+    const { controller } = renderController(project);
+    act(() => {
+      controller().setDevice({ name: 'New monitor' });
+    });
+    expect(controller().preview?.groups[0]).toEqual({
+      firstCableNumber: 5,
+      lastCableNumber: 10,
+      range: 'V-005 – V-006, V-009 – V-010',
+    });
+    expect(controller().preview?.changes).toEqual([]);
+    expect(project.numberingLedgers[0].ranges).toHaveLength(2);
+  });
+
   it('dispatches exact payload and completes after successful validation', async () => {
     const { addDevice, controller, onCreated } = renderController();
 

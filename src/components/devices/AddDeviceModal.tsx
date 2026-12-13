@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { CableAllocationChanges } from './CableAllocationChanges';
 import { PortGroupEditor } from './PortGroupEditor';
 import { DeviceCollectionBrowser } from './DeviceCollectionBrowser';
 import { SubLocationSelect } from './SubLocationSelect';
@@ -232,10 +233,16 @@ export function AddDeviceModal({
           ) : activeTab === 'io' ? (
             <section className="modal-section device-modal-tab-panel">
               <div className="port-group-editor-list">
-                {form.portGroups.map((group) => (
+                {form.portGroups.map((group, index) => (
                   <PortGroupEditor
                     categories={project.settings.categories}
-                    group={group}
+                    group={{
+                      ...group,
+                      firstCableNumber:
+                        form.preview?.groups[index]?.firstCableNumber ?? group.firstCableNumber,
+                    }}
+                    allocatedLast={form.preview?.groups[index]?.lastCableNumber}
+                    range={form.preview?.groups[index]?.range}
                     isCollapsed={!expandedInterfaceIds.has(group.localId)}
                     key={group.localId}
                     settings={project.settings}
@@ -254,6 +261,7 @@ export function AddDeviceModal({
                 Add I/O Interface
               </Button>
               <div className="form-messages">
+                <CableAllocationChanges changes={form.preview?.changes} />
                 {form.validation.warnings.map((warning) => (
                   <Alert className="border-amber-200 bg-amber-50 text-amber-800" key={warning}>
                     <AlertDescription>{warning}</AlertDescription>

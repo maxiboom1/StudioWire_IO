@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.2.10.5",
+  "schemaVersion": "0.2.11.00",
   "project": {
     "id": "engineering-demo",
     "name": "StudioWire Engineering Demo",
@@ -9,7 +9,8 @@
     "createdAt": "2026-12-11T10:00:00.000Z",
     "updatedAt": "2026-12-11T10:00:00.000Z",
     "createdBy": "StudioWire IO",
-    "updatedBy": "StudioWire IO"
+    "updatedBy": "StudioWire IO",
+    "mode": "planning"
   },
   "settings": {
     "categories": [
@@ -669,10 +670,10 @@
       "cablePrefix": "N",
       "firstCableNumber": 1,
       "lastCableNumber": 1,
-      "numberingRangeId": "range-n-1-1-portgroup-port-group-acceptance-frame-eth-1",
       "createPlannedCables": true,
       "locked": true,
-      "colorOverride": null
+      "colorOverride": null,
+      "numberingRangeIds": ["range-n-1-1-portgroup-port-group-acceptance-frame-eth-1"]
     },
     {
       "id": "port-group-acceptance-frame-ref-2",
@@ -689,10 +690,10 @@
       "cablePrefix": "R",
       "firstCableNumber": 1,
       "lastCableNumber": 1,
-      "numberingRangeId": "range-r-1-1-portgroup-port-group-acceptance-frame-ref-2",
       "createPlannedCables": true,
       "locked": true,
-      "colorOverride": null
+      "colorOverride": null,
+      "numberingRangeIds": ["range-r-1-1-portgroup-port-group-acceptance-frame-ref-2"]
     },
     {
       "id": "port-group-acceptance-card-audio-out-1",
@@ -709,10 +710,10 @@
       "cablePrefix": "A",
       "firstCableNumber": 1,
       "lastCableNumber": 8,
-      "numberingRangeId": "range-a-1-8-portgroup-port-group-acceptance-card-audio-out-1",
       "createPlannedCables": true,
       "locked": true,
-      "colorOverride": null
+      "colorOverride": null,
+      "numberingRangeIds": ["range-a-1-8-portgroup-port-group-acceptance-card-audio-out-1"]
     },
     {
       "id": "port-group-acceptance-wide-card-eth-1",
@@ -729,10 +730,10 @@
       "cablePrefix": "N",
       "firstCableNumber": 2,
       "lastCableNumber": 2,
-      "numberingRangeId": "range-n-2-2-portgroup-port-group-acceptance-wide-card-eth-1",
       "createPlannedCables": true,
       "locked": true,
-      "colorOverride": null
+      "colorOverride": null,
+      "numberingRangeIds": ["range-n-2-2-portgroup-port-group-acceptance-wide-card-eth-1"]
     },
     {
       "id": "port-group-sample-video-source-sdi-out-1",
@@ -749,10 +750,10 @@
       "cablePrefix": "V",
       "firstCableNumber": 1,
       "lastCableNumber": 2,
-      "numberingRangeId": "range-v-1-2-portgroup-port-group-sample-video-source-sdi-out-1",
       "createPlannedCables": true,
       "locked": true,
-      "colorOverride": null
+      "colorOverride": null,
+      "numberingRangeIds": ["range-v-1-2-portgroup-port-group-sample-video-source-sdi-out-1"]
     },
     {
       "id": "port-group-sample-video-monitor-sdi-in-1",
@@ -769,10 +770,10 @@
       "cablePrefix": "V",
       "firstCableNumber": null,
       "lastCableNumber": null,
-      "numberingRangeId": null,
       "createPlannedCables": false,
       "locked": true,
-      "colorOverride": null
+      "colorOverride": null,
+      "numberingRangeIds": []
     },
     {
       "id": "port-group-acceptance-destination-audio-in-1",
@@ -789,10 +790,10 @@
       "cablePrefix": "A",
       "firstCableNumber": null,
       "lastCableNumber": null,
-      "numberingRangeId": null,
       "createPlannedCables": false,
       "locked": true,
-      "colorOverride": null
+      "colorOverride": null,
+      "numberingRangeIds": []
     },
     {
       "id": "port-group-acceptance-gpio-gpio-1",
@@ -809,10 +810,10 @@
       "cablePrefix": "C",
       "firstCableNumber": 1,
       "lastCableNumber": 15,
-      "numberingRangeId": "range-c-1-15-portgroup-port-group-acceptance-gpio-gpio-1",
       "createPlannedCables": true,
       "locked": true,
-      "colorOverride": null
+      "colorOverride": null,
+      "numberingRangeIds": ["range-c-1-15-portgroup-port-group-acceptance-gpio-gpio-1"]
     }
   ],
   "ports": [
@@ -2177,5 +2178,7 @@
       "message": "Project created",
       "author": "StudioWire IO"
     }
-  ]
+  ],
+  "upgrade": null,
+  "lastUpgradeReport": null
 }

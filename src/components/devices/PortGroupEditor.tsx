@@ -1,3 +1,4 @@
+import { formatCableNumber } from '../../domain/cableNumbers';
 import { ChevronDown, GripVertical, X } from 'lucide-react';
 import { normalizeHexColor } from '../../domain/colors';
 import { summarizeChannelDirections } from '../../domain/connectorTopology';
@@ -25,6 +26,8 @@ export function PortGroupEditor({
   categories,
   group,
   lockedFields = false,
+  range,
+  allocatedLast,
   settings,
   isCollapsed = false,
   onCategoryChange,
@@ -40,6 +43,8 @@ export function PortGroupEditor({
   categories: Category[];
   group: DevicePortGroupForm;
   lockedFields?: boolean;
+  range?: string | null;
+  allocatedLast?: number | null;
   settings: Settings;
   isCollapsed?: boolean;
   onCategoryChange: (localId: string, categoryId: string) => void;
@@ -52,6 +57,11 @@ export function PortGroupEditor({
   onToggleCollapsed?: (localId: string) => void;
   onUpdate: (localId: string, updates: Partial<DevicePortGroupForm>) => void;
 }) {
+  const allocation = !group.createPlannedCables
+    ? 'No planned cables'
+    : range === undefined
+      ? formatPortGroupRange(group)
+      : range || 'Check I/O';
   const connectorTypes = getConnectorsForCategory(settings, group.categoryId);
   const currentConnectorType = settings.connectorTypes.find(
     (connector) => connector.id === group.connectorTypeId,
@@ -74,22 +84,24 @@ export function PortGroupEditor({
     >
       <CardHeader className="port-group-editor-heading">
         <div className="interface-card-title">
-          <span
-            aria-label={`Drag ${group.name || 'I/O interface'}`}
-            className="interface-drag-handle"
-            data-ui="interface-drag-handle"
-            draggable
-            role="button"
-            tabIndex={0}
-            onDragEnd={onDragEnd}
-            onDragStart={(event) => {
-              event.dataTransfer.effectAllowed = 'move';
-              event.dataTransfer.setData('text/plain', group.localId);
-              onDragStart?.(group.localId);
-            }}
-          >
-            <GripVertical className="h-4 w-4" aria-hidden="true" />
-          </span>
+          {!lockedFields ? (
+            <span
+              aria-label={`Drag ${group.name || 'I/O interface'}`}
+              className="interface-drag-handle"
+              data-ui="interface-drag-handle"
+              draggable
+              role="button"
+              tabIndex={0}
+              onDragEnd={onDragEnd}
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', group.localId);
+                onDragStart?.(group.localId);
+              }}
+            >
+              <GripVertical className="h-4 w-4" aria-hidden="true" />
+            </span>
+          ) : null}
           <ConnectorIcon
             color={displayColor}
             iconKey={iconKey}
@@ -109,7 +121,9 @@ export function PortGroupEditor({
             role="img"
             style={{ backgroundColor: displayColor }}
           />
-          <Badge>{formatPortGroupRange(group)}</Badge>
+          <Badge className="max-w-[32vw] whitespace-normal break-words" title={allocation}>
+            {allocation}
+          </Badge>
           <Button
             aria-expanded={!isCollapsed}
             aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${group.name || 'I/O interface'}`}
@@ -140,6 +154,7 @@ export function PortGroupEditor({
               <div className="form-field">
                 <Label htmlFor={`port-group-name-${group.localId}`}>I/O Name</Label>
                 <Input
+                  readOnly={lockedFields}
                   id={`port-group-name-${group.localId}`}
                   value={group.name}
                   onChange={(event) => onUpdate(group.localId, { name: event.target.value })}
@@ -262,6 +277,7 @@ export function PortGroupEditor({
               <div className="form-field">
                 <Label htmlFor={`port-group-pattern-${group.localId}`}>Cable Label Pattern</Label>
                 <Input
+                  readOnly={lockedFields}
                   id={`port-group-pattern-${group.localId}`}
                   placeholder={DEFAULT_IO_PORT_LABEL_PATTERN}
                   value={group.portLabelPattern}
@@ -273,6 +289,7 @@ export function PortGroupEditor({
                   Device Port Label Pattern
                 </Label>
                 <Input
+                  readOnly={lockedFields}
                   id={`port-group-device-pattern-${group.localId}`}
                   placeholder="Same as cable label"
                   value={group.devicePortLabelPattern ?? ''}
@@ -286,14 +303,9 @@ export function PortGroupEditor({
                 <Input
                   id={`port-group-first-cable-${group.localId}`}
                   min="1"
-                  readOnly={lockedFields || group.createPlannedCables}
+                  readOnly
                   type="number"
-                  value={group.firstCableNumber ?? ''}
-                  onChange={(event) =>
-                    onUpdate(group.localId, {
-                      firstCableNumber: event.target.value ? Number(event.target.value) : null,
-                    })
-                  }
+                  value={group.createPlannedCables ? (group.firstCableNumber ?? '') : ''}
                 />
               </div>
               <div className="form-field">
@@ -301,12 +313,21 @@ export function PortGroupEditor({
                 <Input
                   id={`port-group-last-cable-${group.localId}`}
                   readOnly
-                  value={formatPortGroupLastCableNumber(group)}
+                  value={
+                    !group.createPlannedCables
+                      ? ''
+                      : allocatedLast === undefined
+                        ? formatPortGroupLastCableNumber(group)
+                        : allocatedLast === null
+                          ? ''
+                          : formatCableNumber(group.cablePrefix, allocatedLast)
+                  }
                 />
               </div>
               <div className="form-field">
                 <Label htmlFor={`port-group-color-picker-${group.localId}`}>Color</Label>
                 <input
+                  disabled={lockedFields}
                   id={`port-group-color-picker-${group.localId}`}
                   type="color"
                   value={displayColor}
@@ -318,7 +339,7 @@ export function PortGroupEditor({
               <div className="form-field">
                 <Label>Default</Label>
                 <Button
-                  disabled={!group.colorOverride}
+                  disabled={lockedFields || !group.colorOverride}
                   type="button"
                   variant="outline"
                   onClick={() => onUpdate(group.localId, { colorOverride: null })}

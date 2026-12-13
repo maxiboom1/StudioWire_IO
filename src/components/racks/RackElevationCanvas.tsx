@@ -24,7 +24,7 @@ export function RackElevationCanvas({
   draggingDeviceId: string | null;
   canRemove?: boolean;
   onDeviceDragEnd: () => void;
-  onDeviceDragStart: (event: DragEvent<HTMLDivElement>, device: Device) => void;
+  onDeviceDragStart?: (event: DragEvent<HTMLDivElement>, device: Device) => void;
   onRackDragOver: (event: DragEvent<HTMLDivElement>) => void;
   onRackDrop: (event: DragEvent<HTMLDivElement>) => void;
   onRemove?: () => void;

@@ -1,6 +1,7 @@
 import { useProject } from '../../state/ProjectContext';
 import { formatDate } from '../common/selection';
 import { EmptyState, MetricGrid, SummaryGrid, WorkspaceHeader } from '../common/WorkspaceBits';
+import { modeLabels } from './ProjectModeMenu';
 
 export function ProjectWorkspace() {
   const { project } = useProject();
@@ -19,7 +20,7 @@ export function ProjectWorkspace() {
       <WorkspaceHeader
         eyebrow="Project"
         title={project.project.name}
-        badge={`Schema ${project.schemaVersion}`}
+        badge={`${modeLabels[project.project.mode]} · Schema ${project.schemaVersion}`}
       />
       <SummaryGrid
         items={[

@@ -2,6 +2,8 @@ import type { Rack } from '../../domain/types';
 import { useProject } from '../../state/ProjectContext';
 import { CanvasViewport } from '../common/CanvasViewport';
 import { useConfirmation } from '../common/ConfirmationDialog';
+import { useStartUpgrade } from '../layout/useStartUpgrade';
+import { Button } from '../ui/button';
 import { RackElevationCanvas } from './RackElevationCanvas';
 import { RackViewSelector } from './RackViewSelector';
 import { buildRackCanvasModel } from './rackCanvasModel';
@@ -9,6 +11,8 @@ import { useRackViewController } from './useRackViewController';
 
 export function RackWorkspace({ rack }: { rack: Rack }) {
   const { project, moveMountedDevice } = useProject();
+  const production = project.project.mode === 'production';
+  const startUpgrade = useStartUpgrade();
   const confirm = useConfirmation();
   const rackView = useRackViewController({
     confirmRackMove: confirm,
@@ -24,12 +28,25 @@ export function RackWorkspace({ rack }: { rack: Rack }) {
           ariaLabel="Rack canvas zoom and pan viewport"
           className="rack-canvas-viewport"
           toolbarContent={
-            <RackViewSelector
-              addableRacks={rackView.addableRacks}
-              hasReachedRackLimit={rackView.hasReachedRackLimit}
-              locations={project.locations}
-              onAddRack={rackView.addRackToView}
-            />
+            <div className="flex items-center gap-2">
+              <RackViewSelector
+                addableRacks={rackView.addableRacks}
+                hasReachedRackLimit={rackView.hasReachedRackLimit}
+                locations={project.locations}
+                onAddRack={rackView.addRackToView}
+              />
+              {production && startUpgrade ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  title="Start Upgrade to move installed equipment"
+                  onClick={startUpgrade}
+                >
+                  Start Upgrade
+                </Button>
+              ) : null}
+            </div>
           }
         >
           <div className="rack-canvas-grid" aria-label="Viewed rack elevations">
@@ -50,7 +67,7 @@ export function RackWorkspace({ rack }: { rack: Rack }) {
                     model={canvasModel}
                     rack={viewedRack}
                     onDeviceDragEnd={rackView.handleDeviceDragEnd}
-                    onDeviceDragStart={rackView.handleDeviceDragStart}
+                    onDeviceDragStart={production ? undefined : rackView.handleDeviceDragStart}
                     onRackDragOver={(event) =>
                       rackView.handleRackDragOver(event, viewedRack, canvasModel.displayRus)
                     }

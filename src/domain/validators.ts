@@ -1,3 +1,5 @@
+import { validateCableOwnership } from './validation/cableOwnership';
+import { validateUpgrade } from './projectModes';
 import type { ProjectRoot, ValidationIssue } from './types';
 import { validateCableTypes } from './validation/cableTypes';
 import { validateCables } from './validation/cablesConnections';
@@ -42,5 +44,7 @@ export function validateProject(project: ProjectRoot): ValidationIssue[] {
   issues.push(...validateLedgerRanges(project, context.cablePrefixes, builder));
   issues.push(...validateReservedGapReuse(project, builder));
 
+  issues.push(...validateCableOwnership(project, builder));
+  issues.push(...validateUpgrade(project));
   return issues;
 }

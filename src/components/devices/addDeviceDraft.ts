@@ -155,6 +155,42 @@ export function createQuickPortGroups(
   ]);
 }
 
+export function patchPortGroupDraft<T extends DevicePortGroupForm>(
+  project: ProjectRoot,
+  group: T,
+  updates: Partial<DevicePortGroupForm>,
+): T {
+  const next = { ...group, ...updates };
+  const previousConnector = project.settings.connectorTypes.find((item) => item.id === group.connectorTypeId);
+  const connector = project.settings.connectorTypes.find((item) => item.id === next.connectorTypeId);
+  const previousChannels = previousConnector?.mode === 'multi' ? previousConnector.channelCount : 1;
+  const channels = connector?.mode === 'multi' ? connector.channelCount : 1;
+  if (updates.connectorTypeId !== undefined && updates.connectorTypeId !== group.connectorTypeId) {
+    next.connectorCount = group.connectorCount ?? Number(group.count) / previousChannels;
+    next.count = next.connectorCount * channels;
+  }
+  if (next.count !== '' && next.devicePortLabels && next.devicePortLabels.length !== Number(next.count)) {
+    next.devicePortLabels = null;
+  }
+  if (
+    (connector?.mode === 'multi' || group.channelDirections) &&
+    next.count !== '' &&
+    Number(next.count) > 0
+  ) {
+    const defaultDirection: PortDirection = next.direction === 'mixed' ? 'bidirectional' : next.direction;
+    next.channelDirections = Array.from({ length: Number(next.count) }, (_, index) => {
+      if (updates.direction && updates.direction !== 'mixed') return defaultDirection;
+      const channel = index % channels;
+      const previousIndex = Math.floor(index / channels) * previousChannels + channel;
+      return channel >= previousChannels
+        ? defaultDirection
+        : (next.channelDirections?.[previousIndex] ?? defaultDirection);
+    });
+    next.direction = summarizeChannelDirections(next.channelDirections);
+  }
+  return next;
+}
+
 export function updatePortGroupDrafts(
   project: ProjectRoot,
   groups: DevicePortGroupForm[],
@@ -163,40 +199,7 @@ export function updatePortGroupDrafts(
 ): DevicePortGroupForm[] {
   return rebalancePlannedCableRanges(
     project,
-    groups.map((group) => {
-      if (group.localId !== localId) {
-        return group;
-      }
-
-      const next = { ...group, ...updates };
-      const previousConnector = project.settings.connectorTypes.find(
-        (item) => item.id === group.connectorTypeId,
-      );
-      const connector = project.settings.connectorTypes.find((item) => item.id === next.connectorTypeId);
-      const channels = connector?.mode === 'multi' ? connector.channelCount : 1;
-      if (updates.connectorTypeId !== undefined && updates.connectorTypeId !== group.connectorTypeId) {
-        const previousChannels = previousConnector?.mode === 'multi' ? previousConnector.channelCount : 1;
-        next.connectorCount = group.connectorCount ?? Number(group.count) / previousChannels;
-        next.count = next.connectorCount * channels;
-      }
-      if (next.count !== '' && next.devicePortLabels && next.devicePortLabels.length !== Number(next.count)) {
-        next.devicePortLabels = null;
-      }
-      if (
-        (connector?.mode === 'multi' || group.channelDirections) &&
-        next.count !== '' &&
-        Number(next.count) > 0
-      ) {
-        const defaultDirection: PortDirection = next.direction === 'mixed' ? 'bidirectional' : next.direction;
-        next.channelDirections = Array.from({ length: Number(next.count) }, (_, index) =>
-          updates.direction && updates.direction !== 'mixed'
-            ? defaultDirection
-            : (next.channelDirections?.[index] ?? defaultDirection),
-        );
-        next.direction = summarizeChannelDirections(next.channelDirections);
-      }
-      return next;
-    }),
+    groups.map((group) => (group.localId === localId ? patchPortGroupDraft(project, group, updates) : group)),
   );
 }
 

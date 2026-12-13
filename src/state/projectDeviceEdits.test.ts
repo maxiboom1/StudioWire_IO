@@ -72,7 +72,7 @@ describe('editDeviceInProject', () => {
       name: 'PROGRAM 1',
       label: 'PROGRAM-001',
     });
-    expect(result.project.cables.find((cable) => cable.id === 'cable-v-001')).toMatchObject({
+    expect(result.project.cables.find((cable) => cable.number === 'V-001')).toMatchObject({
       status: 'connected',
       sideAEndpoint: { id: 'port-group-router-outputs-port-0001', label: 'PROGRAM-001' },
       labelTop: 'PROGRAM-001',
@@ -174,13 +174,13 @@ describe('editDeviceInProject', () => {
       count: 1,
       firstCableNumber: 1,
       lastCableNumber: 1,
-      numberingRangeId: expect.any(String),
+      numberingRangeIds: [expect.any(String)],
     });
     expect(result.project.ports.find((port) => port.portGroupId === group?.id)).toMatchObject({
       label: 'MGMT-001',
-      plannedCableId: 'cable-n-001',
+      plannedCableId: result.project.cables.find((c) => c.number === 'N-001')!.id,
     });
-    expect(result.project.cables.find((cable) => cable.id === 'cable-n-001')).toMatchObject({
+    expect(result.project.cables.find((cable) => cable.number === 'N-001')).toMatchObject({
       number: 'N-001',
       labelTop: 'MGMT-001',
     });
@@ -233,7 +233,7 @@ describe('editDeviceInProject', () => {
       id: 'port-group-router-monitor',
       name: 'MONITOR',
       portLabelPattern: '{DEVICE}-MON-{000}',
-      numberingRangeId: null,
+      numberingRangeIds: [],
       firstCableNumber: null,
       lastCableNumber: null,
       createPlannedCables: false,

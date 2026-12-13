@@ -125,7 +125,7 @@ describe('connectPorts', () => {
     expect(winner.status).toBe('connected');
     expect(winner.sideAEndpoint.id).toBe(routerOut.id);
     expect(winner.sideBEndpoint.id).toBe(switcherIn.id);
-    expect(loser.status).toBe('retired');
+    expect(loser.status).toBe('standby');
   });
 
   it('allows a connected cable to terminate on a no-planned-cables port group', () => {
@@ -333,7 +333,7 @@ describe('connectPorts', () => {
 
     expect(getCableByNumber(secondResult.project, 'V-001').status).toBe('planned');
     expect(getCableByNumber(secondResult.project, 'V-009').status).toBe('connected');
-    expect(getCableByNumber(secondResult.project, 'V-010').status).toBe('retired');
+    expect(getCableByNumber(secondResult.project, 'V-010').status).toBe('standby');
   });
 
   it('clears a connection and restores both planned cable slots', () => {

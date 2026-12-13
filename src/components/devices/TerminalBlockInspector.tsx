@@ -1,3 +1,7 @@
+import { deleteTerminalBlockFromProject } from '../../domain/deviceDeletion';
+import { explainDeletion } from '../../domain/deviceEditImpact';
+import { ProductionNotice } from './ProductionNotice';
+import { useConfirmTerminalEdit } from './useConfirmTerminalEdit';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { buildDeleteTerminalBlockConfirmation } from '../../domain/prompts';
 import type { Device } from '../../domain/types';
@@ -11,11 +15,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
-import {
-  createEditTerminalBlockForm,
-  getTerminalBlockFormErrors,
-  toTerminalBlockEditInput,
-} from './terminalBlockForm';
+import { createEditTerminalBlockForm, getTerminalBlockFormErrors } from './terminalBlockForm';
 
 export function TerminalBlockInspector({
   device,
@@ -29,7 +29,8 @@ export function TerminalBlockInspector({
   const baseline = useMemo(() => createEditTerminalBlockForm(project, device), [device, project]);
   const [form, setForm] = useState(baseline);
   const [activeSection, setActiveSection] = useState<string | null>('edit');
-  const errors = getTerminalBlockFormErrors(project, form, device);
+  const production = project.project.mode === 'production';
+  const errors = production ? [] : getTerminalBlockFormErrors(project, form, device);
   const isDirty = JSON.stringify(form) !== JSON.stringify(baseline);
   const category = project.settings.categories.find((candidate) => candidate.id === device.categoryId);
   const rack = device.rackId ? project.racks.find((candidate) => candidate.id === device.rackId) : null;
@@ -45,14 +46,7 @@ export function TerminalBlockInspector({
   }, [baseline, device.id]);
 
   const discard = useCallback(() => setForm(baseline), [baseline]);
-  const save = useCallback(() => {
-    if (getTerminalBlockFormErrors(project, form, device).length > 0) {
-      return false;
-    }
-
-    editTerminalBlock(toTerminalBlockEditInput(device.id, form));
-    return true;
-  }, [device, editTerminalBlock, form, project]);
+  const save = useConfirmTerminalEdit(project, device, editTerminalBlock, form);
 
   useEffect(() => {
     onDirtyGuardChange?.({ isDirty, save, discard });
@@ -62,7 +56,11 @@ export function TerminalBlockInspector({
   async function handleDelete() {
     if (
       await confirm(
-        buildDeleteTerminalBlockConfirmation(device, getViewSourceImpact(project, 'device', device.id)),
+        explainDeletion(
+          buildDeleteTerminalBlockConfirmation(device, getViewSourceImpact(project, 'device', device.id)),
+          project,
+          deleteTerminalBlockFromProject(project, device.id),
+        ),
       )
     ) {
       deleteTerminalBlock(device.id);
@@ -73,14 +71,18 @@ export function TerminalBlockInspector({
     <InspectorShell
       title="TB Inspector"
       actions={
-        <>
-          <Button disabled={!isDirty || errors.length > 0} type="button" onClick={save}>
-            Save TB
-          </Button>
-          <Button variant="destructive" type="button" onClick={() => void handleDelete()}>
-            Delete TB
-          </Button>
-        </>
+        production ? (
+          <ProductionNotice />
+        ) : (
+          <>
+            <Button disabled={!isDirty || errors.length > 0} type="button" onClick={save}>
+              Save TB
+            </Button>
+            <Button variant="destructive" type="button" onClick={() => void handleDelete()}>
+              Delete TB
+            </Button>
+          </>
+        )
       }
     >
       <InspectorAccordion
@@ -91,7 +93,7 @@ export function TerminalBlockInspector({
             id: 'edit',
             title: 'Edit TB',
             content: (
-              <div className="editor-form inspector-form">
+              <fieldset disabled={production} className="editor-form inspector-form">
                 <div className="form-field">
                   <Label htmlFor="inspector-tb-name">TB Name</Label>
                   <Input
@@ -132,7 +134,7 @@ export function TerminalBlockInspector({
                   />
                 </div>
                 {errors.length > 0 ? <p className="inspector-form-error">{errors[0]}</p> : null}
-              </div>
+              </fieldset>
             ),
           },
           {

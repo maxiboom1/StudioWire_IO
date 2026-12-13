@@ -9,6 +9,7 @@ import { VerticalTabs } from '../common/AppTabs';
 import type { NewCategoryFormValue } from './settingsTypes';
 
 export function CategoriesPanel({
+  protectedMode = false,
   activeCategoryId,
   cablePrefixes,
   categories,
@@ -21,6 +22,7 @@ export function CategoriesPanel({
   onRemoveAssignment,
   onUpdateCategory,
 }: {
+  protectedMode?: boolean;
   activeCategoryId: string;
   cablePrefixes: CablePrefix[];
   categories: Category[];
@@ -125,6 +127,7 @@ export function CategoriesPanel({
               <label>
                 <span>Name</span>
                 <input
+                  disabled={protectedMode}
                   defaultValue={selectedCategory.name}
                   onBlur={(event) => {
                     const name = event.target.value.trim();
@@ -140,6 +143,7 @@ export function CategoriesPanel({
               <label>
                 <span>Default prefix</span>
                 <select
+                  disabled={protectedMode}
                   value={selectedCategory.defaultCablePrefix}
                   onChange={(event) =>
                     onUpdateCategory(selectedCategory.id, {
@@ -157,6 +161,7 @@ export function CategoriesPanel({
               <label>
                 <span>Color</span>
                 <input
+                  disabled={protectedMode}
                   aria-label={`${selectedCategory.name} color picker`}
                   type="color"
                   value={selectedCategory.color}
@@ -170,6 +175,7 @@ export function CategoriesPanel({
               ) : (
                 categoryConnectors.map((connectorType) => (
                   <button
+                    disabled={protectedMode}
                     key={connectorType.id}
                     type="button"
                     onClick={() =>

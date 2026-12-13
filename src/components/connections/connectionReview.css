@@ -1,0 +1,14 @@
+.standard-modal-frame.connection-review {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(640px, calc(100vw - 32px));
+  height: auto;
+  max-height: calc(100dvh - 32px);
+}
+
+.connection-review .standard-modal-footer,
+.connection-review .standard-modal-footer-actions {
+  flex-wrap: wrap;
+}
+.connection-review .standard-modal-footer-actions {
+  margin-left: auto;
+}

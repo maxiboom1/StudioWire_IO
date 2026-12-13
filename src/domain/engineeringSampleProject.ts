@@ -1,5 +1,5 @@
 import { createEmptyProject, createLocation, createRack } from './projectFactory';
-import { createDeviceInProject } from '../state/projectDeviceCommands';
+import { createDeviceInProject, createTerminalBlockInProject } from '../state/projectDeviceCommands';
 import { assignFrameCard } from './frameOperations';
 import { connectPorts } from './connections';
 import { assignCableType, changeCableTypeCatalog } from './cableTypes';
@@ -70,7 +70,7 @@ export function createEngineeringSampleProject(): ProjectRoot {
     createPlannedCables: first !== null,
   });
   const add = (device: DeviceDraft, portGroups: DevicePortGroupDraft[]) => {
-    const result = createDeviceInProject(project, { device, portGroups });
+    const result = createDeviceInProject(project, { device, portGroups }, (port) => 'demo-cable-' + port.id);
     if (!result.ok) throw new Error(result.error);
     project = result.project;
   };
@@ -108,6 +108,37 @@ export function createEngineeringSampleProject(): ProjectRoot {
     },
     [io('ETH', 'category-network', 'connector-rj45', 'bidirectional', 1, 'N', 2)],
   );
+  // A fully numbered studio example. MTX Out 1 is already wired to the switcher.
+  for (const [id, name, inputs, outputs, start] of [
+    ['demo-mtx', 'MTX', 20, 20, 1],
+    ['demo-multiviewer', 'Multiviewer', 16, 2, 41],
+    ['demo-atem', 'ATEM', 40, 24, 59],
+  ] as const) {
+    add({ ...draft(id, name), categoryId: 'category-video', code: name, labelPrefix: name }, [
+      io('IN', 'category-video', 'connector-bnc', 'input', inputs, 'V', start),
+      io('OUT', 'category-video', 'connector-bnc', 'output', outputs, 'V', start + inputs),
+    ]);
+  }
+  const demoWire = connectPorts(project, {
+    fromPortId: project.ports.find((p) => p.deviceId === 'demo-mtx' && p.direction === 'output')!.id,
+    toPortId: project.ports.find((p) => p.deviceId === 'demo-atem' && p.direction === 'input')!.id,
+  });
+  if (!demoWire.ok) throw new Error(demoWire.error);
+  project = demoWire.project;
+  const tb = createTerminalBlockInProject(project, {
+    id: 'sample-tb',
+    name: 'Video patch panel',
+    categoryId: 'category-video',
+    locationId: location.id,
+    labelPrefix: 'TB',
+    rackId: rack.id,
+    rackBottomRu: 12,
+    connectorTypeId: 'connector-bnc',
+    count: 8,
+    notes: '',
+  });
+  if (!tb.ok) throw new Error(tb.error);
+  project = tb.project;
   add(
     {
       ...draft('sample-video-source', 'SDI Source'),
@@ -117,7 +148,7 @@ export function createEngineeringSampleProject(): ProjectRoot {
       rackBottomRu: 20,
       rackSizeRu: 1,
     },
-    [io('SDI OUT', 'category-video', 'connector-bnc', 'output', 2, 'V', 1)],
+    [io('SDI OUT', 'category-video', 'connector-bnc', 'output', 2, 'V', 123)],
   );
   add({ ...draft('sample-video-monitor', 'SDI Monitor'), categoryId: 'category-video' }, [
     io('SDI IN', 'category-video', 'connector-micro-bnc', 'input', 2, 'V', null),

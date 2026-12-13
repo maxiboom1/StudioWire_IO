@@ -8,6 +8,8 @@ import { ActionContextMenu, type ContextAction } from './NavigatorActionMenu';
 
 interface NavigatorItemListProps {
   items: NavigatorTreeItem[];
+  locked: boolean;
+  upgradeAction: ContextAction | null;
   selection: SelectionState;
   isBranchOpen: (key: string) => boolean;
   onToggle: (key: string) => void;
@@ -32,26 +34,29 @@ function NavigatorItem({
   item,
   ...props
 }: Omit<NavigatorItemListProps, 'items'> & { item: NavigatorTreeItem }) {
-  const actions: ContextAction[] =
-    item.type === 'device'
-      ? [
-          item.device.kind === 'terminal_block'
-            ? { label: 'Edit TB', onSelect: () => props.onEditTerminalBlock(item.id) }
-            : {
-                label: item.device.kind === 'frame' ? 'Edit Frame' : 'Edit Device',
-                onSelect: () => props.onEditDevice(item.id),
-              },
-          ...(item.device.kind === 'device'
-            ? [
-                { label: 'Clone and Edit', onSelect: () => props.onCloneDevice(item.id) },
-                { label: 'Export Device Template', onSelect: () => props.onExportDeviceTemplate(item.id) },
-              ]
-            : []),
-        ]
-      : [];
+  const actions: ContextAction[] = [];
+  if (item.type === 'device') {
+    if (item.device.kind === 'terminal_block') {
+      if (!props.locked)
+        actions.push({ label: 'Edit TB', onSelect: () => props.onEditTerminalBlock(item.id) });
+    } else {
+      actions.push({
+        label: item.device.kind === 'frame' ? 'Edit Frame' : 'Edit Device',
+        onSelect: () => props.onEditDevice(item.id),
+      });
+    }
+    if (item.device.kind === 'device') {
+      actions.push(
+        { label: 'Clone and Edit', onSelect: () => props.onCloneDevice(item.id) },
+        { label: 'Export Device Template', onSelect: () => props.onExportDeviceTemplate(item.id) },
+      );
+    }
+  }
+  if (props.upgradeAction) actions.push(props.upgradeAction);
   const row = (
     <NavigatorItemButton
       item={item}
+      locked={props.locked}
       active={isSelected(props.selection, item.type, item.id)}
       onSelect={() => props.onSelectObject(item.type, item.id)}
     />
@@ -101,10 +106,12 @@ function NavigatorItem({
 
 function NavigatorItemButton({
   item,
+  locked,
   active,
   onSelect,
 }: {
   item: NavigatorTreeItem;
+  locked: boolean;
   active: boolean;
   onSelect: () => void;
 }) {
@@ -117,7 +124,13 @@ function NavigatorItemButton({
       data-canvas-draggable="true"
       draggable
       isActive={active}
-      title={item.type === 'device' ? getDeviceTreeTitle(item.device) : 'Drag to organize this rack'}
+      title={
+        locked && (item.type === 'rack' || !item.device.initialPlacement)
+          ? 'Drag to a View. Start Upgrade to move installed equipment.'
+          : item.type === 'device'
+            ? getDeviceTreeTitle(item.device)
+            : 'Drag to organize this rack'
+      }
       onClick={onSelect}
       onDragEnd={clearDeviceDragData}
       onDragStart={(event) =>

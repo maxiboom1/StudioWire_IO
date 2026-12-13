@@ -21,6 +21,11 @@ import { StudioWireObjectModals, type ObjectModalState } from './StudioWireObjec
 import type { ViewCanvasSelection } from '../views/viewEditorTypes';
 import { normalizeViewMovableSelection } from '../../domain/viewSelection';
 import { ViewCanvasHistoryProvider } from '../views/ViewCanvasHistoryContext';
+import type { ModeOperation } from '../../domain/projectModes';
+import { ProjectModeDialog } from './ProjectModeDialog';
+import { UpgradeChangesWorkspace } from './UpgradeChangesWorkspace';
+import { StartUpgradeContext } from './useStartUpgrade';
+import { Button } from '../ui/button';
 
 export function StudioWireShell() {
   return (
@@ -33,6 +38,7 @@ export function StudioWireShell() {
 function StudioWireShellContent() {
   const {
     project,
+    statusMessage,
     importError,
     dismissImportError,
     projectLifecycleRevision = 0,
@@ -45,6 +51,7 @@ function StudioWireShellContent() {
     selectedObjectId: null,
   });
   const [activeView, setActiveView] = useState<AppView>('workspace');
+  const [operation, setOperation] = useState<ModeOperation | null>(null);
   const [modal, setModal] = useState<ObjectModalState>(null);
   const [inspectorGuard, setInspectorGuard] = useState<InspectorDirtyGuard | null>(null);
   const [viewCanvasSelection, setViewCanvasSelection] = useState<ViewCanvasSelection | null>(null);
@@ -56,6 +63,7 @@ function StudioWireShellContent() {
     if (previousRevision === projectLifecycleRevision) return;
     setSelection({ selectedObjectType: 'project', selectedObjectId: project.project.id });
     setActiveView('workspace');
+    setOperation(null);
     setModal(null);
     setInspectorGuard(null);
     setViewCanvasSelection(null);
@@ -145,7 +153,7 @@ function StudioWireShellContent() {
 
   function selectObject(selectedObjectType: SelectedObjectType, selectedObjectId: string) {
     void runWithUnsavedGuard(() => {
-      if (selectedObjectType === 'view') {
+      if (selectedObjectType === 'view' || activeView === 'changes') {
         setActiveView('workspace');
       }
       setSelection({ selectedObjectType, selectedObjectId });
@@ -198,95 +206,121 @@ function StudioWireShellContent() {
     void runWithUnsavedGuard(() => setModal({ type: 'terminal_block', locationId }));
   }
 
+  function requestOperation(next: ModeOperation) {
+    void runWithUnsavedGuard(() => setOperation(next));
+  }
+  const startUpgrade = () => requestOperation('startUpgrade');
+  const section = activeView === 'changes' && project.project.mode === 'planning' ? 'workspace' : activeView;
   const activeCanvasViewId =
-    activeView === 'workspace' && selection.selectedObjectType === 'view' ? selection.selectedObjectId : null;
+    section === 'workspace' && selection.selectedObjectType === 'view' ? selection.selectedObjectId : null;
 
   return (
-    <ViewCanvasHistoryProvider activeViewId={activeCanvasViewId}>
-      <SidebarProvider
-        className="app-frame"
-        data-topbar-actions={Boolean(persistenceBlocked || persistenceState === 'failed')}
-      >
-        <TopBar
-          activeView={activeView}
-          onSelectProject={selectProject}
-          onSelectSettings={selectSettings}
-          onViewChange={(view) => void runWithUnsavedGuard(() => setActiveView(view))}
-        />
-        <div className="app-body">
-          <LeftTree
-            selection={selection}
-            onSelectObject={selectObject}
-            onAddLocation={() => void runWithUnsavedGuard(() => setModal({ type: 'location' }))}
-            onAddRack={(locationId) => void runWithUnsavedGuard(() => setModal({ type: 'rack', locationId }))}
-            onAddDevice={openAddDevice}
-            onAddFrame={(locationId) =>
-              void runWithUnsavedGuard(() => setModal({ type: 'frame', locationId }))
-            }
-            onCloneDevice={openCloneDevice}
-            onEditDevice={openEditDevice}
-            onEditTerminalBlock={openEditTerminalBlock}
-            onAddTerminalBlock={openAddTerminalBlock}
-            onAddView={viewShell.openAddView}
-            onRenameView={viewShell.openRenameView}
-            onDeleteView={viewShell.requestDeleteView}
+    <StartUpgradeContext.Provider value={startUpgrade}>
+      <ViewCanvasHistoryProvider activeViewId={activeCanvasViewId}>
+        <SidebarProvider
+          className="app-frame"
+          data-topbar-actions={Boolean(persistenceBlocked || persistenceState === 'failed')}
+        >
+          <TopBar
+            activeView={section}
+            onOperation={requestOperation}
+            onSelectProject={selectProject}
+            onSelectSettings={selectSettings}
+            onViewChange={(view) => void runWithUnsavedGuard(() => setActiveView(view))}
           />
-          <SidebarInset className="app-shell">
-            {importError ? (
-              <div className="app-alert" role="alert">
-                <span>{importError}</span>
-                <button type="button" onClick={dismissImportError}>
-                  Dismiss
-                </button>
-              </div>
-            ) : null}
-            <section className="app-grid" aria-label={`${project.project.name} project editor`}>
-              {activeView === 'workspace' ? (
-                <Workspace
+          <div className="app-body" data-section={section}>
+            <LeftTree
+              selection={selection}
+              onSelectObject={selectObject}
+              onAddLocation={() => void runWithUnsavedGuard(() => setModal({ type: 'location' }))}
+              onAddRack={(locationId) =>
+                void runWithUnsavedGuard(() => setModal({ type: 'rack', locationId }))
+              }
+              onAddDevice={openAddDevice}
+              onAddFrame={(locationId) =>
+                void runWithUnsavedGuard(() => setModal({ type: 'frame', locationId }))
+              }
+              onCloneDevice={openCloneDevice}
+              onEditDevice={openEditDevice}
+              onEditTerminalBlock={openEditTerminalBlock}
+              onAddTerminalBlock={openAddTerminalBlock}
+              onAddView={viewShell.openAddView}
+              onRenameView={viewShell.openRenameView}
+              onDeleteView={viewShell.requestDeleteView}
+            />
+            <SidebarInset className="app-shell">
+              {project.project.mode === 'production' &&
+                statusMessage?.endsWith('Start Upgrade to make this change.') && (
+                  <div className="app-alert" role="alert">
+                    <span>{statusMessage}</span>
+                    <Button size="sm" type="button" onClick={startUpgrade}>
+                      Start Upgrade
+                    </Button>
+                  </div>
+                )}
+              {importError ? (
+                <div className="app-alert" role="alert">
+                  <span>{importError}</span>
+                  <button type="button" onClick={dismissImportError}>
+                    Dismiss
+                  </button>
+                </div>
+              ) : null}
+              <section className="app-grid" aria-label={`${project.project.name} project editor`}>
+                {section === 'changes' ? (
+                  <UpgradeChangesWorkspace
+                    key={project.project.mode}
+                    onDevice={(id) => selectObject('device', id)}
+                    onComplete={() => requestOperation('completeUpgrade')}
+                  />
+                ) : section === 'workspace' ? (
+                  <Workspace
+                    selection={selection}
+                    viewCanvasSelection={viewCanvasSelection}
+                    onViewCanvasSelectionChange={setViewCanvasSelection}
+                    onAddDevice={openAddDevice}
+                    onAddTerminalBlock={openAddTerminalBlock}
+                    onOpenDevice={(id) => selectObject('device', id)}
+                  />
+                ) : (
+                  <CablesWorkspace />
+                )}
+                <Inspector
                   selection={selection}
                   viewCanvasSelection={viewCanvasSelection}
                   onViewCanvasSelectionChange={setViewCanvasSelection}
-                  onAddDevice={openAddDevice}
-                  onAddTerminalBlock={openAddTerminalBlock}
-                  onOpenDevice={(id) => selectObject('device', id)}
+                  onOpenObject={(type, id) => selectObject(type, id)}
+                  onInspectorDirtyGuardChange={setInspectorGuard}
                 />
-              ) : (
-                <CablesWorkspace />
-              )}
-              <Inspector
-                selection={selection}
-                viewCanvasSelection={viewCanvasSelection}
-                onViewCanvasSelectionChange={setViewCanvasSelection}
-                onOpenObject={(type, id) => selectObject(type, id)}
-                onInspectorDirtyGuardChange={setInspectorGuard}
-              />
-              <ValidationPanel
-                onSelectIssue={(issue) => {
-                  const target = resolveIssueSelection(project, issue);
+                <ValidationPanel
+                  onSelectIssue={(issue) => {
+                    const target = resolveIssueSelection(project, issue);
 
-                  if (target) {
-                    void runWithUnsavedGuard(() => {
-                      setActiveView('workspace');
-                      setSelection(target);
-                      setViewCanvasSelection(null);
-                    });
-                  }
-                }}
-              />
-            </section>
-          </SidebarInset>
-        </div>
-        <StudioWireObjectModals
-          modal={modal}
-          project={project}
-          onClose={() => setModal(null)}
-          onSubmitted={(type, id) => {
-            setModal(null);
-            selectObjectImmediately(type, id);
-          }}
-        />
-        {viewShell.modalElement}
-      </SidebarProvider>
-    </ViewCanvasHistoryProvider>
+                    if (target) {
+                      void runWithUnsavedGuard(() => {
+                        setActiveView('workspace');
+                        setSelection(target);
+                        setViewCanvasSelection(null);
+                      });
+                    }
+                  }}
+                />
+              </section>
+            </SidebarInset>
+          </div>
+          <StudioWireObjectModals
+            modal={modal}
+            project={project}
+            onClose={() => setModal(null)}
+            onSubmitted={(type, id) => {
+              setModal(null);
+              selectObjectImmediately(type, id);
+            }}
+          />
+          {viewShell.modalElement}
+          {operation && <ProjectModeDialog operation={operation} onClose={() => setOperation(null)} />}
+        </SidebarProvider>
+      </ViewCanvasHistoryProvider>
+    </StartUpgradeContext.Provider>
   );
 }

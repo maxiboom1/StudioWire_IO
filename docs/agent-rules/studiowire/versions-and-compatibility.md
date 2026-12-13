@@ -8,7 +8,7 @@
 - Each implementation prompt normally corresponds to one final owner-published or uploaded review version. Review fixes become the next versioned change; public history is not rewritten.
 - Planning and implementation-prompt document maintenance does not itself create an application release. The existing product-documentation release policy above remains in force.
 
-The earlier owner-requested documentation reorganization retained `0.2.9.10` as a scoped historical exception. It does not exempt future product-documentation releases from synchronization. Current application/project version is `0.2.10.5`; independent template format is `0.4.0`.
+The earlier owner-requested documentation reorganization retained `0.2.9.10` as a scoped historical exception. It does not exempt future product-documentation releases from synchronization. Current application/project version is `0.2.11.00`; independent template format is `0.4.0`.
 
 ## Development Compatibility Policy
 
@@ -27,7 +27,7 @@ The first production release establishes the compatibility baseline. Subsequent 
 
 ## Current Runtime
 
-The `0.2.10` engineering-model phase removed the former retained View migration chain and older template import branches. Only project `0.2.10.5` and template `0.4.0` are supported. Runtime does not read legacy storage keys or normalize earlier project shapes.
+The `0.2.10` engineering-model phase removed the former retained View migration chain and older template import branches. Only project `0.2.11.00` and template `0.4.0` are supported. Runtime does not read legacy storage keys or normalize earlier project shapes.
 
 Unsupported/corrupt active autosaves remain untouched; access/read failures also block writes. Transient recovery state survives New Project, Load Sample and Import. Readable originals download exactly as stored. Only explicit confirmed replacement resumes autosave to the unchanged active key. Older files cannot be converted by editing version metadata.
 

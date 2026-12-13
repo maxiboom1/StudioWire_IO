@@ -59,6 +59,26 @@ function fixture() {
 }
 
 describe('frame card placement', () => {
+  it('allows only first placement of new cards in Production and still validates installed cards', () => {
+    const { project, card, frame } = fixture();
+    const placement = { cardId: card.id, frameId: frame.id, startSlot: 1 };
+    project.project.mode = 'production';
+    expect(assignFrameCard(project, placement)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('Start Upgrade'),
+    });
+    card.initialPlacement = true;
+    const installed = assignFrameCard(project, placement);
+    if (!installed.ok) throw new Error(installed.error);
+    const placed = installed.project.devices.find((candidate) => candidate.id === card.id)!;
+    expect(placed.initialPlacement).toBeUndefined();
+    expect(getFrameDeviceError(installed.project, placed)).toBeNull();
+    expect(assignFrameCard(installed.project, { ...placement, startSlot: 3 }).ok).toBe(false);
+    expect(unassignFrameCard(installed.project, card.id).ok).toBe(false);
+    installed.project.project.mode = 'upgrade';
+    expect(unassignFrameCard(installed.project, card.id).ok).toBe(true);
+  });
+
   it('preserves connected wiring, numbering and existing View placements across card moves', () => {
     let project = structuredClone(sampleProject);
     const connection = connectPorts(project, {

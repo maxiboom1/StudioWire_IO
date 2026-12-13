@@ -4,6 +4,7 @@ export const STUDIOWIRE_SCHEMA_VERSION = STUDIOWIRE_CURRENT_VERSION;
 
 export type SchemaVersion = StudioWireSchemaVersion;
 
+export type ProjectMode = 'planning' | 'production' | 'upgrade';
 export const PROJECT_STATUS_VALUES = ['draft', 'approved', 'as_built'] as const;
 export const RACK_NUMBERING_DIRECTION_VALUES = ['bottom_to_top', 'top_to_bottom'] as const;
 export const DEVICE_KIND_VALUES = ['device', 'terminal_block', 'frame'] as const;
@@ -11,7 +12,7 @@ export const DEVICE_MOUNT_TYPE_VALUES = ['rack', 'non_rack', 'virtual', 'frame']
 export const EQUIPMENT_TYPE_VALUES = ['standalone', 'frame_card'] as const;
 export const PORT_DIRECTION_VALUES = ['input', 'output', 'bidirectional', 'rear', 'front'] as const;
 export const DEVICE_PORT_LABEL_MODE_VALUES = ['pattern', 'manual'] as const;
-export const CABLE_STATUS_VALUES = ['planned', 'connected', 'retired'] as const;
+export const CABLE_STATUS_VALUES = ['planned', 'connected', 'standby', 'retired'] as const;
 export const OBJECT_STATUS_VALUES = ['planned', 'connected'] as const;
 export const NUMBERING_RANGE_STATUS_VALUES = ['allocated', 'reserved_gap'] as const;
 export const ENDPOINT_TYPE_VALUES = ['device_port', 'tb_port', 'external', 'unknown'] as const;
@@ -69,6 +70,8 @@ export type ViewTextSize = (typeof VIEW_TEXT_SIZE_VALUES)[number];
 export type ConnectorIconKey = (typeof CONNECTOR_ICON_KEY_VALUES)[number];
 
 export interface ProjectRoot {
+  upgrade: import('./projectModes').UpgradeBaseline | null;
+  lastUpgradeReport: import('./projectModes').UpgradeReport | null;
   schemaVersion: SchemaVersion;
   project: ProjectInfo;
   settings: Settings;
@@ -86,6 +89,7 @@ export interface ProjectRoot {
 }
 
 export interface ProjectInfo {
+  mode: ProjectMode;
   id: string;
   name: string;
   customer: string;
@@ -272,6 +276,7 @@ export interface ViewPortRangeAnnotation {
 }
 
 export interface Device {
+  initialPlacement?: boolean;
   id: string;
   name: string;
   kind: DeviceKind;
@@ -314,7 +319,7 @@ export interface PortGroup {
   cablePrefix: string;
   firstCableNumber: number | null;
   lastCableNumber: number | null;
-  numberingRangeId: string | null;
+  numberingRangeIds: string[];
   createPlannedCables: boolean;
   locked: boolean;
   colorOverride: string | null;
@@ -338,6 +343,8 @@ export interface Port {
 }
 
 export interface Cable {
+  replacement?: boolean;
+  initialSpecification?: boolean;
   categoryId: string;
   cableTypeId: string;
   id: string;

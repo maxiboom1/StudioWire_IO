@@ -1,3 +1,5 @@
+import { ProductionNotice } from './ProductionNotice';
+import { useConfirmTerminalEdit } from './useConfirmTerminalEdit';
 import { useState, type FormEvent } from 'react';
 import type { Device } from '../../domain/types';
 import { useProject } from '../../state/ProjectContext';
@@ -6,11 +8,7 @@ import { StandardModalFooter } from '../common/StandardModalFooter';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import { TerminalBlockFormFields } from './TerminalBlockFormFields';
-import {
-  createEditTerminalBlockForm,
-  getTerminalBlockFormErrors,
-  toTerminalBlockEditInput,
-} from './terminalBlockForm';
+import { createEditTerminalBlockForm, getTerminalBlockFormErrors } from './terminalBlockForm';
 
 export function EditTerminalBlockModal({
   device,
@@ -25,15 +23,15 @@ export function EditTerminalBlockModal({
   const [form, setForm] = useState(() => createEditTerminalBlockForm(project, device));
   const errors = getTerminalBlockFormErrors(project, form, device);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const save = useConfirmTerminalEdit(project, device, editTerminalBlock, form);
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (errors.length > 0) {
       return;
     }
 
-    editTerminalBlock(toTerminalBlockEditInput(device.id, form));
-    onSaved(device.id);
+    if (await save()) onSaved(device.id);
   }
 
   return (
@@ -44,13 +42,18 @@ export function EditTerminalBlockModal({
     >
       <form className="editor-form standard-modal-form edit-terminal-block-form" onSubmit={handleSubmit}>
         <div className="standard-modal-content">
-          <TerminalBlockFormFields form={form} project={project} racks={project.racks} setForm={setForm} />
+          {project.project.mode === 'production' ? (
+            <ProductionNotice onClose={onClose} />
+          ) : (
+            <TerminalBlockFormFields form={form} project={project} racks={project.racks} setForm={setForm} />
+          )}
           <div className="form-messages">
-            {errors.map((error) => (
-              <Alert className="border-red-200 bg-red-50 text-red-800" key={error}>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            ))}
+            {project.project.mode !== 'production' &&
+              errors.map((error) => (
+                <Alert className="border-red-200 bg-red-50 text-red-800" key={error}>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              ))}
           </div>
         </div>
         <StandardModalFooter>

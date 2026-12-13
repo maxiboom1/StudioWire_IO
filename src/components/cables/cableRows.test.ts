@@ -15,6 +15,18 @@ function createState(project: ProjectRoot = structuredClone(sampleProject)): Pro
 }
 
 describe('buildCableTableRows', () => {
+  it('orders each prefix by numeric index after a reflow without changing stored cable order', () => {
+    const project = structuredClone(sampleProject);
+    const cable = project.cables[0];
+    project.cables = [
+      { ...cable, id: 'v1000', index: 1000, number: 'V-1000' },
+      { ...cable, id: 'n1', prefix: 'N', index: 1, number: 'N-001' },
+      { ...cable, id: 'v2', index: 2, number: 'V-002' },
+    ];
+    expect(buildCableTableRows(project).map((row) => row.cableNumber)).toEqual(['V-002', 'V-1000', 'N-001']);
+    expect(project.cables[0].number).toBe('V-1000');
+  });
+
   it('resolves output planned cable source and unknown destination', () => {
     const rows = buildCableTableRows(structuredClone(sampleProject));
     const row = rows.find((candidate) => candidate.cableNumber === 'V-001');

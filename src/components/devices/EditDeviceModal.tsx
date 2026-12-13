@@ -11,9 +11,11 @@ import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { CableAllocationChanges } from './CableAllocationChanges';
 import { PortGroupEditor } from './PortGroupEditor';
 import { SubLocationSelect } from './SubLocationSelect';
 import { useEditDeviceForm } from './useEditDeviceForm';
+import { ProductionNotice } from './ProductionNotice';
 import { DeviceEquipmentFields } from './DeviceEquipmentFields';
 
 export function EditDeviceModal({
@@ -67,7 +69,11 @@ export function EditDeviceModal({
   return (
     <ModalFrame
       title={device.kind === 'frame' ? 'Edit Frame' : 'Edit Device'}
-      description="Edit device metadata, relabel existing interfaces, and add new interfaces."
+      description={
+        form.production
+          ? 'Add new interfaces on the I/O tab. Existing hardware is protected.'
+          : 'Edit equipment and I/O, then review the affected cable numbers before saving.'
+      }
       onClose={onClose}
     >
       <form className="editor-form standard-modal-form add-device-form" onSubmit={handleSubmit}>
@@ -81,9 +87,12 @@ export function EditDeviceModal({
           onTabChange={setActiveTab}
         />
         <div className="standard-modal-content device-modal-tab-content">
+          {form.production && !form.interfaceItems.some((item) => !item.locked) ? (
+            <ProductionNotice onClose={onClose} />
+          ) : null}
           {activeTab === 'general' ? (
             <section className="modal-section device-modal-tab-panel">
-              <div className="form-grid two">
+              <fieldset disabled={form.production} className="form-grid two">
                 <DeviceEquipmentFields
                   device={form.device}
                   project={project}
@@ -132,6 +141,7 @@ export function EditDeviceModal({
                 <div className="form-field">
                   <FieldLabel htmlFor="edit-device-category">Category</FieldLabel>
                   <Select
+                    disabled={form.production}
                     value={form.device.categoryId}
                     onValueChange={(value) => form.setDevice({ categoryId: value })}
                   >
@@ -151,7 +161,7 @@ export function EditDeviceModal({
                   <FieldLabel htmlFor="edit-device-location">Location</FieldLabel>
                   <Select
                     value={form.device.locationId}
-                    disabled={Boolean(device.frameId)}
+                    disabled={form.production || Boolean(device.frameId)}
                     onValueChange={(value) => form.setDevice({ locationId: value })}
                   >
                     <SelectTrigger id="edit-device-location">
@@ -167,7 +177,7 @@ export function EditDeviceModal({
                   </Select>
                 </div>
                 <SubLocationSelect
-                  disabled={Boolean(device.frameId)}
+                  disabled={form.production || Boolean(device.frameId)}
                   id="edit-device-sub-location"
                   locationId={form.device.locationId}
                   project={project}
@@ -178,7 +188,7 @@ export function EditDeviceModal({
                   <FieldLabel htmlFor="edit-device-rack-size">Mount height (RU)</FieldLabel>
                   <Select
                     value={form.device.rackSizeRu ? String(form.device.rackSizeRu) : 'none'}
-                    disabled={form.device.equipmentType === 'frame_card'}
+                    disabled={form.production || form.device.equipmentType === 'frame_card'}
                     onValueChange={(value) =>
                       form.setDevice({ rackSizeRu: value === 'none' ? null : Number(value) })
                     }
@@ -196,10 +206,10 @@ export function EditDeviceModal({
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
-              {form.validation.errors.length > 0 ? (
+              </fieldset>
+              {form.errors.length > 0 ? (
                 <p role="alert" className="inspector-form-error">
-                  {form.validation.errors.join(' ')}
+                  {form.errors.join(' ')}
                 </p>
               ) : null}
             </section>
@@ -209,32 +219,23 @@ export function EditDeviceModal({
                 {form.interfaceItems.map((item) => (
                   <PortGroupEditor
                     categories={project.settings.categories}
-                    group={item.group}
+                    group={{ ...item.group, firstCableNumber: item.allocation?.firstCableNumber ?? null }}
+                    allocatedLast={item.allocation?.lastCableNumber ?? null}
+                    range={item.range}
                     isCollapsed={!expandedInterfaceIds.has(item.group.localId)}
                     key={item.group.localId}
-                    lockedFields={item.kind === 'existing'}
+                    lockedFields={item.locked}
                     settings={project.settings}
-                    onCategoryChange={
-                      item.kind === 'existing' ? () => undefined : form.updateNewPortGroupCategory
-                    }
+                    onCategoryChange={form.updateCategory}
                     onDragEnd={() => setDraggingInterfaceId(null)}
                     onDragStart={setDraggingInterfaceId}
                     onDrop={dropInterface}
-                    onPlannedCablesToggle={
-                      item.kind === 'existing' ? () => undefined : form.toggleNewPortGroupPlannedCables
+                    onPlannedCablesToggle={(localId, checked) =>
+                      form.update(localId, { createPlannedCables: checked })
                     }
-                    onRemove={item.kind === 'existing' ? undefined : form.removeNewPortGroup}
+                    onRemove={item.locked ? undefined : form.remove}
                     onToggleCollapsed={toggleInterfaceCollapsed}
-                    onUpdate={(localId, updates) =>
-                      item.kind === 'existing'
-                        ? form.updateExistingPortGroup(localId, {
-                            name: updates.name,
-                            portLabelPattern: updates.portLabelPattern,
-                            devicePortLabelPattern: updates.devicePortLabelPattern,
-                            colorOverride: updates.colorOverride,
-                          })
-                        : form.updateNewPortGroup(localId, updates)
-                    }
+                    onUpdate={form.update}
                   />
                 ))}
               </div>
@@ -242,12 +243,15 @@ export function EditDeviceModal({
                 Add I/O Interface
               </Button>
               <div className="form-messages">
-                {form.validation.warnings.map((warning) => (
-                  <Alert className="border-amber-200 bg-amber-50 text-amber-800" key={warning}>
-                    <AlertDescription>{warning}</AlertDescription>
+                <CableAllocationChanges changes={form.impact?.allocations} />
+                {form.impact?.confirmation ? (
+                  <Alert className="border-amber-200 bg-amber-50 text-amber-800">
+                    <AlertDescription className="whitespace-pre-line">
+                      {form.impact.confirmation.message}
+                    </AlertDescription>
                   </Alert>
-                ))}
-                {form.validation.errors.map((error) => (
+                ) : null}
+                {form.errors.map((error) => (
                   <Alert className="border-red-200 bg-red-50 text-red-800" key={error}>
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
@@ -261,7 +265,12 @@ export function EditDeviceModal({
           <Button variant="outline" type="button" onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={form.validation.errors.length > 0} type="submit">
+          <Button
+            disabled={
+              form.errors.length > 0 || (form.production && form.interfaceItems.every((item) => item.locked))
+            }
+            type="submit"
+          >
             Save Device
           </Button>
         </StandardModalFooter>

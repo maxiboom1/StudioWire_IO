@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react
 import { buildCrossLocationRackAssignmentConfirmation, type ConfirmationCopy } from '../../domain/prompts';
 import { analyzeRackPlacements } from '../../domain/rackDiagnostics';
 import { validateRackPlacement } from '../../domain/rackPlacement';
+import { canPlaceDevice } from '../../domain/modePolicy';
 import type { Device, ProjectRoot, Rack } from '../../domain/types';
 import type { MoveMountedDeviceInput } from '../../state/projectContextTypes';
 import { clearDeviceDragData, readDeviceDragData, writeDeviceDragData } from '../common/deviceDrag';
@@ -97,7 +98,7 @@ export function useRackViewController({
   }
 
   function handleDeviceDragStart(event: DragEvent<HTMLDivElement>, device: Device) {
-    if (!device.rackSizeRu || device.rackSizeRu <= 0) {
+    if (!canPlaceDevice(project, device) || !device.rackSizeRu || device.rackSizeRu <= 0) {
       event.preventDefault();
       return;
     }
@@ -142,11 +143,15 @@ export function useRackViewController({
       return;
     }
 
-    const result = validateRackPlacement(project, {
-      deviceId,
-      targetRackId: targetRack.id,
-      targetBottomRu: bottomRu,
-    });
+    const result = validateRackPlacement(
+      project,
+      {
+        deviceId,
+        targetRackId: targetRack.id,
+        targetBottomRu: bottomRu,
+      },
+      'move',
+    );
 
     if (result.ok) {
       const prompt = buildCrossLocationRackAssignmentConfirmation(project, result.device, result.targetRack);

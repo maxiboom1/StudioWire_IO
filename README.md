@@ -2,7 +2,7 @@
 
 StudioWire IO is a local broadcast engineering project editor. Structured project data describes equipment, ports, connections and cable numbering; technical views present that data.
 
-This repository contains the v0.2.10.5 React, TypeScript, Vite, Tailwind CSS and shadcn/ui app. It runs entirely in the browser with localStorage autosave and JSON import/export. The application and current project schema are both `0.2.10.5`.
+This repository contains the v0.2.11.00 React, TypeScript, Vite, Tailwind CSS and shadcn/ui app. It runs entirely in the browser with localStorage autosave and JSON import/export. The application and current project schema are both `0.2.11.00`.
 
 ## Agent Instructions
 
@@ -12,6 +12,7 @@ All maintained agent rules are centralized in [docs/agent-rules/README.md](docs/
 
 The local editor supports:
 
+- Project-wide Planning, Production and Upgrade modes, with live hardware and wiring changes, exact discard and a retained completion report.
 - Project settings, categories, single/multi-channel connector catalogs, compatibility groups, frame families, category-specific cable types and cable prefixes.
 - Locations, Folders, racks, standalone devices, modular frames/cards and fixed-1RU terminal blocks.
 - Buffered inspectors, guarded navigation/deletion, device cloning, rack/slot assignment and reusable device/card templates.
@@ -21,7 +22,7 @@ The local editor supports:
 - Persistent A3/A4 Views with live equipment/rack placements, manual port/range-anchored lines, Text, Areas, I/O Ranges, orthogonal route/Flex editing and transient 50-entry canvas undo/redo.
 - Current-format JSON import/export and local autosave. Unsupported or corrupt active autosaves remain untouched, with autosave blocked until explicit user replacement; original readable contents can be downloaded.
 
-View lines are presentation data; drawing a line does not establish an engineering connection. Current exports use project schema `0.2.10.5`. Device templates use the independent current-only `0.4.0` format. Older project/template formats are rejected with a clear version error; there is no migration or legacy-key recovery path.
+View lines are presentation data; drawing a line does not establish an engineering connection. Current exports use project schema `0.2.11.00`. Device templates use the independent current-only `0.4.0` format. Older project/template formats are rejected with a clear version error; there is no migration or legacy-key recovery path.
 
 The engineering model intentionally stops at connector channels. It contains no pin wiring, electrical suitability rules, numbered harness trunks, rear modules or backplane connections. Frames show card names in their slot workspace, while cards retain their individual device diagrams. Generic frame families match exactly and are not wildcards.
 
@@ -58,6 +59,13 @@ The available development, stabilization and release checks are described in [Va
 - [Roadmap and version boundaries](docs/planning/ROADMAP.md).
 
 ## Version Changelog
+
+### v0.2.11.00
+
+- New projects start in Planning. Resizing an interface recalculates affected cable ranges across the studio and preserves compatible connections.
+- Production protects existing equipment, placements and numbers. Additions and wiring between free ports remain available.
+- Upgrade supports replacement equipment and reroutes, retires withdrawn numbers, shows net changes and can restore the original Production project. Confirmed reset to Planning releases retired numbers and clears report history.
+- Load Sample now includes a wired 20×20 MTX, a multiviewer, an ATEM switcher and a video patch panel. Earlier development projects remain unsupported. Device templates stay at `0.4.0`.
 
 ### v0.2.10.5
 

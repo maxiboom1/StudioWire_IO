@@ -319,7 +319,7 @@ describe('validateProject port group planned-cable mode rules', () => {
       throw new Error('Expected sample planned-cables port group');
     }
 
-    portGroup.numberingRangeId = null;
+    portGroup.numberingRangeIds = [];
 
     const codes = validateProject(project).map((issue) => issue.code);
 
@@ -390,7 +390,7 @@ describe('validateProject ledger rules', () => {
   it('reports reserved gap numbering range references and uncovered planned cables', () => {
     const project = structuredClone(sampleProject);
 
-    project.portGroups[0].numberingRangeId = 'range-v-reserved-gap-0005-0008';
+    project.portGroups[0].numberingRangeIds = ['range-v-reserved-gap-0005-0008'];
     project.numberingLedgers[0].ranges = project.numberingLedgers[0].ranges.filter(
       (range) => range.id !== 'range-v-router-outputs',
     );

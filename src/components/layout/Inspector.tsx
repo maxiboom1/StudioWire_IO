@@ -1,3 +1,4 @@
+import { useStartUpgrade } from './useStartUpgrade';
 import { getInspectorRows, resolveSelection, type SelectionState } from '../common/selection';
 import { useProject } from '../../state/ProjectContext';
 import { DeviceInspector } from '../devices/DeviceInspector';
@@ -26,6 +27,8 @@ export function Inspector({
   onOpenObject: (type: 'device' | 'rack', id: string) => void;
 }) {
   const { project } = useProject();
+  const startUpgrade = useStartUpgrade();
+  const locked = project.project.mode === 'production';
   const selected = resolveSelection(project, selection);
 
   if (!selected) {
@@ -43,15 +46,15 @@ export function Inspector({
     );
   }
 
-  if (selected.type === 'location') {
+  if (!locked && selected.type === 'location') {
     return <LocationInspector location={selected.value} onDirtyGuardChange={onInspectorDirtyGuardChange} />;
   }
 
-  if (selected.type === 'folder') {
+  if (!locked && selected.type === 'folder') {
     return <FolderInspector folder={selected.value} onDirtyGuardChange={onInspectorDirtyGuardChange} />;
   }
 
-  if (selected.type === 'rack') {
+  if (!locked && selected.type === 'rack') {
     return <RackInspector rack={selected.value} onDirtyGuardChange={onInspectorDirtyGuardChange} />;
   }
 
@@ -104,6 +107,16 @@ export function Inspector({
           <CardTitle>Inspector</CardTitle>
         </CardHeader>
         <CardContent>
+          {locked && ['location', 'folder', 'rack'].includes(selected.type) && (
+            <p className="mb-3 text-sm">
+              Production protects existing placements.{' '}
+              {startUpgrade && (
+                <button onClick={startUpgrade} type="button" className="font-semibold underline">
+                  Start Upgrade
+                </button>
+              )}
+            </p>
+          )}
           <dl>
             {getInspectorRows(project, selected).map(([label, value]) => (
               <div key={label}>

@@ -1,3 +1,4 @@
+import { finalizeDeviceAllocations } from '../domain/numberingPolicy';
 import { getGeneralCableTypeError, getGeneralCableTypeId } from '../domain/cableTypes';
 import { allocateCableRange } from '../domain/cableNumbers';
 import { getFrameDeviceError } from '../domain/frameOperations';
@@ -13,6 +14,7 @@ import type { DeviceDraft, DevicePortGroupDraft, TerminalBlockDraft } from './pr
 export function createDeviceInProject(
   project: ProjectRoot,
   payload: { device: DeviceDraft; portGroups: DevicePortGroupDraft[] },
+  cableIdForPort?: (port: Port) => string,
 ): { ok: true; project: ProjectRoot } | { ok: false; error: string } {
   for (const group of payload.portGroups.filter((item) => item.createPlannedCables)) {
     const error = getGeneralCableTypeError(project, group.categoryId);
@@ -44,6 +46,7 @@ export function createDeviceInProject(
   const labelPrefix = payload.device.labelPrefix || payload.device.code || payload.device.name;
   const device: Device = {
     id: deviceId,
+    ...(project.project.mode === 'production' && !payload.device.rackId ? { initialPlacement: true } : {}),
     name: payload.device.name,
     kind: payload.device.kind ?? 'device',
     equipmentType: payload.device.equipmentType ?? 'standalone',
@@ -143,6 +146,7 @@ export function createDeviceInProject(
         firstCableNumber,
         undefined,
         (categoryId) => getGeneralCableTypeId(project, categoryId),
+        cableIdForPort,
       );
 
       if (linked.cables.length !== groupPorts.length || linked.ports.some((port) => !port.plannedCableId)) {
@@ -153,7 +157,11 @@ export function createDeviceInProject(
       }
 
       groupPorts.splice(0, groupPorts.length, ...linked.ports);
-      newCables.push(...linked.cables);
+      newCables.push(
+        ...linked.cables.map((c) =>
+          project.project.mode === 'production' ? { ...c, initialSpecification: true } : c,
+        ),
+      );
     }
 
     newPortGroups.push({
@@ -171,7 +179,7 @@ export function createDeviceInProject(
       cablePrefix: draft.cablePrefix,
       firstCableNumber,
       lastCableNumber,
-      numberingRangeId,
+      numberingRangeIds: numberingRangeId ? [numberingRangeId] : [],
       createPlannedCables,
       locked: true,
       colorOverride: draft.colorOverride ?? null,
@@ -179,15 +187,13 @@ export function createDeviceInProject(
     newPorts.push(...groupPorts);
   }
 
-  return {
-    ok: true,
-    project: {
-      ...nextProject,
-      portGroups: [...nextProject.portGroups, ...newPortGroups],
-      ports: [...nextProject.ports, ...newPorts],
-      cables: [...nextProject.cables, ...newCables],
-    },
+  const added: ProjectRoot = {
+    ...nextProject,
+    portGroups: [...nextProject.portGroups, ...newPortGroups],
+    ports: [...nextProject.ports, ...newPorts],
+    cables: [...nextProject.cables, ...newCables],
   };
+  return { ok: true, project: finalizeDeviceAllocations(project, added, newCables) };
 }
 
 export function createTerminalBlockInProject(
@@ -300,7 +306,7 @@ export function createTerminalBlockInProject(
     connectorCount: draft.count,
     devicePortLabelPattern: rearDraft.devicePortLabelPattern ?? null,
     lastCableNumber: null,
-    numberingRangeId: null,
+    numberingRangeIds: [],
     devicePortLabelMode: 'pattern',
     locked: true,
     colorOverride: null,
@@ -312,7 +318,7 @@ export function createTerminalBlockInProject(
     connectorCount: draft.count,
     devicePortLabelPattern: frontDraft.devicePortLabelPattern ?? null,
     lastCableNumber: null,
-    numberingRangeId: null,
+    numberingRangeIds: [],
     devicePortLabelMode: 'pattern',
     locked: true,
     colorOverride: null,

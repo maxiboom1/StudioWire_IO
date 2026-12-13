@@ -1,10 +1,13 @@
 {
-  "schemaVersion": "0.2.10.5",
+  "schemaVersion": "0.2.11.00",
+  "upgrade": null,
+  "lastUpgradeReport": null,
   "project": {
     "id": "engineering-demo",
     "name": "StudioWire Engineering Demo",
     "customer": "Example Broadcast",
     "revision": "1",
+    "mode": "planning",
     "status": "draft",
     "createdAt": "2026-12-11T10:00:00.000Z",
     "updatedAt": "2026-12-11T10:00:00.000Z",
@@ -673,6 +676,110 @@
       "updatedAt": "2026-12-11T10:00:00.000Z"
     },
     {
+      "id": "demo-mtx",
+      "name": "MTX",
+      "kind": "device",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
+      "code": "MTX",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-video",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "role": "",
+      "labelPrefix": "MTX",
+      "mountType": "non_rack",
+      "rackId": null,
+      "rackSizeRu": null,
+      "rackBottomRu": null,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
+      "id": "demo-multiviewer",
+      "name": "Multiviewer",
+      "kind": "device",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
+      "code": "Multiviewer",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-video",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "role": "",
+      "labelPrefix": "Multiviewer",
+      "mountType": "non_rack",
+      "rackId": null,
+      "rackSizeRu": null,
+      "rackBottomRu": null,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
+      "id": "demo-atem",
+      "name": "ATEM",
+      "kind": "device",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
+      "code": "ATEM",
+      "manufacturer": "",
+      "model": "",
+      "categoryId": "category-video",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "role": "",
+      "labelPrefix": "ATEM",
+      "mountType": "non_rack",
+      "rackId": null,
+      "rackSizeRu": null,
+      "rackBottomRu": null,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
+      "id": "sample-tb",
+      "name": "Video patch panel",
+      "kind": "terminal_block",
+      "equipmentType": "standalone",
+      "frameTypeId": null,
+      "slotCount": null,
+      "slotSpan": 1,
+      "frameId": null,
+      "frameStartSlot": null,
+      "categoryId": "category-video",
+      "locationId": "engineering-room",
+      "subLocationId": null,
+      "labelPrefix": "TB",
+      "mountType": "rack",
+      "rackId": "engineering-rack",
+      "rackSizeRu": 1,
+      "rackBottomRu": 12,
+      "status": "planned",
+      "notes": "",
+      "createdAt": "2026-12-11T10:00:00.000Z",
+      "updatedAt": "2026-12-11T10:00:00.000Z"
+    },
+    {
       "id": "sample-video-source",
       "name": "SDI Source",
       "kind": "device",
@@ -797,7 +904,7 @@
       "cablePrefix": "N",
       "firstCableNumber": 1,
       "lastCableNumber": 1,
-      "numberingRangeId": "range-n-1-1-portgroup-port-group-acceptance-frame-eth-1",
+      "numberingRangeIds": ["range-n-1-1-portgroup-port-group-acceptance-frame-eth-1"],
       "createPlannedCables": true,
       "locked": true,
       "colorOverride": null
@@ -817,7 +924,7 @@
       "cablePrefix": "R",
       "firstCableNumber": 1,
       "lastCableNumber": 1,
-      "numberingRangeId": "range-r-1-1-portgroup-port-group-acceptance-frame-ref-2",
+      "numberingRangeIds": ["range-r-1-1-portgroup-port-group-acceptance-frame-ref-2"],
       "createPlannedCables": true,
       "locked": true,
       "colorOverride": null
@@ -837,7 +944,7 @@
       "cablePrefix": "A",
       "firstCableNumber": 1,
       "lastCableNumber": 8,
-      "numberingRangeId": "range-a-1-8-portgroup-port-group-acceptance-card-audio-out-1",
+      "numberingRangeIds": ["range-a-1-8-portgroup-port-group-acceptance-card-audio-out-1"],
       "createPlannedCables": true,
       "locked": true,
       "colorOverride": null
@@ -857,8 +964,168 @@
       "cablePrefix": "N",
       "firstCableNumber": 2,
       "lastCableNumber": 2,
-      "numberingRangeId": "range-n-2-2-portgroup-port-group-acceptance-wide-card-eth-1",
+      "numberingRangeIds": ["range-n-2-2-portgroup-port-group-acceptance-wide-card-eth-1"],
       "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-demo-mtx-in-1",
+      "deviceId": "demo-mtx",
+      "name": "IN",
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "count": 20,
+      "connectorCount": 20,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "V",
+      "firstCableNumber": 1,
+      "lastCableNumber": 20,
+      "numberingRangeIds": ["range-v-1-20-portgroup-port-group-demo-mtx-in-1"],
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-demo-mtx-out-2",
+      "deviceId": "demo-mtx",
+      "name": "OUT",
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "count": 20,
+      "connectorCount": 20,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "V",
+      "firstCableNumber": 21,
+      "lastCableNumber": 40,
+      "numberingRangeIds": ["range-v-21-40-portgroup-port-group-demo-mtx-out-2"],
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1",
+      "deviceId": "demo-multiviewer",
+      "name": "IN",
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "count": 16,
+      "connectorCount": 16,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "V",
+      "firstCableNumber": 41,
+      "lastCableNumber": 56,
+      "numberingRangeIds": ["range-v-41-56-portgroup-port-group-demo-multiviewer-in-1"],
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-demo-multiviewer-out-2",
+      "deviceId": "demo-multiviewer",
+      "name": "OUT",
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "count": 2,
+      "connectorCount": 2,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "V",
+      "firstCableNumber": 57,
+      "lastCableNumber": 58,
+      "numberingRangeIds": ["range-v-57-58-portgroup-port-group-demo-multiviewer-out-2"],
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-demo-atem-in-1",
+      "deviceId": "demo-atem",
+      "name": "IN",
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "count": 40,
+      "connectorCount": 40,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "V",
+      "firstCableNumber": 59,
+      "lastCableNumber": 98,
+      "numberingRangeIds": ["range-v-59-98-portgroup-port-group-demo-atem-in-1"],
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-demo-atem-out-2",
+      "deviceId": "demo-atem",
+      "name": "OUT",
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "count": 24,
+      "connectorCount": 24,
+      "portLabelPattern": "{I/O NAME}-{000}",
+      "devicePortLabelPattern": null,
+      "devicePortLabelMode": "pattern",
+      "cablePrefix": "V",
+      "firstCableNumber": 99,
+      "lastCableNumber": 122,
+      "numberingRangeIds": ["range-v-99-122-portgroup-port-group-demo-atem-out-2"],
+      "createPlannedCables": true,
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-sample-tb-rear",
+      "deviceId": "sample-tb",
+      "name": "REAR",
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "count": 8,
+      "portLabelPattern": "{DEVICE} (R)-{00}",
+      "devicePortLabelPattern": null,
+      "cablePrefix": "V",
+      "firstCableNumber": null,
+      "createPlannedCables": false,
+      "connectorCount": 8,
+      "lastCableNumber": null,
+      "numberingRangeIds": [],
+      "devicePortLabelMode": "pattern",
+      "locked": true,
+      "colorOverride": null
+    },
+    {
+      "id": "port-group-sample-tb-front",
+      "deviceId": "sample-tb",
+      "name": "FRONT",
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "count": 8,
+      "portLabelPattern": "{DEVICE} (F)-{00}",
+      "devicePortLabelPattern": null,
+      "cablePrefix": "V",
+      "firstCableNumber": null,
+      "createPlannedCables": false,
+      "connectorCount": 8,
+      "lastCableNumber": null,
+      "numberingRangeIds": [],
+      "devicePortLabelMode": "pattern",
       "locked": true,
       "colorOverride": null
     },
@@ -875,9 +1142,9 @@
       "devicePortLabelPattern": null,
       "devicePortLabelMode": "pattern",
       "cablePrefix": "V",
-      "firstCableNumber": 1,
-      "lastCableNumber": 2,
-      "numberingRangeId": "range-v-1-2-portgroup-port-group-sample-video-source-sdi-out-1",
+      "firstCableNumber": 123,
+      "lastCableNumber": 124,
+      "numberingRangeIds": ["range-v-123-124-portgroup-port-group-sample-video-source-sdi-out-1"],
       "createPlannedCables": true,
       "locked": true,
       "colorOverride": null
@@ -897,7 +1164,7 @@
       "cablePrefix": "V",
       "firstCableNumber": null,
       "lastCableNumber": null,
-      "numberingRangeId": null,
+      "numberingRangeIds": [],
       "createPlannedCables": false,
       "locked": true,
       "colorOverride": null
@@ -917,7 +1184,7 @@
       "cablePrefix": "A",
       "firstCableNumber": null,
       "lastCableNumber": null,
-      "numberingRangeId": null,
+      "numberingRangeIds": [],
       "createPlannedCables": false,
       "locked": true,
       "colorOverride": null
@@ -937,7 +1204,7 @@
       "cablePrefix": "C",
       "firstCableNumber": 1,
       "lastCableNumber": 15,
-      "numberingRangeId": "range-c-1-15-portgroup-port-group-acceptance-gpio-gpio-1",
+      "numberingRangeIds": ["range-c-1-15-portgroup-port-group-acceptance-gpio-gpio-1"],
       "createPlannedCables": true,
       "locked": true,
       "colorOverride": null
@@ -957,7 +1224,7 @@
       "direction": "bidirectional",
       "categoryId": "category-network",
       "connectorTypeId": "connector-rj45",
-      "plannedCableId": "cable-n-001",
+      "plannedCableId": "demo-cable-port-group-acceptance-frame-eth-1-port-0001",
       "notes": ""
     },
     {
@@ -973,7 +1240,7 @@
       "direction": "input",
       "categoryId": "category-reference",
       "connectorTypeId": "connector-bnc",
-      "plannedCableId": "cable-r-001",
+      "plannedCableId": "demo-cable-port-group-acceptance-frame-ref-2-port-0001",
       "notes": ""
     },
     {
@@ -989,7 +1256,7 @@
       "direction": "output",
       "categoryId": "category-audio",
       "connectorTypeId": "connector-db25",
-      "plannedCableId": "cable-a-001",
+      "plannedCableId": "demo-cable-port-group-acceptance-card-audio-out-1-port-0001",
       "notes": ""
     },
     {
@@ -1005,7 +1272,7 @@
       "direction": "output",
       "categoryId": "category-audio",
       "connectorTypeId": "connector-db25",
-      "plannedCableId": "cable-a-002",
+      "plannedCableId": "demo-cable-port-group-acceptance-card-audio-out-1-port-0002",
       "notes": ""
     },
     {
@@ -1021,7 +1288,7 @@
       "direction": "output",
       "categoryId": "category-audio",
       "connectorTypeId": "connector-db25",
-      "plannedCableId": "cable-a-003",
+      "plannedCableId": "demo-cable-port-group-acceptance-card-audio-out-1-port-0003",
       "notes": ""
     },
     {
@@ -1037,7 +1304,7 @@
       "direction": "output",
       "categoryId": "category-audio",
       "connectorTypeId": "connector-db25",
-      "plannedCableId": "cable-a-004",
+      "plannedCableId": "demo-cable-port-group-acceptance-card-audio-out-1-port-0004",
       "notes": ""
     },
     {
@@ -1053,7 +1320,7 @@
       "direction": "output",
       "categoryId": "category-audio",
       "connectorTypeId": "connector-db25",
-      "plannedCableId": "cable-a-005",
+      "plannedCableId": "demo-cable-port-group-acceptance-card-audio-out-1-port-0005",
       "notes": ""
     },
     {
@@ -1069,7 +1336,7 @@
       "direction": "output",
       "categoryId": "category-audio",
       "connectorTypeId": "connector-db25",
-      "plannedCableId": "cable-a-006",
+      "plannedCableId": "demo-cable-port-group-acceptance-card-audio-out-1-port-0006",
       "notes": ""
     },
     {
@@ -1085,7 +1352,7 @@
       "direction": "output",
       "categoryId": "category-audio",
       "connectorTypeId": "connector-db25",
-      "plannedCableId": "cable-a-007",
+      "plannedCableId": "demo-cable-port-group-acceptance-card-audio-out-1-port-0007",
       "notes": ""
     },
     {
@@ -1101,7 +1368,7 @@
       "direction": "output",
       "categoryId": "category-audio",
       "connectorTypeId": "connector-db25",
-      "plannedCableId": "cable-a-008",
+      "plannedCableId": "demo-cable-port-group-acceptance-card-audio-out-1-port-0008",
       "notes": ""
     },
     {
@@ -1117,7 +1384,2215 @@
       "direction": "bidirectional",
       "categoryId": "category-network",
       "connectorTypeId": "connector-rj45",
-      "plannedCableId": "cable-n-002",
+      "plannedCableId": "demo-cable-port-group-acceptance-wide-card-eth-1-port-0001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0001",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "IN 1",
+      "label": "IN-001",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0002",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "IN 2",
+      "label": "IN-002",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0003",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
+      "name": "IN 3",
+      "label": "IN-003",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0003",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0004",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
+      "name": "IN 4",
+      "label": "IN-004",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0004",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0005",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 5,
+      "connectorIndex": 5,
+      "channelIndex": 1,
+      "name": "IN 5",
+      "label": "IN-005",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0005",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0006",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 6,
+      "connectorIndex": 6,
+      "channelIndex": 1,
+      "name": "IN 6",
+      "label": "IN-006",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0006",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0007",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 7,
+      "connectorIndex": 7,
+      "channelIndex": 1,
+      "name": "IN 7",
+      "label": "IN-007",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0007",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0008",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 8,
+      "connectorIndex": 8,
+      "channelIndex": 1,
+      "name": "IN 8",
+      "label": "IN-008",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0008",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0009",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 9,
+      "connectorIndex": 9,
+      "channelIndex": 1,
+      "name": "IN 9",
+      "label": "IN-009",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0009",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0010",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 10,
+      "connectorIndex": 10,
+      "channelIndex": 1,
+      "name": "IN 10",
+      "label": "IN-010",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0010",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0011",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 11,
+      "connectorIndex": 11,
+      "channelIndex": 1,
+      "name": "IN 11",
+      "label": "IN-011",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0011",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0012",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 12,
+      "connectorIndex": 12,
+      "channelIndex": 1,
+      "name": "IN 12",
+      "label": "IN-012",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0012",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0013",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 13,
+      "connectorIndex": 13,
+      "channelIndex": 1,
+      "name": "IN 13",
+      "label": "IN-013",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0013",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0014",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 14,
+      "connectorIndex": 14,
+      "channelIndex": 1,
+      "name": "IN 14",
+      "label": "IN-014",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0014",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0015",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 15,
+      "connectorIndex": 15,
+      "channelIndex": 1,
+      "name": "IN 15",
+      "label": "IN-015",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0015",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0016",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 16,
+      "connectorIndex": 16,
+      "channelIndex": 1,
+      "name": "IN 16",
+      "label": "IN-016",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0016",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0017",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 17,
+      "connectorIndex": 17,
+      "channelIndex": 1,
+      "name": "IN 17",
+      "label": "IN-017",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0017",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0018",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 18,
+      "connectorIndex": 18,
+      "channelIndex": 1,
+      "name": "IN 18",
+      "label": "IN-018",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0018",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0019",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 19,
+      "connectorIndex": 19,
+      "channelIndex": 1,
+      "name": "IN 19",
+      "label": "IN-019",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0019",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-in-1-port-0020",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-in-1",
+      "index": 20,
+      "connectorIndex": 20,
+      "channelIndex": 1,
+      "name": "IN 20",
+      "label": "IN-020",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-in-1-port-0020",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0001",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "OUT 1",
+      "label": "OUT-001",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0002",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "OUT 2",
+      "label": "OUT-002",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0003",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
+      "name": "OUT 3",
+      "label": "OUT-003",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0003",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0004",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
+      "name": "OUT 4",
+      "label": "OUT-004",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0004",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0005",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 5,
+      "connectorIndex": 5,
+      "channelIndex": 1,
+      "name": "OUT 5",
+      "label": "OUT-005",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0005",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0006",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 6,
+      "connectorIndex": 6,
+      "channelIndex": 1,
+      "name": "OUT 6",
+      "label": "OUT-006",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0006",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0007",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 7,
+      "connectorIndex": 7,
+      "channelIndex": 1,
+      "name": "OUT 7",
+      "label": "OUT-007",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0007",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0008",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 8,
+      "connectorIndex": 8,
+      "channelIndex": 1,
+      "name": "OUT 8",
+      "label": "OUT-008",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0008",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0009",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 9,
+      "connectorIndex": 9,
+      "channelIndex": 1,
+      "name": "OUT 9",
+      "label": "OUT-009",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0009",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0010",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 10,
+      "connectorIndex": 10,
+      "channelIndex": 1,
+      "name": "OUT 10",
+      "label": "OUT-010",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0010",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0011",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 11,
+      "connectorIndex": 11,
+      "channelIndex": 1,
+      "name": "OUT 11",
+      "label": "OUT-011",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0011",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0012",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 12,
+      "connectorIndex": 12,
+      "channelIndex": 1,
+      "name": "OUT 12",
+      "label": "OUT-012",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0012",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0013",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 13,
+      "connectorIndex": 13,
+      "channelIndex": 1,
+      "name": "OUT 13",
+      "label": "OUT-013",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0013",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0014",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 14,
+      "connectorIndex": 14,
+      "channelIndex": 1,
+      "name": "OUT 14",
+      "label": "OUT-014",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0014",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0015",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 15,
+      "connectorIndex": 15,
+      "channelIndex": 1,
+      "name": "OUT 15",
+      "label": "OUT-015",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0015",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0016",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 16,
+      "connectorIndex": 16,
+      "channelIndex": 1,
+      "name": "OUT 16",
+      "label": "OUT-016",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0016",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0017",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 17,
+      "connectorIndex": 17,
+      "channelIndex": 1,
+      "name": "OUT 17",
+      "label": "OUT-017",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0017",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0018",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 18,
+      "connectorIndex": 18,
+      "channelIndex": 1,
+      "name": "OUT 18",
+      "label": "OUT-018",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0018",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0019",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 19,
+      "connectorIndex": 19,
+      "channelIndex": 1,
+      "name": "OUT 19",
+      "label": "OUT-019",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0019",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-mtx-out-2-port-0020",
+      "deviceId": "demo-mtx",
+      "portGroupId": "port-group-demo-mtx-out-2",
+      "index": 20,
+      "connectorIndex": 20,
+      "channelIndex": 1,
+      "name": "OUT 20",
+      "label": "OUT-020",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-mtx-out-2-port-0020",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0001",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "IN 1",
+      "label": "IN-001",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0002",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "IN 2",
+      "label": "IN-002",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0003",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
+      "name": "IN 3",
+      "label": "IN-003",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0003",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0004",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
+      "name": "IN 4",
+      "label": "IN-004",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0004",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0005",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 5,
+      "connectorIndex": 5,
+      "channelIndex": 1,
+      "name": "IN 5",
+      "label": "IN-005",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0005",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0006",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 6,
+      "connectorIndex": 6,
+      "channelIndex": 1,
+      "name": "IN 6",
+      "label": "IN-006",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0006",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0007",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 7,
+      "connectorIndex": 7,
+      "channelIndex": 1,
+      "name": "IN 7",
+      "label": "IN-007",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0007",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0008",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 8,
+      "connectorIndex": 8,
+      "channelIndex": 1,
+      "name": "IN 8",
+      "label": "IN-008",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0008",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0009",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 9,
+      "connectorIndex": 9,
+      "channelIndex": 1,
+      "name": "IN 9",
+      "label": "IN-009",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0009",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0010",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 10,
+      "connectorIndex": 10,
+      "channelIndex": 1,
+      "name": "IN 10",
+      "label": "IN-010",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0010",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0011",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 11,
+      "connectorIndex": 11,
+      "channelIndex": 1,
+      "name": "IN 11",
+      "label": "IN-011",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0011",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0012",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 12,
+      "connectorIndex": 12,
+      "channelIndex": 1,
+      "name": "IN 12",
+      "label": "IN-012",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0012",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0013",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 13,
+      "connectorIndex": 13,
+      "channelIndex": 1,
+      "name": "IN 13",
+      "label": "IN-013",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0013",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0014",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 14,
+      "connectorIndex": 14,
+      "channelIndex": 1,
+      "name": "IN 14",
+      "label": "IN-014",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0014",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0015",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 15,
+      "connectorIndex": 15,
+      "channelIndex": 1,
+      "name": "IN 15",
+      "label": "IN-015",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0015",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-in-1-port-0016",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-in-1",
+      "index": 16,
+      "connectorIndex": 16,
+      "channelIndex": 1,
+      "name": "IN 16",
+      "label": "IN-016",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-in-1-port-0016",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-out-2-port-0001",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-out-2",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "OUT 1",
+      "label": "OUT-001",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-out-2-port-0001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-multiviewer-out-2-port-0002",
+      "deviceId": "demo-multiviewer",
+      "portGroupId": "port-group-demo-multiviewer-out-2",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "OUT 2",
+      "label": "OUT-002",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-multiviewer-out-2-port-0002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0001",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "IN 1",
+      "label": "IN-001",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0002",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "IN 2",
+      "label": "IN-002",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0003",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
+      "name": "IN 3",
+      "label": "IN-003",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0003",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0004",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
+      "name": "IN 4",
+      "label": "IN-004",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0004",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0005",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 5,
+      "connectorIndex": 5,
+      "channelIndex": 1,
+      "name": "IN 5",
+      "label": "IN-005",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0005",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0006",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 6,
+      "connectorIndex": 6,
+      "channelIndex": 1,
+      "name": "IN 6",
+      "label": "IN-006",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0006",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0007",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 7,
+      "connectorIndex": 7,
+      "channelIndex": 1,
+      "name": "IN 7",
+      "label": "IN-007",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0007",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0008",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 8,
+      "connectorIndex": 8,
+      "channelIndex": 1,
+      "name": "IN 8",
+      "label": "IN-008",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0008",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0009",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 9,
+      "connectorIndex": 9,
+      "channelIndex": 1,
+      "name": "IN 9",
+      "label": "IN-009",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0009",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0010",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 10,
+      "connectorIndex": 10,
+      "channelIndex": 1,
+      "name": "IN 10",
+      "label": "IN-010",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0010",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0011",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 11,
+      "connectorIndex": 11,
+      "channelIndex": 1,
+      "name": "IN 11",
+      "label": "IN-011",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0011",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0012",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 12,
+      "connectorIndex": 12,
+      "channelIndex": 1,
+      "name": "IN 12",
+      "label": "IN-012",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0012",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0013",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 13,
+      "connectorIndex": 13,
+      "channelIndex": 1,
+      "name": "IN 13",
+      "label": "IN-013",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0013",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0014",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 14,
+      "connectorIndex": 14,
+      "channelIndex": 1,
+      "name": "IN 14",
+      "label": "IN-014",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0014",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0015",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 15,
+      "connectorIndex": 15,
+      "channelIndex": 1,
+      "name": "IN 15",
+      "label": "IN-015",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0015",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0016",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 16,
+      "connectorIndex": 16,
+      "channelIndex": 1,
+      "name": "IN 16",
+      "label": "IN-016",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0016",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0017",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 17,
+      "connectorIndex": 17,
+      "channelIndex": 1,
+      "name": "IN 17",
+      "label": "IN-017",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0017",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0018",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 18,
+      "connectorIndex": 18,
+      "channelIndex": 1,
+      "name": "IN 18",
+      "label": "IN-018",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0018",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0019",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 19,
+      "connectorIndex": 19,
+      "channelIndex": 1,
+      "name": "IN 19",
+      "label": "IN-019",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0019",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0020",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 20,
+      "connectorIndex": 20,
+      "channelIndex": 1,
+      "name": "IN 20",
+      "label": "IN-020",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0020",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0021",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 21,
+      "connectorIndex": 21,
+      "channelIndex": 1,
+      "name": "IN 21",
+      "label": "IN-021",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0021",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0022",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 22,
+      "connectorIndex": 22,
+      "channelIndex": 1,
+      "name": "IN 22",
+      "label": "IN-022",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0022",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0023",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 23,
+      "connectorIndex": 23,
+      "channelIndex": 1,
+      "name": "IN 23",
+      "label": "IN-023",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0023",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0024",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 24,
+      "connectorIndex": 24,
+      "channelIndex": 1,
+      "name": "IN 24",
+      "label": "IN-024",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0024",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0025",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 25,
+      "connectorIndex": 25,
+      "channelIndex": 1,
+      "name": "IN 25",
+      "label": "IN-025",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0025",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0026",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 26,
+      "connectorIndex": 26,
+      "channelIndex": 1,
+      "name": "IN 26",
+      "label": "IN-026",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0026",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0027",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 27,
+      "connectorIndex": 27,
+      "channelIndex": 1,
+      "name": "IN 27",
+      "label": "IN-027",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0027",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0028",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 28,
+      "connectorIndex": 28,
+      "channelIndex": 1,
+      "name": "IN 28",
+      "label": "IN-028",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0028",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0029",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 29,
+      "connectorIndex": 29,
+      "channelIndex": 1,
+      "name": "IN 29",
+      "label": "IN-029",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0029",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0030",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 30,
+      "connectorIndex": 30,
+      "channelIndex": 1,
+      "name": "IN 30",
+      "label": "IN-030",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0030",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0031",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 31,
+      "connectorIndex": 31,
+      "channelIndex": 1,
+      "name": "IN 31",
+      "label": "IN-031",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0031",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0032",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 32,
+      "connectorIndex": 32,
+      "channelIndex": 1,
+      "name": "IN 32",
+      "label": "IN-032",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0032",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0033",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 33,
+      "connectorIndex": 33,
+      "channelIndex": 1,
+      "name": "IN 33",
+      "label": "IN-033",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0033",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0034",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 34,
+      "connectorIndex": 34,
+      "channelIndex": 1,
+      "name": "IN 34",
+      "label": "IN-034",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0034",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0035",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 35,
+      "connectorIndex": 35,
+      "channelIndex": 1,
+      "name": "IN 35",
+      "label": "IN-035",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0035",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0036",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 36,
+      "connectorIndex": 36,
+      "channelIndex": 1,
+      "name": "IN 36",
+      "label": "IN-036",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0036",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0037",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 37,
+      "connectorIndex": 37,
+      "channelIndex": 1,
+      "name": "IN 37",
+      "label": "IN-037",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0037",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0038",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 38,
+      "connectorIndex": 38,
+      "channelIndex": 1,
+      "name": "IN 38",
+      "label": "IN-038",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0038",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0039",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 39,
+      "connectorIndex": 39,
+      "channelIndex": 1,
+      "name": "IN 39",
+      "label": "IN-039",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0039",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-in-1-port-0040",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-in-1",
+      "index": 40,
+      "connectorIndex": 40,
+      "channelIndex": 1,
+      "name": "IN 40",
+      "label": "IN-040",
+      "devicePortLabelOverride": null,
+      "direction": "input",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-in-1-port-0040",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0001",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "OUT 1",
+      "label": "OUT-001",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0001",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0002",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "OUT 2",
+      "label": "OUT-002",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0002",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0003",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
+      "name": "OUT 3",
+      "label": "OUT-003",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0003",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0004",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
+      "name": "OUT 4",
+      "label": "OUT-004",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0004",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0005",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 5,
+      "connectorIndex": 5,
+      "channelIndex": 1,
+      "name": "OUT 5",
+      "label": "OUT-005",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0005",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0006",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 6,
+      "connectorIndex": 6,
+      "channelIndex": 1,
+      "name": "OUT 6",
+      "label": "OUT-006",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0006",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0007",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 7,
+      "connectorIndex": 7,
+      "channelIndex": 1,
+      "name": "OUT 7",
+      "label": "OUT-007",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0007",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0008",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 8,
+      "connectorIndex": 8,
+      "channelIndex": 1,
+      "name": "OUT 8",
+      "label": "OUT-008",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0008",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0009",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 9,
+      "connectorIndex": 9,
+      "channelIndex": 1,
+      "name": "OUT 9",
+      "label": "OUT-009",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0009",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0010",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 10,
+      "connectorIndex": 10,
+      "channelIndex": 1,
+      "name": "OUT 10",
+      "label": "OUT-010",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0010",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0011",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 11,
+      "connectorIndex": 11,
+      "channelIndex": 1,
+      "name": "OUT 11",
+      "label": "OUT-011",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0011",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0012",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 12,
+      "connectorIndex": 12,
+      "channelIndex": 1,
+      "name": "OUT 12",
+      "label": "OUT-012",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0012",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0013",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 13,
+      "connectorIndex": 13,
+      "channelIndex": 1,
+      "name": "OUT 13",
+      "label": "OUT-013",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0013",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0014",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 14,
+      "connectorIndex": 14,
+      "channelIndex": 1,
+      "name": "OUT 14",
+      "label": "OUT-014",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0014",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0015",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 15,
+      "connectorIndex": 15,
+      "channelIndex": 1,
+      "name": "OUT 15",
+      "label": "OUT-015",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0015",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0016",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 16,
+      "connectorIndex": 16,
+      "channelIndex": 1,
+      "name": "OUT 16",
+      "label": "OUT-016",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0016",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0017",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 17,
+      "connectorIndex": 17,
+      "channelIndex": 1,
+      "name": "OUT 17",
+      "label": "OUT-017",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0017",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0018",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 18,
+      "connectorIndex": 18,
+      "channelIndex": 1,
+      "name": "OUT 18",
+      "label": "OUT-018",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0018",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0019",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 19,
+      "connectorIndex": 19,
+      "channelIndex": 1,
+      "name": "OUT 19",
+      "label": "OUT-019",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0019",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0020",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 20,
+      "connectorIndex": 20,
+      "channelIndex": 1,
+      "name": "OUT 20",
+      "label": "OUT-020",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0020",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0021",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 21,
+      "connectorIndex": 21,
+      "channelIndex": 1,
+      "name": "OUT 21",
+      "label": "OUT-021",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0021",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0022",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 22,
+      "connectorIndex": 22,
+      "channelIndex": 1,
+      "name": "OUT 22",
+      "label": "OUT-022",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0022",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0023",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 23,
+      "connectorIndex": 23,
+      "channelIndex": 1,
+      "name": "OUT 23",
+      "label": "OUT-023",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0023",
+      "notes": ""
+    },
+    {
+      "id": "port-group-demo-atem-out-2-port-0024",
+      "deviceId": "demo-atem",
+      "portGroupId": "port-group-demo-atem-out-2",
+      "index": 24,
+      "connectorIndex": 24,
+      "channelIndex": 1,
+      "name": "OUT 24",
+      "label": "OUT-024",
+      "devicePortLabelOverride": null,
+      "direction": "output",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": "demo-cable-port-group-demo-atem-out-2-port-0024",
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-rear-port-0001",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-rear",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "REAR 1",
+      "label": "TB (R)-01",
+      "devicePortLabelOverride": null,
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-rear-port-0002",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-rear",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "REAR 2",
+      "label": "TB (R)-02",
+      "devicePortLabelOverride": null,
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-rear-port-0003",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-rear",
+      "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
+      "name": "REAR 3",
+      "label": "TB (R)-03",
+      "devicePortLabelOverride": null,
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-rear-port-0004",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-rear",
+      "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
+      "name": "REAR 4",
+      "label": "TB (R)-04",
+      "devicePortLabelOverride": null,
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-rear-port-0005",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-rear",
+      "index": 5,
+      "connectorIndex": 5,
+      "channelIndex": 1,
+      "name": "REAR 5",
+      "label": "TB (R)-05",
+      "devicePortLabelOverride": null,
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-rear-port-0006",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-rear",
+      "index": 6,
+      "connectorIndex": 6,
+      "channelIndex": 1,
+      "name": "REAR 6",
+      "label": "TB (R)-06",
+      "devicePortLabelOverride": null,
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-rear-port-0007",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-rear",
+      "index": 7,
+      "connectorIndex": 7,
+      "channelIndex": 1,
+      "name": "REAR 7",
+      "label": "TB (R)-07",
+      "devicePortLabelOverride": null,
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-rear-port-0008",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-rear",
+      "index": 8,
+      "connectorIndex": 8,
+      "channelIndex": 1,
+      "name": "REAR 8",
+      "label": "TB (R)-08",
+      "devicePortLabelOverride": null,
+      "direction": "rear",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-front-port-0001",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-front",
+      "index": 1,
+      "connectorIndex": 1,
+      "channelIndex": 1,
+      "name": "FRONT 1",
+      "label": "TB (F)-01",
+      "devicePortLabelOverride": null,
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-front-port-0002",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-front",
+      "index": 2,
+      "connectorIndex": 2,
+      "channelIndex": 1,
+      "name": "FRONT 2",
+      "label": "TB (F)-02",
+      "devicePortLabelOverride": null,
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-front-port-0003",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-front",
+      "index": 3,
+      "connectorIndex": 3,
+      "channelIndex": 1,
+      "name": "FRONT 3",
+      "label": "TB (F)-03",
+      "devicePortLabelOverride": null,
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-front-port-0004",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-front",
+      "index": 4,
+      "connectorIndex": 4,
+      "channelIndex": 1,
+      "name": "FRONT 4",
+      "label": "TB (F)-04",
+      "devicePortLabelOverride": null,
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-front-port-0005",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-front",
+      "index": 5,
+      "connectorIndex": 5,
+      "channelIndex": 1,
+      "name": "FRONT 5",
+      "label": "TB (F)-05",
+      "devicePortLabelOverride": null,
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-front-port-0006",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-front",
+      "index": 6,
+      "connectorIndex": 6,
+      "channelIndex": 1,
+      "name": "FRONT 6",
+      "label": "TB (F)-06",
+      "devicePortLabelOverride": null,
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-front-port-0007",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-front",
+      "index": 7,
+      "connectorIndex": 7,
+      "channelIndex": 1,
+      "name": "FRONT 7",
+      "label": "TB (F)-07",
+      "devicePortLabelOverride": null,
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
+      "notes": ""
+    },
+    {
+      "id": "port-group-sample-tb-front-port-0008",
+      "deviceId": "sample-tb",
+      "portGroupId": "port-group-sample-tb-front",
+      "index": 8,
+      "connectorIndex": 8,
+      "channelIndex": 1,
+      "name": "FRONT 8",
+      "label": "TB (F)-08",
+      "devicePortLabelOverride": null,
+      "direction": "front",
+      "categoryId": "category-video",
+      "connectorTypeId": "connector-bnc",
+      "plannedCableId": null,
       "notes": ""
     },
     {
@@ -1133,7 +3608,7 @@
       "direction": "output",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
-      "plannedCableId": "cable-v-001",
+      "plannedCableId": "demo-cable-port-group-sample-video-source-sdi-out-1-port-0001",
       "notes": ""
     },
     {
@@ -1149,7 +3624,7 @@
       "direction": "output",
       "categoryId": "category-video",
       "connectorTypeId": "connector-bnc",
-      "plannedCableId": "cable-v-002",
+      "plannedCableId": "demo-cable-port-group-sample-video-source-sdi-out-1-port-0002",
       "notes": ""
     },
     {
@@ -1325,7 +3800,7 @@
       "direction": "input",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-001",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0001",
       "notes": ""
     },
     {
@@ -1341,7 +3816,7 @@
       "direction": "input",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-002",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0002",
       "notes": ""
     },
     {
@@ -1357,7 +3832,7 @@
       "direction": "input",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-003",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0003",
       "notes": ""
     },
     {
@@ -1373,7 +3848,7 @@
       "direction": "input",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-004",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0004",
       "notes": ""
     },
     {
@@ -1389,7 +3864,7 @@
       "direction": "input",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-005",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0005",
       "notes": ""
     },
     {
@@ -1405,7 +3880,7 @@
       "direction": "input",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-006",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0006",
       "notes": ""
     },
     {
@@ -1421,7 +3896,7 @@
       "direction": "input",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-007",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0007",
       "notes": ""
     },
     {
@@ -1437,7 +3912,7 @@
       "direction": "input",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-008",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0008",
       "notes": ""
     },
     {
@@ -1453,7 +3928,7 @@
       "direction": "output",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-009",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0009",
       "notes": ""
     },
     {
@@ -1469,7 +3944,7 @@
       "direction": "output",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-010",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0010",
       "notes": ""
     },
     {
@@ -1485,7 +3960,7 @@
       "direction": "output",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-011",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0011",
       "notes": ""
     },
     {
@@ -1501,7 +3976,7 @@
       "direction": "output",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-012",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0012",
       "notes": ""
     },
     {
@@ -1517,7 +3992,7 @@
       "direction": "output",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-013",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0013",
       "notes": ""
     },
     {
@@ -1533,7 +4008,7 @@
       "direction": "output",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-014",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0014",
       "notes": ""
     },
     {
@@ -1549,7 +4024,7 @@
       "direction": "output",
       "categoryId": "category-control",
       "connectorTypeId": "connector-d15-15",
-      "plannedCableId": "cable-c-015",
+      "plannedCableId": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0015",
       "notes": ""
     }
   ],
@@ -1557,7 +4032,7 @@
     {
       "categoryId": "category-network",
       "cableTypeId": "cable-type-general-category-network",
-      "id": "cable-n-001",
+      "id": "demo-cable-port-group-acceptance-frame-eth-1-port-0001",
       "number": "N-001",
       "prefix": "N",
       "index": 1,
@@ -1580,7 +4055,7 @@
     {
       "categoryId": "category-reference",
       "cableTypeId": "cable-type-general-category-reference",
-      "id": "cable-r-001",
+      "id": "demo-cable-port-group-acceptance-frame-ref-2-port-0001",
       "number": "R-001",
       "prefix": "R",
       "index": 1,
@@ -1603,7 +4078,7 @@
     {
       "categoryId": "category-audio",
       "cableTypeId": "acceptance-audio-cable",
-      "id": "cable-a-001",
+      "id": "demo-cable-port-group-acceptance-card-audio-out-1-port-0001",
       "number": "A-001",
       "prefix": "A",
       "index": 1,
@@ -1626,7 +4101,7 @@
     {
       "categoryId": "category-audio",
       "cableTypeId": "cable-type-general-category-audio",
-      "id": "cable-a-002",
+      "id": "demo-cable-port-group-acceptance-card-audio-out-1-port-0002",
       "number": "A-002",
       "prefix": "A",
       "index": 2,
@@ -1649,7 +4124,7 @@
     {
       "categoryId": "category-audio",
       "cableTypeId": "cable-type-general-category-audio",
-      "id": "cable-a-003",
+      "id": "demo-cable-port-group-acceptance-card-audio-out-1-port-0003",
       "number": "A-003",
       "prefix": "A",
       "index": 3,
@@ -1672,7 +4147,7 @@
     {
       "categoryId": "category-audio",
       "cableTypeId": "cable-type-general-category-audio",
-      "id": "cable-a-004",
+      "id": "demo-cable-port-group-acceptance-card-audio-out-1-port-0004",
       "number": "A-004",
       "prefix": "A",
       "index": 4,
@@ -1695,7 +4170,7 @@
     {
       "categoryId": "category-audio",
       "cableTypeId": "cable-type-general-category-audio",
-      "id": "cable-a-005",
+      "id": "demo-cable-port-group-acceptance-card-audio-out-1-port-0005",
       "number": "A-005",
       "prefix": "A",
       "index": 5,
@@ -1718,7 +4193,7 @@
     {
       "categoryId": "category-audio",
       "cableTypeId": "cable-type-general-category-audio",
-      "id": "cable-a-006",
+      "id": "demo-cable-port-group-acceptance-card-audio-out-1-port-0006",
       "number": "A-006",
       "prefix": "A",
       "index": 6,
@@ -1741,7 +4216,7 @@
     {
       "categoryId": "category-audio",
       "cableTypeId": "cable-type-general-category-audio",
-      "id": "cable-a-007",
+      "id": "demo-cable-port-group-acceptance-card-audio-out-1-port-0007",
       "number": "A-007",
       "prefix": "A",
       "index": 7,
@@ -1764,7 +4239,7 @@
     {
       "categoryId": "category-audio",
       "cableTypeId": "cable-type-general-category-audio",
-      "id": "cable-a-008",
+      "id": "demo-cable-port-group-acceptance-card-audio-out-1-port-0008",
       "number": "A-008",
       "prefix": "A",
       "index": 8,
@@ -1787,7 +4262,7 @@
     {
       "categoryId": "category-network",
       "cableTypeId": "cable-type-general-category-network",
-      "id": "cable-n-002",
+      "id": "demo-cable-port-group-acceptance-wide-card-eth-1-port-0001",
       "number": "N-002",
       "prefix": "N",
       "index": 2,
@@ -1809,11 +4284,2817 @@
     },
     {
       "categoryId": "category-video",
-      "cableTypeId": "sample-video-cable",
-      "id": "cable-v-001",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0001",
       "number": "V-001",
       "prefix": "V",
       "index": 1,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0001",
+        "label": "IN-001"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-001",
+      "labelBottom": "IN-001",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0002",
+      "number": "V-002",
+      "prefix": "V",
+      "index": 2,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0002",
+        "label": "IN-002"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-002",
+      "labelBottom": "IN-002",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0003",
+      "number": "V-003",
+      "prefix": "V",
+      "index": 3,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0003",
+        "label": "IN-003"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-003",
+      "labelBottom": "IN-003",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0004",
+      "number": "V-004",
+      "prefix": "V",
+      "index": 4,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0004",
+        "label": "IN-004"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-004",
+      "labelBottom": "IN-004",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0005",
+      "number": "V-005",
+      "prefix": "V",
+      "index": 5,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0005",
+        "label": "IN-005"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-005",
+      "labelBottom": "IN-005",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0006",
+      "number": "V-006",
+      "prefix": "V",
+      "index": 6,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0006",
+        "label": "IN-006"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-006",
+      "labelBottom": "IN-006",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0007",
+      "number": "V-007",
+      "prefix": "V",
+      "index": 7,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0007",
+        "label": "IN-007"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-007",
+      "labelBottom": "IN-007",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0008",
+      "number": "V-008",
+      "prefix": "V",
+      "index": 8,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0008",
+        "label": "IN-008"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-008",
+      "labelBottom": "IN-008",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0009",
+      "number": "V-009",
+      "prefix": "V",
+      "index": 9,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0009",
+        "label": "IN-009"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-009",
+      "labelBottom": "IN-009",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0010",
+      "number": "V-010",
+      "prefix": "V",
+      "index": 10,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0010",
+        "label": "IN-010"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-010",
+      "labelBottom": "IN-010",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0011",
+      "number": "V-011",
+      "prefix": "V",
+      "index": 11,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0011",
+        "label": "IN-011"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-011",
+      "labelBottom": "IN-011",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0012",
+      "number": "V-012",
+      "prefix": "V",
+      "index": 12,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0012",
+        "label": "IN-012"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-012",
+      "labelBottom": "IN-012",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0013",
+      "number": "V-013",
+      "prefix": "V",
+      "index": 13,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0013",
+        "label": "IN-013"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-013",
+      "labelBottom": "IN-013",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0014",
+      "number": "V-014",
+      "prefix": "V",
+      "index": 14,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0014",
+        "label": "IN-014"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-014",
+      "labelBottom": "IN-014",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0015",
+      "number": "V-015",
+      "prefix": "V",
+      "index": 15,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0015",
+        "label": "IN-015"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-015",
+      "labelBottom": "IN-015",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0016",
+      "number": "V-016",
+      "prefix": "V",
+      "index": 16,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0016",
+        "label": "IN-016"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-016",
+      "labelBottom": "IN-016",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0017",
+      "number": "V-017",
+      "prefix": "V",
+      "index": 17,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0017",
+        "label": "IN-017"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-017",
+      "labelBottom": "IN-017",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0018",
+      "number": "V-018",
+      "prefix": "V",
+      "index": 18,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0018",
+        "label": "IN-018"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-018",
+      "labelBottom": "IN-018",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0019",
+      "number": "V-019",
+      "prefix": "V",
+      "index": 19,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0019",
+        "label": "IN-019"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-019",
+      "labelBottom": "IN-019",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-in-1-port-0020",
+      "number": "V-020",
+      "prefix": "V",
+      "index": 20,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-in-1-port-0020",
+        "label": "IN-020"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-020",
+      "labelBottom": "IN-020",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0001",
+      "number": "V-021",
+      "prefix": "V",
+      "index": 21,
+      "status": "connected",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0001",
+        "label": "OUT-001"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0001",
+        "label": "IN-001"
+      },
+      "labelTop": "OUT-001",
+      "labelMiddle": "V-021",
+      "labelBottom": "IN-001",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0002",
+      "number": "V-022",
+      "prefix": "V",
+      "index": 22,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0002",
+        "label": "OUT-002"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-002",
+      "labelMiddle": "V-022",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0003",
+      "number": "V-023",
+      "prefix": "V",
+      "index": 23,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0003",
+        "label": "OUT-003"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-003",
+      "labelMiddle": "V-023",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0004",
+      "number": "V-024",
+      "prefix": "V",
+      "index": 24,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0004",
+        "label": "OUT-004"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-004",
+      "labelMiddle": "V-024",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0005",
+      "number": "V-025",
+      "prefix": "V",
+      "index": 25,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0005",
+        "label": "OUT-005"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-005",
+      "labelMiddle": "V-025",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0006",
+      "number": "V-026",
+      "prefix": "V",
+      "index": 26,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0006",
+        "label": "OUT-006"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-006",
+      "labelMiddle": "V-026",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0007",
+      "number": "V-027",
+      "prefix": "V",
+      "index": 27,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0007",
+        "label": "OUT-007"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-007",
+      "labelMiddle": "V-027",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0008",
+      "number": "V-028",
+      "prefix": "V",
+      "index": 28,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0008",
+        "label": "OUT-008"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-008",
+      "labelMiddle": "V-028",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0009",
+      "number": "V-029",
+      "prefix": "V",
+      "index": 29,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0009",
+        "label": "OUT-009"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-009",
+      "labelMiddle": "V-029",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0010",
+      "number": "V-030",
+      "prefix": "V",
+      "index": 30,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0010",
+        "label": "OUT-010"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-010",
+      "labelMiddle": "V-030",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0011",
+      "number": "V-031",
+      "prefix": "V",
+      "index": 31,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0011",
+        "label": "OUT-011"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-011",
+      "labelMiddle": "V-031",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0012",
+      "number": "V-032",
+      "prefix": "V",
+      "index": 32,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0012",
+        "label": "OUT-012"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-012",
+      "labelMiddle": "V-032",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0013",
+      "number": "V-033",
+      "prefix": "V",
+      "index": 33,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0013",
+        "label": "OUT-013"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-013",
+      "labelMiddle": "V-033",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0014",
+      "number": "V-034",
+      "prefix": "V",
+      "index": 34,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0014",
+        "label": "OUT-014"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-014",
+      "labelMiddle": "V-034",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0015",
+      "number": "V-035",
+      "prefix": "V",
+      "index": 35,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0015",
+        "label": "OUT-015"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-015",
+      "labelMiddle": "V-035",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0016",
+      "number": "V-036",
+      "prefix": "V",
+      "index": 36,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0016",
+        "label": "OUT-016"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-016",
+      "labelMiddle": "V-036",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0017",
+      "number": "V-037",
+      "prefix": "V",
+      "index": 37,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0017",
+        "label": "OUT-017"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-017",
+      "labelMiddle": "V-037",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0018",
+      "number": "V-038",
+      "prefix": "V",
+      "index": 38,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0018",
+        "label": "OUT-018"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-018",
+      "labelMiddle": "V-038",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0019",
+      "number": "V-039",
+      "prefix": "V",
+      "index": 39,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0019",
+        "label": "OUT-019"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-019",
+      "labelMiddle": "V-039",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-mtx-out-2-port-0020",
+      "number": "V-040",
+      "prefix": "V",
+      "index": 40,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-mtx-out-2-port-0020",
+        "label": "OUT-020"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-020",
+      "labelMiddle": "V-040",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0001",
+      "number": "V-041",
+      "prefix": "V",
+      "index": 41,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0001",
+        "label": "IN-001"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-041",
+      "labelBottom": "IN-001",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0002",
+      "number": "V-042",
+      "prefix": "V",
+      "index": 42,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0002",
+        "label": "IN-002"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-042",
+      "labelBottom": "IN-002",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0003",
+      "number": "V-043",
+      "prefix": "V",
+      "index": 43,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0003",
+        "label": "IN-003"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-043",
+      "labelBottom": "IN-003",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0004",
+      "number": "V-044",
+      "prefix": "V",
+      "index": 44,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0004",
+        "label": "IN-004"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-044",
+      "labelBottom": "IN-004",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0005",
+      "number": "V-045",
+      "prefix": "V",
+      "index": 45,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0005",
+        "label": "IN-005"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-045",
+      "labelBottom": "IN-005",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0006",
+      "number": "V-046",
+      "prefix": "V",
+      "index": 46,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0006",
+        "label": "IN-006"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-046",
+      "labelBottom": "IN-006",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0007",
+      "number": "V-047",
+      "prefix": "V",
+      "index": 47,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0007",
+        "label": "IN-007"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-047",
+      "labelBottom": "IN-007",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0008",
+      "number": "V-048",
+      "prefix": "V",
+      "index": 48,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0008",
+        "label": "IN-008"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-048",
+      "labelBottom": "IN-008",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0009",
+      "number": "V-049",
+      "prefix": "V",
+      "index": 49,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0009",
+        "label": "IN-009"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-049",
+      "labelBottom": "IN-009",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0010",
+      "number": "V-050",
+      "prefix": "V",
+      "index": 50,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0010",
+        "label": "IN-010"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-050",
+      "labelBottom": "IN-010",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0011",
+      "number": "V-051",
+      "prefix": "V",
+      "index": 51,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0011",
+        "label": "IN-011"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-051",
+      "labelBottom": "IN-011",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0012",
+      "number": "V-052",
+      "prefix": "V",
+      "index": 52,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0012",
+        "label": "IN-012"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-052",
+      "labelBottom": "IN-012",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0013",
+      "number": "V-053",
+      "prefix": "V",
+      "index": 53,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0013",
+        "label": "IN-013"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-053",
+      "labelBottom": "IN-013",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0014",
+      "number": "V-054",
+      "prefix": "V",
+      "index": 54,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0014",
+        "label": "IN-014"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-054",
+      "labelBottom": "IN-014",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0015",
+      "number": "V-055",
+      "prefix": "V",
+      "index": 55,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0015",
+        "label": "IN-015"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-055",
+      "labelBottom": "IN-015",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-in-1-port-0016",
+      "number": "V-056",
+      "prefix": "V",
+      "index": 56,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-in-1-port-0016",
+        "label": "IN-016"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-056",
+      "labelBottom": "IN-016",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-out-2-port-0001",
+      "number": "V-057",
+      "prefix": "V",
+      "index": 57,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-out-2-port-0001",
+        "label": "OUT-001"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-001",
+      "labelMiddle": "V-057",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-multiviewer-out-2-port-0002",
+      "number": "V-058",
+      "prefix": "V",
+      "index": 58,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-multiviewer-out-2-port-0002",
+        "label": "OUT-002"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-002",
+      "labelMiddle": "V-058",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0001",
+      "number": "V-059",
+      "prefix": "V",
+      "index": 59,
+      "status": "standby",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0001",
+        "label": "IN-001"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-059",
+      "labelBottom": "IN-001",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0002",
+      "number": "V-060",
+      "prefix": "V",
+      "index": 60,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0002",
+        "label": "IN-002"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-060",
+      "labelBottom": "IN-002",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0003",
+      "number": "V-061",
+      "prefix": "V",
+      "index": 61,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0003",
+        "label": "IN-003"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-061",
+      "labelBottom": "IN-003",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0004",
+      "number": "V-062",
+      "prefix": "V",
+      "index": 62,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0004",
+        "label": "IN-004"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-062",
+      "labelBottom": "IN-004",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0005",
+      "number": "V-063",
+      "prefix": "V",
+      "index": 63,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0005",
+        "label": "IN-005"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-063",
+      "labelBottom": "IN-005",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0006",
+      "number": "V-064",
+      "prefix": "V",
+      "index": 64,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0006",
+        "label": "IN-006"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-064",
+      "labelBottom": "IN-006",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0007",
+      "number": "V-065",
+      "prefix": "V",
+      "index": 65,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0007",
+        "label": "IN-007"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-065",
+      "labelBottom": "IN-007",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0008",
+      "number": "V-066",
+      "prefix": "V",
+      "index": 66,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0008",
+        "label": "IN-008"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-066",
+      "labelBottom": "IN-008",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0009",
+      "number": "V-067",
+      "prefix": "V",
+      "index": 67,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0009",
+        "label": "IN-009"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-067",
+      "labelBottom": "IN-009",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0010",
+      "number": "V-068",
+      "prefix": "V",
+      "index": 68,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0010",
+        "label": "IN-010"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-068",
+      "labelBottom": "IN-010",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0011",
+      "number": "V-069",
+      "prefix": "V",
+      "index": 69,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0011",
+        "label": "IN-011"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-069",
+      "labelBottom": "IN-011",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0012",
+      "number": "V-070",
+      "prefix": "V",
+      "index": 70,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0012",
+        "label": "IN-012"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-070",
+      "labelBottom": "IN-012",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0013",
+      "number": "V-071",
+      "prefix": "V",
+      "index": 71,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0013",
+        "label": "IN-013"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-071",
+      "labelBottom": "IN-013",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0014",
+      "number": "V-072",
+      "prefix": "V",
+      "index": 72,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0014",
+        "label": "IN-014"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-072",
+      "labelBottom": "IN-014",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0015",
+      "number": "V-073",
+      "prefix": "V",
+      "index": 73,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0015",
+        "label": "IN-015"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-073",
+      "labelBottom": "IN-015",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0016",
+      "number": "V-074",
+      "prefix": "V",
+      "index": 74,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0016",
+        "label": "IN-016"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-074",
+      "labelBottom": "IN-016",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0017",
+      "number": "V-075",
+      "prefix": "V",
+      "index": 75,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0017",
+        "label": "IN-017"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-075",
+      "labelBottom": "IN-017",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0018",
+      "number": "V-076",
+      "prefix": "V",
+      "index": 76,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0018",
+        "label": "IN-018"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-076",
+      "labelBottom": "IN-018",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0019",
+      "number": "V-077",
+      "prefix": "V",
+      "index": 77,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0019",
+        "label": "IN-019"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-077",
+      "labelBottom": "IN-019",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0020",
+      "number": "V-078",
+      "prefix": "V",
+      "index": 78,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0020",
+        "label": "IN-020"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-078",
+      "labelBottom": "IN-020",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0021",
+      "number": "V-079",
+      "prefix": "V",
+      "index": 79,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0021",
+        "label": "IN-021"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-079",
+      "labelBottom": "IN-021",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0022",
+      "number": "V-080",
+      "prefix": "V",
+      "index": 80,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0022",
+        "label": "IN-022"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-080",
+      "labelBottom": "IN-022",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0023",
+      "number": "V-081",
+      "prefix": "V",
+      "index": 81,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0023",
+        "label": "IN-023"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-081",
+      "labelBottom": "IN-023",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0024",
+      "number": "V-082",
+      "prefix": "V",
+      "index": 82,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0024",
+        "label": "IN-024"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-082",
+      "labelBottom": "IN-024",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0025",
+      "number": "V-083",
+      "prefix": "V",
+      "index": 83,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0025",
+        "label": "IN-025"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-083",
+      "labelBottom": "IN-025",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0026",
+      "number": "V-084",
+      "prefix": "V",
+      "index": 84,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0026",
+        "label": "IN-026"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-084",
+      "labelBottom": "IN-026",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0027",
+      "number": "V-085",
+      "prefix": "V",
+      "index": 85,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0027",
+        "label": "IN-027"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-085",
+      "labelBottom": "IN-027",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0028",
+      "number": "V-086",
+      "prefix": "V",
+      "index": 86,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0028",
+        "label": "IN-028"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-086",
+      "labelBottom": "IN-028",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0029",
+      "number": "V-087",
+      "prefix": "V",
+      "index": 87,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0029",
+        "label": "IN-029"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-087",
+      "labelBottom": "IN-029",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0030",
+      "number": "V-088",
+      "prefix": "V",
+      "index": 88,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0030",
+        "label": "IN-030"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-088",
+      "labelBottom": "IN-030",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0031",
+      "number": "V-089",
+      "prefix": "V",
+      "index": 89,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0031",
+        "label": "IN-031"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-089",
+      "labelBottom": "IN-031",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0032",
+      "number": "V-090",
+      "prefix": "V",
+      "index": 90,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0032",
+        "label": "IN-032"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-090",
+      "labelBottom": "IN-032",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0033",
+      "number": "V-091",
+      "prefix": "V",
+      "index": 91,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0033",
+        "label": "IN-033"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-091",
+      "labelBottom": "IN-033",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0034",
+      "number": "V-092",
+      "prefix": "V",
+      "index": 92,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0034",
+        "label": "IN-034"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-092",
+      "labelBottom": "IN-034",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0035",
+      "number": "V-093",
+      "prefix": "V",
+      "index": 93,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0035",
+        "label": "IN-035"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-093",
+      "labelBottom": "IN-035",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0036",
+      "number": "V-094",
+      "prefix": "V",
+      "index": 94,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0036",
+        "label": "IN-036"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-094",
+      "labelBottom": "IN-036",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0037",
+      "number": "V-095",
+      "prefix": "V",
+      "index": 95,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0037",
+        "label": "IN-037"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-095",
+      "labelBottom": "IN-037",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0038",
+      "number": "V-096",
+      "prefix": "V",
+      "index": 96,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0038",
+        "label": "IN-038"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-096",
+      "labelBottom": "IN-038",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0039",
+      "number": "V-097",
+      "prefix": "V",
+      "index": 97,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0039",
+        "label": "IN-039"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-097",
+      "labelBottom": "IN-039",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-in-1-port-0040",
+      "number": "V-098",
+      "prefix": "V",
+      "index": 98,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "sideBEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-in-1-port-0040",
+        "label": "IN-040"
+      },
+      "labelTop": "",
+      "labelMiddle": "V-098",
+      "labelBottom": "IN-040",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0001",
+      "number": "V-099",
+      "prefix": "V",
+      "index": 99,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0001",
+        "label": "OUT-001"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-001",
+      "labelMiddle": "V-099",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0002",
+      "number": "V-100",
+      "prefix": "V",
+      "index": 100,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0002",
+        "label": "OUT-002"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-002",
+      "labelMiddle": "V-100",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0003",
+      "number": "V-101",
+      "prefix": "V",
+      "index": 101,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0003",
+        "label": "OUT-003"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-003",
+      "labelMiddle": "V-101",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0004",
+      "number": "V-102",
+      "prefix": "V",
+      "index": 102,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0004",
+        "label": "OUT-004"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-004",
+      "labelMiddle": "V-102",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0005",
+      "number": "V-103",
+      "prefix": "V",
+      "index": 103,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0005",
+        "label": "OUT-005"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-005",
+      "labelMiddle": "V-103",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0006",
+      "number": "V-104",
+      "prefix": "V",
+      "index": 104,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0006",
+        "label": "OUT-006"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-006",
+      "labelMiddle": "V-104",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0007",
+      "number": "V-105",
+      "prefix": "V",
+      "index": 105,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0007",
+        "label": "OUT-007"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-007",
+      "labelMiddle": "V-105",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0008",
+      "number": "V-106",
+      "prefix": "V",
+      "index": 106,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0008",
+        "label": "OUT-008"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-008",
+      "labelMiddle": "V-106",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0009",
+      "number": "V-107",
+      "prefix": "V",
+      "index": 107,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0009",
+        "label": "OUT-009"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-009",
+      "labelMiddle": "V-107",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0010",
+      "number": "V-108",
+      "prefix": "V",
+      "index": 108,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0010",
+        "label": "OUT-010"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-010",
+      "labelMiddle": "V-108",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0011",
+      "number": "V-109",
+      "prefix": "V",
+      "index": 109,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0011",
+        "label": "OUT-011"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-011",
+      "labelMiddle": "V-109",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0012",
+      "number": "V-110",
+      "prefix": "V",
+      "index": 110,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0012",
+        "label": "OUT-012"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-012",
+      "labelMiddle": "V-110",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0013",
+      "number": "V-111",
+      "prefix": "V",
+      "index": 111,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0013",
+        "label": "OUT-013"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-013",
+      "labelMiddle": "V-111",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0014",
+      "number": "V-112",
+      "prefix": "V",
+      "index": 112,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0014",
+        "label": "OUT-014"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-014",
+      "labelMiddle": "V-112",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0015",
+      "number": "V-113",
+      "prefix": "V",
+      "index": 113,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0015",
+        "label": "OUT-015"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-015",
+      "labelMiddle": "V-113",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0016",
+      "number": "V-114",
+      "prefix": "V",
+      "index": 114,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0016",
+        "label": "OUT-016"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-016",
+      "labelMiddle": "V-114",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0017",
+      "number": "V-115",
+      "prefix": "V",
+      "index": 115,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0017",
+        "label": "OUT-017"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-017",
+      "labelMiddle": "V-115",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0018",
+      "number": "V-116",
+      "prefix": "V",
+      "index": 116,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0018",
+        "label": "OUT-018"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-018",
+      "labelMiddle": "V-116",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0019",
+      "number": "V-117",
+      "prefix": "V",
+      "index": 117,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0019",
+        "label": "OUT-019"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-019",
+      "labelMiddle": "V-117",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0020",
+      "number": "V-118",
+      "prefix": "V",
+      "index": 118,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0020",
+        "label": "OUT-020"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-020",
+      "labelMiddle": "V-118",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0021",
+      "number": "V-119",
+      "prefix": "V",
+      "index": 119,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0021",
+        "label": "OUT-021"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-021",
+      "labelMiddle": "V-119",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0022",
+      "number": "V-120",
+      "prefix": "V",
+      "index": 120,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0022",
+        "label": "OUT-022"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-022",
+      "labelMiddle": "V-120",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0023",
+      "number": "V-121",
+      "prefix": "V",
+      "index": 121,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0023",
+        "label": "OUT-023"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-023",
+      "labelMiddle": "V-121",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "cable-type-general-category-video",
+      "id": "demo-cable-port-group-demo-atem-out-2-port-0024",
+      "number": "V-122",
+      "prefix": "V",
+      "index": 122,
+      "status": "planned",
+      "sideAEndpoint": {
+        "type": "device_port",
+        "id": "port-group-demo-atem-out-2-port-0024",
+        "label": "OUT-024"
+      },
+      "sideBEndpoint": {
+        "type": "unknown",
+        "id": null,
+        "label": "Unknown"
+      },
+      "labelTop": "OUT-024",
+      "labelMiddle": "V-122",
+      "labelBottom": "",
+      "notes": ""
+    },
+    {
+      "categoryId": "category-video",
+      "cableTypeId": "sample-video-cable",
+      "id": "demo-cable-port-group-sample-video-source-sdi-out-1-port-0001",
+      "number": "V-123",
+      "prefix": "V",
+      "index": 123,
       "status": "connected",
       "sideAEndpoint": {
         "type": "device_port",
@@ -1826,17 +7107,17 @@
         "label": "SDI IN-001"
       },
       "labelTop": "SDI OUT-001",
-      "labelMiddle": "V-001",
+      "labelMiddle": "V-123",
       "labelBottom": "SDI IN-001",
       "notes": ""
     },
     {
       "categoryId": "category-video",
       "cableTypeId": "cable-type-general-category-video",
-      "id": "cable-v-002",
-      "number": "V-002",
+      "id": "demo-cable-port-group-sample-video-source-sdi-out-1-port-0002",
+      "number": "V-124",
       "prefix": "V",
-      "index": 2,
+      "index": 124,
       "status": "planned",
       "sideAEndpoint": {
         "type": "device_port",
@@ -1849,14 +7130,14 @@
         "label": "Unknown"
       },
       "labelTop": "SDI OUT-002",
-      "labelMiddle": "V-002",
+      "labelMiddle": "V-124",
       "labelBottom": "",
       "notes": ""
     },
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-001",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0001",
       "number": "C-001",
       "prefix": "C",
       "index": 1,
@@ -1879,7 +7160,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-002",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0002",
       "number": "C-002",
       "prefix": "C",
       "index": 2,
@@ -1902,7 +7183,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-003",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0003",
       "number": "C-003",
       "prefix": "C",
       "index": 3,
@@ -1925,7 +7206,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-004",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0004",
       "number": "C-004",
       "prefix": "C",
       "index": 4,
@@ -1948,7 +7229,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-005",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0005",
       "number": "C-005",
       "prefix": "C",
       "index": 5,
@@ -1971,7 +7252,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-006",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0006",
       "number": "C-006",
       "prefix": "C",
       "index": 6,
@@ -1994,7 +7275,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-007",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0007",
       "number": "C-007",
       "prefix": "C",
       "index": 7,
@@ -2017,7 +7298,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-008",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0008",
       "number": "C-008",
       "prefix": "C",
       "index": 8,
@@ -2040,7 +7321,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-009",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0009",
       "number": "C-009",
       "prefix": "C",
       "index": 9,
@@ -2063,7 +7344,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-010",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0010",
       "number": "C-010",
       "prefix": "C",
       "index": 10,
@@ -2086,7 +7367,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-011",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0011",
       "number": "C-011",
       "prefix": "C",
       "index": 11,
@@ -2109,7 +7390,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-012",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0012",
       "number": "C-012",
       "prefix": "C",
       "index": 12,
@@ -2132,7 +7413,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-013",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0013",
       "number": "C-013",
       "prefix": "C",
       "index": 13,
@@ -2155,7 +7436,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-014",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0014",
       "number": "C-014",
       "prefix": "C",
       "index": 14,
@@ -2178,7 +7459,7 @@
     {
       "categoryId": "category-control",
       "cableTypeId": "cable-type-general-category-control",
-      "id": "cable-c-015",
+      "id": "demo-cable-port-group-acceptance-gpio-gpio-1-port-0015",
       "number": "C-015",
       "prefix": "C",
       "index": 15,
@@ -2264,13 +7545,79 @@
     },
     {
       "prefix": "V",
-      "nextSuggested": 3,
+      "nextSuggested": 125,
       "ranges": [
         {
-          "id": "range-v-1-2-portgroup-port-group-sample-video-source-sdi-out-1",
+          "id": "range-v-1-20-portgroup-port-group-demo-mtx-in-1",
           "prefix": "V",
           "from": 1,
-          "to": 2,
+          "to": 20,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-demo-mtx-in-1",
+          "reason": "Planned cables for MTX IN",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        },
+        {
+          "id": "range-v-21-40-portgroup-port-group-demo-mtx-out-2",
+          "prefix": "V",
+          "from": 21,
+          "to": 40,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-demo-mtx-out-2",
+          "reason": "Planned cables for MTX OUT",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        },
+        {
+          "id": "range-v-41-56-portgroup-port-group-demo-multiviewer-in-1",
+          "prefix": "V",
+          "from": 41,
+          "to": 56,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-demo-multiviewer-in-1",
+          "reason": "Planned cables for Multiviewer IN",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        },
+        {
+          "id": "range-v-57-58-portgroup-port-group-demo-multiviewer-out-2",
+          "prefix": "V",
+          "from": 57,
+          "to": 58,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-demo-multiviewer-out-2",
+          "reason": "Planned cables for Multiviewer OUT",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        },
+        {
+          "id": "range-v-59-98-portgroup-port-group-demo-atem-in-1",
+          "prefix": "V",
+          "from": 59,
+          "to": 98,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-demo-atem-in-1",
+          "reason": "Planned cables for ATEM IN",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        },
+        {
+          "id": "range-v-99-122-portgroup-port-group-demo-atem-out-2",
+          "prefix": "V",
+          "from": 99,
+          "to": 122,
+          "status": "allocated",
+          "ownerType": "portGroup",
+          "ownerId": "port-group-demo-atem-out-2",
+          "reason": "Planned cables for ATEM OUT",
+          "createdAt": "2026-12-11T10:00:00.000Z"
+        },
+        {
+          "id": "range-v-123-124-portgroup-port-group-sample-video-source-sdi-out-1",
+          "prefix": "V",
+          "from": 123,
+          "to": 124,
           "status": "allocated",
           "ownerType": "portGroup",
           "ownerId": "port-group-sample-video-source-sdi-out-1",

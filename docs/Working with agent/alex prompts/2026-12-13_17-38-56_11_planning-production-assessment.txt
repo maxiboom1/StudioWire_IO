@@ -1,0 +1,30 @@
+Load the StudioWire IO project context, read the agent rules and current specifications, and familiarize yourself with the latest development iteration. Today's task is to plan new feature that may affect whole system, or big parts on it.
+So.&#x20;
+How we build studio? First - simple scheme:
+we start from plannings, and drafts. moving boxes on the paper etc.
+On this Plan mode - we still didnt implemented this on real world - its just a plannings.
+All can be changes without any real work cost.
+Then, on some point, we decide to start build
+So, from this point - any change in plan may affect the real build - for example we wired already mtx out 1 to vtr 1 input, and if we change it in studiowire - we will need to rewire it in real world.&#x20;
+
+From other hand, on plan stage - it should be free - no point to strict and harden the cable numbering validations, etc.&#x20;
+
+My point is:
+
+Introduce global Planning and Production modes at project level.
+
+Once we are on planning mode - system managing cabling numbers automatically.&#x20;
+Once we are on plan mode - user allowed to edit existing devices I/o interfaces , and should automatically reassign cable numbering across all affected devices.
+Example:
+I open mtx device with 20 in and 20 video outs. (i reach v-0040 cable number)
+Then i open multiviewr with 16 ins and 2 outs, and then also atem sw with 40 ins and 24 outs.
+Until now everthing ok.
+Then i decive to modify the mtx and change it to 40 \* 40 i/o (instead 20\*20)
+
+In plan mode - i want to allow this. It means that we need to recalculate the cables, and nod just assign new available numbers.&#x20;
+
+In other hand - once the project state is production - useer not allowed to do that - and more than that - if he adding new ports to mtx - it should use next free cable numbers - and not re-calculate. I mean in production mode cable numbers cannot be changed.
+
+Please share your thougts about my idea - and what thats means in terms of current code base - how heavy this change is?
+
+If there are no critical stoppers - my next prompt will ask to create implementation plan

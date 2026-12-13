@@ -44,6 +44,7 @@ export function createProjectInfo(input: ProjectInfoInput): ProjectInfo {
     name: input.name,
     customer: input.customer ?? '',
     revision: input.revision ?? '0.1',
+    mode: 'planning',
     status: input.status ?? 'draft',
     createdAt: input.createdAt ?? timestamp,
     updatedAt: input.updatedAt ?? timestamp,
@@ -57,6 +58,8 @@ export function createEmptyProject(input: ProjectInfoInput): ProjectRoot {
 
   return {
     schemaVersion: STUDIOWIRE_SCHEMA_VERSION,
+    upgrade: null,
+    lastUpgradeReport: null,
     project,
     settings: createDefaultSettings(),
     locations: [],
@@ -246,7 +249,7 @@ export interface PortGroupInput {
   cablePrefix: string;
   firstCableNumber?: number | null;
   lastCableNumber?: number | null;
-  numberingRangeId?: string | null;
+  numberingRangeIds?: string[];
   createPlannedCables?: boolean;
   locked?: boolean;
   colorOverride?: string | null;
@@ -274,7 +277,7 @@ export function createPortGroup(input: PortGroupInput): PortGroup {
     cablePrefix: input.cablePrefix,
     firstCableNumber: input.firstCableNumber ?? null,
     lastCableNumber: input.lastCableNumber ?? null,
-    numberingRangeId: input.numberingRangeId ?? null,
+    numberingRangeIds: input.numberingRangeIds ?? [],
     createPlannedCables: input.createPlannedCables ?? false,
     locked: input.locked ?? false,
     colorOverride: input.colorOverride ?? null,
@@ -319,6 +322,7 @@ export interface PlannedCablesInput {
   portGroup: PortGroup;
   ports: Port[];
   status?: CableStatus;
+  cableIdForPort?: (port: Port) => string;
   getCableTypeId?: (categoryId: string) => string;
 }
 
@@ -342,6 +346,7 @@ export function createLinkedPlannedCablesForPortGroup(input: PlannedCablesInput)
     portGroup.firstCableNumber,
     input.status ?? 'planned',
     input.getCableTypeId,
+    input.cableIdForPort,
   );
 }
 

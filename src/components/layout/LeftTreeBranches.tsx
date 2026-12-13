@@ -14,6 +14,8 @@ import {
 import type { LocationTreeBranchModel } from './leftTreeModel';
 import { ActionContextMenu, type ContextAction } from './NavigatorActionMenu';
 import { NavigatorItemList } from './NavigatorTreeItems';
+import { useProject } from '../../state/ProjectContext';
+import { useStartUpgrade } from './useStartUpgrade';
 
 export { ActionContextMenu } from './NavigatorActionMenu';
 
@@ -60,6 +62,10 @@ export function LocationBranch({
   onToggle: (key: string) => void;
 }) {
   const { location } = branch;
+  const { project } = useProject();
+  const locked = project.project.mode === 'production';
+  const startUpgrade = useStartUpgrade();
+  const upgradeAction = locked && startUpgrade ? { label: 'Start Upgrade', onSelect: startUpgrade } : null;
 
   function moveToLocation(payload: NavigatorDragPayload) {
     onMoveNavigatorItemToFolder({
@@ -96,7 +102,7 @@ export function LocationBranch({
             <DropTargetButton
               isActive={isSelected(selection, 'location', location.id)}
               onClick={() => onSelectObject('location', location.id)}
-              onDropNavigatorItem={moveToLocation}
+              onDropNavigatorItem={locked ? undefined : moveToLocation}
             >
               <MapPin className="h-4 w-4 text-studio-muted" />
               <span className="min-w-0 flex-1 truncate">{location.name}</span>
@@ -112,10 +118,16 @@ export function LocationBranch({
                 actions={[
                   { label: 'Add Device', onSelect: () => onAddDevice(location.id) },
                   ...(onAddFrame ? [{ label: 'Add Frame', onSelect: () => onAddFrame(location.id) }] : []),
-                  {
-                    label: 'Rename Folder',
-                    onSelect: () => onRenameSubLocation(subLocationBranch.subLocation.id),
-                  },
+                  ...(locked
+                    ? upgradeAction
+                      ? [upgradeAction]
+                      : []
+                    : [
+                        {
+                          label: 'Rename Folder',
+                          onSelect: () => onRenameSubLocation(subLocationBranch.subLocation.id),
+                        },
+                      ]),
                 ]}
                 count={subLocationBranch.count}
                 emptyLabel="No items"
@@ -123,19 +135,24 @@ export function LocationBranch({
                 isOpen={isBranchOpen(subLocationBranch.key)}
                 key={subLocationBranch.subLocation.id}
                 label={subLocationBranch.subLocation.name}
-                onDropNavigatorItem={(payload) =>
-                  onMoveNavigatorItemToFolder({
-                    itemType: payload.type,
-                    itemId: payload.id,
-                    targetLocationId: location.id,
-                    targetFolderId: subLocationBranch.subLocation.id,
-                  })
+                onDropNavigatorItem={
+                  locked
+                    ? undefined
+                    : (payload) =>
+                        onMoveNavigatorItemToFolder({
+                          itemType: payload.type,
+                          itemId: payload.id,
+                          targetLocationId: location.id,
+                          targetFolderId: subLocationBranch.subLocation.id,
+                        })
                 }
                 onSelect={() => onSelectObject('folder', subLocationBranch.subLocation.id)}
                 onToggle={() => onToggle(subLocationBranch.key)}
               >
                 <NavigatorItemList
                   items={subLocationBranch.items}
+                  locked={locked}
+                  upgradeAction={upgradeAction}
                   isBranchOpen={isBranchOpen}
                   onToggle={onToggle}
                   selection={selection}
@@ -150,6 +167,8 @@ export function LocationBranch({
 
             <NavigatorItemList
               items={branch.items}
+              locked={locked}
+              upgradeAction={upgradeAction}
               isBranchOpen={isBranchOpen}
               onToggle={onToggle}
               selection={selection}
@@ -243,7 +262,7 @@ function DropTargetButton({
   children: ReactNode;
   isActive: boolean;
   onClick: () => void;
-  onDropNavigatorItem: (payload: NavigatorDragPayload) => void;
+  onDropNavigatorItem?: (payload: NavigatorDragPayload) => void;
 }) {
   const dragHandlers = useNavigatorDropTarget(onDropNavigatorItem);
 

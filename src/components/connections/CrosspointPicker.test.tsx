@@ -39,6 +39,7 @@ function createContext(
     statusMessage: '',
     importError: null,
     persistenceState: 'saved',
+    changeMode: vi.fn(),
     createNewProject: vi.fn(),
     loadSampleProject: vi.fn(),
     importProjectJson: vi.fn(async () => true),
@@ -132,5 +133,67 @@ describe('CrosspointPicker command payloads', () => {
     await user.click(await screen.findByText('Clear connection'));
 
     expect(disconnectPort).toHaveBeenCalledWith({ portId: originPort.id });
+  });
+});
+
+function connectedPorts(mode: 'upgrade' | 'production') {
+  let project = projectFixture();
+  const port = (label: string) => project.ports.find((candidate) => candidate.label === label)!.id;
+  for (const row of ['001', '002']) {
+    const result = connectPorts(project, { fromPortId: port(`OUT-${row}`), toPortId: port(`IN-${row}`) });
+    if (!result.ok) throw new Error(result.error);
+    project = result.project;
+  }
+  project.project.mode = mode;
+  contextHarness.current = createContext(project);
+  render(<CrosspointPicker ariaLabel="Change wiring" className="test-trigger" portId={port('OUT-001')} />);
+  return contextHarness.current;
+}
+
+describe('crosspoint review', () => {
+  it('prevents Production edits of an existing cable', async () => {
+    const user = userEvent.setup();
+    connectedPorts('production');
+    await user.click(screen.getByLabelText('Change wiring'));
+    expect(screen.getByText('V-001 is protected in Production.')).toBeTruthy();
+    expect(screen.queryByLabelText('Search ports')).toBeNull();
+    expect(screen.queryByText('Clear connection')).toBeNull();
+  });
+
+  it('shows both existing links, retirement and freed port details before applying a reroute', async () => {
+    const user = userEvent.setup();
+    const { project, connectPorts } = connectedPorts('upgrade');
+    await user.click(screen.getByLabelText('Change wiring'));
+    await user.type(screen.getByLabelText('Search ports'), 'IN-002');
+    await user.click(await screen.findByText('IN-002'));
+    const apply = (await screen.findByRole('button', { name: 'Apply change' })) as HTMLButtonElement;
+    expect(apply.disabled).toBe(true);
+    expect(screen.getByRole('radio', { name: 'Keep V-001' })).toBeTruthy();
+    await user.click(screen.getByRole('radio', { name: 'Use new cable' }));
+    expect(screen.getByText('Permanently retire V-001, V-002')).toBeTruthy();
+    await user.click(screen.getByRole('radio', { name: 'Keep V-002' }));
+    expect(screen.getByText('Permanently retire V-001')).toBeTruthy();
+    expect(screen.getByText(/OUT-002 · New planned cable/)).toBeTruthy();
+    expect(connectPorts).not.toHaveBeenCalled();
+    await user.click(apply);
+    expect(connectPorts).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reroute: {
+          expectedProject: project,
+          keepCableId: project.cables[1].id,
+          expectedCableIds: project.cables.slice(0, 2).map((c) => c.id),
+        },
+      }),
+    );
+  });
+
+  it('supports canceling a destructive Upgrade disconnect', async () => {
+    const user = userEvent.setup();
+    const { disconnectPort } = connectedPorts('upgrade');
+    await user.click(screen.getByLabelText('Change wiring'));
+    await user.click(screen.getByText('Clear connection'));
+    expect(await screen.findByText('Permanently retire V-001')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(disconnectPort).not.toHaveBeenCalled();
   });
 });

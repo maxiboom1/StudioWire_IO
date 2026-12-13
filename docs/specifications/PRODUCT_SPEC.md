@@ -1,8 +1,32 @@
-# StudioWire IO Product Spec v0.2.10.5
+# StudioWire IO Product Spec v0.2.11.00
 
-StudioWire IO v0.2.10.5 is the current local, frontend-only broadcast engineering project editor. The application edits structured project data and validates that data before it is saved or exported as JSON.
+StudioWire IO v0.2.11.00 is the current local, frontend-only broadcast engineering project editor. The application edits structured project data and validates that data before it is saved or exported as JSON.
 
 Drawings, spreadsheets, and CAD artifacts are not source documents. They are generated views or future v0.3.0.0 exports of the project data.
+
+## Project modes
+
+The header shows the current project mode and its available transitions. Project approval status is independent. Pending form edits must be resolved before switching. A confirmation applies only to the reviewed project. The editor offers a JSON backup and rejects invalid transitions. Views and administrative project information remain editable throughout.
+
+| Mode       | Equipment and wiring                                                                                                                                                                                             | Numbering                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Planning   | Add, edit, reorder or remove I/O and equipment. Confirm destructive changes.                                                                                                                                     | Recalculate affected prefixes in saved device, interface, physical connector and channel order. Skip explicit reserved gaps.    |
+| Production | Add equipment, append interfaces, place new additions, specify new cables once and wire free ports. Start Upgrade to change installed equipment, labels, occupied links, placement or existing type assignments. | Freeze existing allocations. New channels receive unused numbers.                                                               |
+| Upgrade    | Edit installed equipment, resize existing interfaces, replace devices and review rewiring against the Production project.                                                                                        | Keep existing numbers. Allocate new runs for growth. Retire removed numbers for the rest of Production and all future Upgrades. |
+
+New projects start in Planning. Starting Production accepts the design. Start Upgrade captures the current Production state, including additions since the previous acceptance. Completing an Upgrade validates the result, returns to Production and keeps the latest dated report. The cycle can repeat. Discarding an Upgrade restores the exact original project, including settings, Views and the previous report. Discard is intended for work that has yet to be performed physically.
+
+For a correction or test, an acknowledged reset from Production to Planning removes retirement history and the last report, then repacks live allocations around reserved gaps. A normal switcher replacement uses Upgrade. Delete the previous switcher, add the new hardware and reconnect it. Even if the name matches, the report identifies two distinct devices.
+
+### Wiring and change review
+
+An AUTO channel keeps a reservation when the opposite end supplies the active cable. Its status is standby. In Upgrade, breaking a link retires the active cable and affected standby reservations. Surviving AUTO channels receive new numbers immediately, with priority on reconnection. Removing temporary equipment also retires its numbers.
+
+During a direct Upgrade reroute, review both occupied ends, the resulting free ports and the retirements. Choose one compatible existing physical cable to keep its identity, type, number and notes, or request a fresh one. Cancellation leaves both links intact. Once disconnected or deleted, a retired cable cannot be selected again.
+
+Upgrade Changes compares the current hardware and wiring to the start of the Upgrade. Review additions, removals, modified interfaces and channel labels, connections, reroutes, cable types and permanent retirements. Changes undone before completion disappear from the comparison unless a number remains retired. Filter by device, change type, prefix or number. Open surviving sources and inspect the saved details for removed ones. Catalog, location, rack and slot placement, View and project metadata changes participate only in rollback.
+
+## Engineering model and existing workspaces
 
 Version `0.2.10.3` completes the engineering-model phase: configurable multi-channel physical connectors, per-channel wiring and cable numbers, category-specific physical cable types, and modular frames/cards with slot/family validation. The model stops at channel level; it does not model pins or electrical suitability.
 
@@ -72,10 +96,10 @@ Examples:
 - Folder name, description, contained-item counts, and guarded deletion.
 - Rack name, height, numbering direction, assigned device list, and standard-device rack unassign controls.
 - Device name, code, manufacturer, model, role, notes, location, folder, rack placement, and rack units.
-- Locked cable range note for device port groups.
+- Mode-aware cable allocation previews, including separate ranges for a single interface.
 - View name, Notes, page size, orientation, canvas counts, and guarded deletion. When a View placement is selected, the same Inspector switches to its View-only presentation label, virtual-grid coordinates, direct source opening, and source-safe removal.
 
-Object inspectors use one compact, continuous accordion. One parent section is open at a time, nested Device I/O sections may be opened independently, content scrolls within the inspector, and Save/Delete actions remain visible. Dirty inspector navigation is guarded by Save, Discard, and Cancel. Locations, folders, and racks are deleted only when no child objects reference them. Device and TB deletion safely removes owned topology while preserving surviving planned cable slots.
+Object inspectors use one compact, continuous accordion. One parent section is open at a time, nested Device I/O sections may be opened independently, content scrolls within the inspector, and Save/Delete actions remain visible. Dirty inspector navigation is guarded by Save, Discard, and Cancel. Locations, folders, and racks are deleted only when no child objects reference them. Device and TB deletion safely removes owned topology according to the active mode.
 
 The inspector must not invent fields that are not documented in `DATA_MODEL.md`.
 
@@ -164,7 +188,7 @@ Standard devices can be exported as device-template JSON from the navigator. Exp
 
 Standard devices also provide a `Clone and Edit` navigator action. It opens Add Device with the source hardware and ordered I/O definition prefilled, retains the source Location and Folder as editable defaults, clears rack/frame placement and runtime identity, preserves card capability/family/span and connector topology, and proposes fresh category-derived cable ranges. The draft still passes through the normal Add Device validation and does not create anything until the operator submits it.
 
-Normal devices can be edited after creation. Existing I/O connector quantity, total channel count, per-channel directions, connector, prefix, planned-cable mode, and cable range stay locked; users may edit interface names, Cable Label Patterns, Device Port Label Patterns, and per-row manual device labels, and may append new I/O interfaces with the same allocation rules used during creation.
+In Planning and Upgrade, edit existing interface quantity, connector, directions, labels and allocation settings. Surviving channels keep their identity and compatible View anchors. Review removed channels, lost references, cable changes and broken connections before applying destructive edits. Production permits appending new interfaces while protecting existing interfaces and labels.
 
 Rack-mounted standard devices can be unassigned from their rack without deleting the device. This clears rack assignment and RU placement, preserves mount height, and keeps the device in the rack's location. Terminal blocks are not unassigned through this workflow.
 
@@ -200,7 +224,7 @@ Device and View diagrams show shared connector/fanout groups on each occupied si
 
 New I/O interfaces default to `{I/O NAME}-{000}` Cable Label Patterns. A blank Device Port Label Pattern mirrors that cable-facing label; a separate pattern changes only the device-body presentation. `{0}` is unpadded, while `{00}` and `{000}` remain padded. Editing one device row freezes all current labels in that interface for independent manual editing; Reset to Pattern clears every override. Device label operations never alter `Port.label`, cable endpoints, cable tables, connectivity, or numbering.
 
-New Add/Edit Device interfaces derive their cable prefix from the selected category's `defaultCablePrefix`. Existing locked interfaces preserve their stored prefix.
+New interfaces derive their cable prefix from the selected category's `defaultCablePrefix`. The existing prefix is preserved unless an allowed edit changes it.
 
 ## Frames And Cards
 
@@ -218,7 +242,7 @@ Settings > Cables has vertical category tabs. Users add named physical specifica
 
 The Cables workspace is the only assignment UI. Its Cable type column supports category-filtered editing for planned/connected records and normal column filtering; retired records retain read-only history. New allocations use General. Cable category and known endpoint categories must match, and connector types must be assigned to that category. Existing connector groups permit configured simple cross-connector connections such as BNC to Micro BNC. Cable types do not create connector compatibility or join categories.
 
-Type/category metadata follows the numbered cable record. The lower-number connection winner retains its type; the retired record retains its own choice. Disconnect and surviving-owner reset preserve these values. Type editing never changes numbering, ledger allocations, endpoints or Views. Length, electrical performance, manufacturer/part-number fields and installation management remain future extensions.
+Type and category follow the numbered record. Normally the lower planned number supplies the connection. A fresh replacement reservation takes priority. Standby and retired records retain their own choices and are read-only. Type editing leaves numbering, ledger allocations, endpoints and Views unchanged. Length, electrical performance, manufacturer and part-number fields and installation management remain future extensions.
 
 ## Project Views
 
@@ -279,4 +303,4 @@ StudioWire IO v0.2 tracks planned cable numbers, direct device links, device/TB 
 
 The app excludes pin-level wiring, automatic pinout/electrical verification, numbered harness trunks, rear modules/backplanes, multi-channel TBs, frame cloning/template export, View print/export, prewire, Excel, Bartender, Visio, SVG/PDF document output, authentication and backend/database storage.
 
-Browser autosave is local-only and uses `studiowire.io.project.current`. Only current project `0.2.10.5` and template `0.4.0` formats are accepted; older formats are rejected and legacy keys are not read. Unsupported/corrupt active contents remain untouched. Access/read failures also pause writes. Recovery offers an exact original-content download when readable and requires explicit acknowledgement before replacing the stored record with the working project. New Project, Load Sample and Import preserve this guard. In-memory JSON export remains available after autosave failure.
+Browser autosave is local-only and uses `studiowire.io.project.current`. Only current project `0.2.11.00` and template `0.4.0` formats are accepted; older formats are rejected and legacy keys are not read. Unsupported/corrupt active contents remain untouched. Access/read failures also pause writes. Recovery offers an exact original-content download when readable and requires explicit acknowledgement before replacing the stored record with the working project. New Project, Load Sample and Import preserve this guard. In-memory JSON export remains available after autosave failure.

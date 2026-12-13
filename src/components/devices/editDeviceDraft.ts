@@ -1,30 +1,16 @@
-import { allocateCableRange, formatCableNumber, previewCableRange } from '../../domain/cableNumbers';
-import { isHexColor } from '../../domain/colors';
-import { findProjectItemNameConflict, formatProjectItemNameConflict } from '../../domain/projectItemNames';
-import { getConnectorsForCategory } from '../../domain/connectorCompatibility';
 import type { Device, PortGroup, ProjectRoot } from '../../domain/types';
-import type { EditDeviceInput } from '../../state/projectContextTypes';
-import type { EditDevicePortGroupOrderItem } from '../../state/projectTypes';
-import type { DeviceDraft } from '../../state/projectTypes';
-import {
-  addPortGroupDraft,
-  normalizeDeviceToken,
-  rebalancePlannedCableRanges,
-  removePortGroupDraft,
-  togglePortGroupPlannedCables,
-  updatePortGroupCategory,
-  updatePortGroupDrafts,
-  type AddDeviceValidation,
-  type DevicePortGroupForm,
-} from './addDeviceDraft';
-import type { AddDeviceLocalIdFactory } from './addDeviceLocalIds';
+import type {
+  EditDeviceInput,
+  DeviceDraft,
+  EditDevicePortGroupOrderItem,
+  DevicePortGroupDraft,
+} from '../../state/projectTypes';
+import { normalizeDeviceToken, type DevicePortGroupForm } from './addDeviceDraft';
 
 export interface ExistingPortGroupForm extends DevicePortGroupForm {
   id: string;
   existingDevicePortLabels: Array<{ portId: string; label: string }> | null;
 }
-
-export interface EditDeviceValidation extends AddDeviceValidation {}
 
 export function createEditDeviceDraft(device: Device): DeviceDraft {
   return {
@@ -64,215 +50,40 @@ export function createExistingPortGroupForms(
     }));
 }
 
-export function updateExistingPortGroupForms(
-  groups: ExistingPortGroupForm[],
-  id: string,
-  updates: Pick<
-    Partial<ExistingPortGroupForm>,
-    'name' | 'portLabelPattern' | 'devicePortLabelPattern' | 'colorOverride'
-  >,
-): ExistingPortGroupForm[] {
-  return groups.map((group) =>
-    group.id === id
-      ? {
-          ...group,
-          ...(updates.name === undefined ? {} : { name: updates.name }),
-          ...(updates.portLabelPattern === undefined ? {} : { portLabelPattern: updates.portLabelPattern }),
-          ...(updates.devicePortLabelPattern === undefined
-            ? {}
-            : { devicePortLabelPattern: updates.devicePortLabelPattern }),
-          ...(updates.colorOverride === undefined ? {} : { colorOverride: updates.colorOverride }),
-        }
-      : group,
-  );
-}
-
-export function addNewEditPortGroup(
-  project: ProjectRoot,
-  groups: DevicePortGroupForm[],
-  device: DeviceDraft,
-  makeLocalId: AddDeviceLocalIdFactory,
-  localId?: string,
-): DevicePortGroupForm[] {
-  return addPortGroupDraft(project, groups, device, makeLocalId, localId);
-}
-
-export function removeNewEditPortGroup(
-  project: ProjectRoot,
-  groups: DevicePortGroupForm[],
-  localId: string,
-): DevicePortGroupForm[] {
-  return rebalancePlannedCableRanges(project, removePortGroupDraft(project, groups, localId));
-}
-
-export function updateNewEditPortGroup(
-  project: ProjectRoot,
-  groups: DevicePortGroupForm[],
-  localId: string,
-  updates: Partial<DevicePortGroupForm>,
-): DevicePortGroupForm[] {
-  return updatePortGroupDrafts(project, groups, localId, updates);
-}
-
-export function updateNewEditPortGroupCategory(
-  project: ProjectRoot,
-  groups: DevicePortGroupForm[],
-  localId: string,
-  categoryId: string,
-): DevicePortGroupForm[] {
-  return updatePortGroupCategory(project, groups, localId, categoryId);
-}
-
-export function toggleNewEditPortGroupPlannedCables(
-  project: ProjectRoot,
-  groups: DevicePortGroupForm[],
-  localId: string,
-  checked: boolean,
-): DevicePortGroupForm[] {
-  return togglePortGroupPlannedCables(project, groups, localId, checked);
-}
-
-export function getEditDeviceValidation(
-  project: ProjectRoot,
-  device: DeviceDraft,
-  existingGroups: ExistingPortGroupForm[],
-  newGroups: DevicePortGroupForm[],
-): EditDeviceValidation {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-  let previewProject = project;
-
-  if (!device.name.trim()) {
-    errors.push('Device name is required.');
-  }
-
-  const nameConflict = findProjectItemNameConflict(project, device.name, {
-    id: device.id ?? '',
-    type: 'device',
-  });
-
-  if (nameConflict) {
-    errors.push(formatProjectItemNameConflict(nameConflict));
-  }
-
-  if (!device.categoryId) {
-    errors.push('Device category is required.');
-  }
-
-  if (!project.locations.some((location) => location.id === device.locationId)) {
-    errors.push('Device location is required.');
-  }
-
-  for (const group of existingGroups) {
-    if (!group.name.trim()) {
-      errors.push('Existing I/O Name is required.');
-    }
-
-    if (!group.portLabelPattern.trim()) {
-      errors.push(`${group.name || 'Existing interface'} label pattern is required.`);
-    }
-
-    if (
-      group.colorOverride !== null &&
-      group.colorOverride !== undefined &&
-      !isHexColor(group.colorOverride)
-    ) {
-      errors.push(`${group.name || 'Existing interface'} color override must use #RRGGBB.`);
-    }
-  }
-
-  for (const group of newGroups) {
-    const count = Number(group.count);
-    const hasValidCount = Number.isSafeInteger(count) && count > 0;
-
-    if (!group.name.trim()) {
-      errors.push('New I/O Name is required.');
-    }
-
-    if (!hasValidCount) {
-      errors.push(`${group.name || 'New interface'} count must be positive.`);
-    }
-
-    if (!project.settings.cablePrefixes.some((prefix) => prefix.prefix === group.cablePrefix)) {
-      errors.push(`${group.name || 'New interface'} uses an unknown cable prefix.`);
-    }
-
-    if (!project.settings.connectorTypes.some((connector) => connector.id === group.connectorTypeId)) {
-      errors.push(`${group.name || 'New interface'} uses an unknown connector.`);
-    } else if (
-      !getConnectorsForCategory(project.settings, group.categoryId).some(
-        (connector) => connector.id === group.connectorTypeId,
-      )
-    ) {
-      errors.push(`${group.name || 'New interface'} connector must be assigned to the selected category.`);
-    }
-
-    if (
-      group.colorOverride !== null &&
-      group.colorOverride !== undefined &&
-      !isHexColor(group.colorOverride)
-    ) {
-      errors.push(`${group.name || 'New interface'} color override must use #RRGGBB.`);
-    }
-
-    if (group.createPlannedCables) {
-      if (!group.firstCableNumber || group.firstCableNumber < 1) {
-        errors.push(`${group.name || 'New interface'} needs a positive first cable number.`);
-        continue;
-      }
-
-      if (!hasValidCount) {
-        continue;
-      }
-
-      const preview = previewCableRange(previewProject, group.cablePrefix, group.firstCableNumber, count);
-
-      for (const error of preview.errors) {
-        errors.push(`${group.name}: ${error.message}`);
-      }
-
-      if (preview.reservedGap) {
-        warnings.push(
-          `Numbers ${formatCableNumber(preview.reservedGap.prefix, preview.reservedGap.from)} to ${formatCableNumber(
-            preview.reservedGap.prefix,
-            preview.reservedGap.to,
-          )} will be reserved and cannot be used later.`,
-        );
-      }
-
-      if (preview.errors.length === 0) {
-        previewProject = allocateCableRange(previewProject, {
-          prefix: group.cablePrefix,
-          firstCableNumber: group.firstCableNumber,
-          count,
-          ownerType: 'preview',
-          ownerId: group.localId,
-          reason: 'Preview edit device allocation',
-        }).project;
-      }
-    }
-  }
-
-  return {
-    errors: Array.from(new Set(errors)),
-    warnings: Array.from(new Set(warnings)),
-  };
-}
-
 export function createEditDeviceCommandInput(
   device: DeviceDraft,
   existingGroups: ExistingPortGroupForm[],
   newGroups: DevicePortGroupForm[],
   portGroupOrder?: EditDevicePortGroupOrderItem[],
+  original?: ProjectRoot,
 ): EditDeviceInput {
-  const deviceSubLabel = normalizeDeviceToken(device.code || device.name);
-  const effectiveLabelPrefix = normalizeDeviceToken(device.code || device.name);
+  const source = original?.devices.find((item) => item.id === device.id);
+  const codeChanged = device.code !== source?.code;
+  const code = codeChanged ? normalizeDeviceToken(device.code || device.name) : device.code;
+  const kept = new Set(existingGroups.map((group) => group.id));
+  const originalGroups = original?.portGroups.filter((group) => group.deviceId === device.id) ?? [];
+  const toDraft = (group: DevicePortGroupForm): DevicePortGroupDraft => ({
+    name: group.name.trim(),
+    direction: group.direction,
+    categoryId: group.categoryId,
+    connectorTypeId: group.connectorTypeId,
+    connectorCount: group.connectorCount,
+    count: Number(group.count),
+    channelDirections: group.channelDirections,
+    portLabelPattern: group.portLabelPattern,
+    devicePortLabelPattern: group.devicePortLabelPattern?.trim() || null,
+    cablePrefix: group.cablePrefix,
+    createPlannedCables: group.createPlannedCables,
+    firstCableNumber: null,
+    colorOverride: group.colorOverride,
+  });
 
   return {
     deviceId: device.id ?? '',
+    expectedProject: original,
     deviceUpdates: {
       name: device.name.trim(),
-      code: deviceSubLabel,
+      code,
       manufacturer: device.manufacturer,
       model: device.model,
       equipmentType: device.equipmentType,
@@ -282,9 +93,9 @@ export function createEditDeviceCommandInput(
       categoryId: device.categoryId,
       locationId: device.locationId,
       subLocationId: device.subLocationId,
-      role: '',
-      labelPrefix: effectiveLabelPrefix,
-      notes: '',
+      role: device.role,
+      labelPrefix: codeChanged ? code : device.labelPrefix,
+      notes: device.notes,
       rackSizeRu: device.rackSizeRu,
     },
     existingPortGroups: existingGroups.map((group) => ({
@@ -294,13 +105,10 @@ export function createEditDeviceCommandInput(
       devicePortLabelPattern: group.devicePortLabelPattern?.trim() || null,
       devicePortLabels: group.existingDevicePortLabels,
       colorOverride: group.colorOverride,
+      ...(original?.project.mode === 'production' ? {} : { topology: toDraft(group) }),
     })),
-    newPortGroups: newGroups.map((group) => ({
-      ...group,
-      count: Number(group.count),
-      name: group.name.trim(),
-      firstCableNumber: group.createPlannedCables ? group.firstCableNumber : null,
-    })),
+    removedPortGroupIds: originalGroups.filter((group) => !kept.has(group.id)).map((group) => group.id),
+    newPortGroups: newGroups.map((group) => ({ ...toDraft(group), localId: group.localId })),
     portGroupOrder,
   };
 }

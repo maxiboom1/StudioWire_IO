@@ -3,6 +3,8 @@ import { useRef } from 'react';
 import logoUrl from '../../assets/studiowire-logo.png';
 import { ProjectJsonInput } from '../../state/ProjectJsonInput';
 import { useProject } from '../../state/ProjectContext';
+import type { ModeOperation } from '../../domain/projectModes';
+import { ProjectModeMenu, ProjectModeMenuItems } from './ProjectModeMenu';
 import { StoredProjectRecovery } from './StoredProjectRecovery';
 import {
   DropdownMenu,
@@ -13,18 +15,20 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 
-export type AppView = 'workspace' | 'cables';
+export type AppView = 'workspace' | 'cables' | 'changes';
 
 export function TopBar({
   activeView,
   onSelectProject,
   onSelectSettings,
   onViewChange,
+  onOperation,
 }: {
   activeView: AppView;
   onSelectProject: () => void;
   onSelectSettings: () => void;
   onViewChange: (view: AppView) => void;
+  onOperation: (operation: ModeOperation) => void;
 }) {
   const importInputRef = useRef<HTMLInputElement>(null);
   const {
@@ -38,6 +42,10 @@ export function TopBar({
 
   function showWorkspace() {
     onViewChange('workspace');
+  }
+
+  function showReport() {
+    onViewChange('changes');
   }
 
   function loadSampleAndSelectProject() {
@@ -72,6 +80,7 @@ export function TopBar({
         >
           <span className="app-brand-project">{project.project.name}</span>
         </button>
+        <ProjectModeMenu onOperation={onOperation} onReport={showReport} />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -93,6 +102,8 @@ export function TopBar({
             <DropdownMenuItem onSelect={validateProject}>Validate</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={openSettings}>Project Settings</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <ProjectModeMenuItems onOperation={onOperation} onReport={showReport} />
           </DropdownMenuContent>
         </DropdownMenu>
         <ProjectJsonInput
@@ -125,6 +136,17 @@ export function TopBar({
           >
             Cables
           </button>
+          {(project.project.mode === 'upgrade' || activeView === 'changes') && (
+            <button
+              className="app-section-tab upgrade-changes-tab"
+              data-active={activeView === 'changes'}
+              data-ui="app-section-tab"
+              onClick={showReport}
+              type="button"
+            >
+              {project.project.mode === 'upgrade' ? 'Upgrade Changes' : 'Last Upgrade Report'}
+            </button>
+          )}
         </nav>
         <div className="app-topbar-actions" aria-label="Project recovery and export">
           <StoredProjectRecovery />

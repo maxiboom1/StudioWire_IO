@@ -67,7 +67,7 @@ describe('terminal block operations', () => {
     expect(ports.every((port) => port.plannedCableId === null)).toBe(true);
   });
 
-  it('blocks count reduction while a removed port is connected', () => {
+  it('previews count reduction atomically and disconnects the removed port', () => {
     const project = addTerminalBlock();
     const routerPort = project.ports.find((port) => port.deviceId === 'device-router-1' && port.index === 2);
     const terminalBlockPort = project.ports.find(
@@ -89,10 +89,13 @@ describe('terminal block operations', () => {
 
     const result = editTerminalBlockInProject(connected.project, editInput(1), '2026-07-31T00:00:00.000Z');
 
-    expect(result).toEqual({
-      ok: false,
-      error: 'TB edit blocked: disconnect ports above the new connector count first.',
-    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.project.ports.find((port) => port.id === terminalBlockPort.id)).toBeUndefined();
+    expect(result.project.cables.find((c) => c.id === routerPort.plannedCableId)?.status).toBe('planned');
+    expect(connected.project.cables.find((c) => c.id === routerPort.plannedCableId)?.status).toBe(
+      'connected',
+    );
   });
 
   it('deletes TB topology and restores a surviving device-owned planned cable slot', () => {

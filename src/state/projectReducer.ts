@@ -1,3 +1,9 @@
+import {
+  blockedByProduction,
+  handleModeChange,
+  productionBlockedState,
+  recordModeEdit,
+} from './projectHandlers/modeHandlers';
 import { handleConnectPorts, handleDisconnectPort } from './projectHandlers/connectionHandlers';
 import { handleCableTypeAction } from './projectHandlers/cableTypeHandlers';
 import { handleFramePlacement, handleFrameType } from './projectHandlers/frameHandlers';
@@ -100,7 +106,8 @@ function reduceProjectState(
   action: ProjectAction,
   context: ProjectHandlerContext,
 ): ProjectState {
-  const nextState = dispatchProjectAction(state, action, context);
+  if (blockedByProduction(state, action)) return productionBlockedState(state);
+  const nextState = recordModeEdit(state, dispatchProjectAction(state, action, context), action);
   return {
     ...nextState,
     projectLifecycleRevision: nextState.projectLifecycleRevision ?? state.projectLifecycleRevision ?? 0,
@@ -120,6 +127,8 @@ function dispatchProjectAction(
   context: ProjectHandlerContext,
 ): ProjectState {
   switch (action.type) {
+    case 'CHANGE_MODE':
+      return handleModeChange(state, action, context);
     case 'ADD_CABLE_TYPE':
     case 'RENAME_CABLE_TYPE':
     case 'DELETE_CABLE_TYPE':

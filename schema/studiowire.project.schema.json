@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://studiowire.io/schema/studiowire.project.schema.json",
-  "title": "StudioWire IO Project v0.2.10.5",
+  "title": "StudioWire IO Project v0.2.11.00",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,11 +18,13 @@
     "cables",
     "numberingLedgers",
     "validationIssues",
-    "changeLog"
+    "changeLog",
+    "upgrade",
+    "lastUpgradeReport"
   ],
   "properties": {
     "schemaVersion": {
-      "const": "0.2.10.5"
+      "const": "0.2.11.00"
     },
     "project": {
       "$ref": "#/$defs/ProjectInfo"
@@ -95,6 +97,26 @@
       "items": {
         "$ref": "#/$defs/ChangeLogEntry"
       }
+    },
+    "upgrade": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UpgradeBaseline"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastUpgradeReport": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UpgradeReport"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "$defs": {
@@ -110,7 +132,8 @@
         "createdAt",
         "updatedAt",
         "createdBy",
-        "updatedBy"
+        "updatedBy",
+        "mode"
       ],
       "properties": {
         "id": {
@@ -143,6 +166,9 @@
         },
         "updatedBy": {
           "type": "string"
+        },
+        "mode": {
+          "enum": ["planning", "production", "upgrade"]
         }
       }
     },
@@ -876,6 +902,9 @@
         "frameStartSlot": {
           "type": ["integer", "null"],
           "minimum": 1
+        },
+        "initialPlacement": {
+          "type": "boolean"
         }
       },
       "allOf": [
@@ -1091,7 +1120,7 @@
         "cablePrefix",
         "firstCableNumber",
         "lastCableNumber",
-        "numberingRangeId",
+        "numberingRangeIds",
         "createPlannedCables",
         "locked",
         "colorOverride",
@@ -1147,8 +1176,13 @@
           "type": ["integer", "null"],
           "minimum": 1
         },
-        "numberingRangeId": {
-          "type": ["string", "null"]
+        "numberingRangeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         },
         "createPlannedCables": {
           "type": "boolean"
@@ -1185,9 +1219,9 @@
                 "type": "integer",
                 "minimum": 1
               },
-              "numberingRangeId": {
-                "type": "string",
-                "minLength": 1
+              "numberingRangeIds": {
+                "type": "array",
+                "minItems": 1
               }
             }
           },
@@ -1199,8 +1233,9 @@
               "lastCableNumber": {
                 "const": null
               },
-              "numberingRangeId": {
-                "const": null
+              "numberingRangeIds": {
+                "type": "array",
+                "maxItems": 0
               }
             }
           }
@@ -1316,7 +1351,7 @@
           "minimum": 1
         },
         "status": {
-          "enum": ["planned", "connected", "retired"]
+          "enum": ["planned", "connected", "standby", "retired"]
         },
         "sideAEndpoint": {
           "$ref": "#/$defs/Endpoint"
@@ -1343,6 +1378,12 @@
         "cableTypeId": {
           "type": "string",
           "minLength": 1
+        },
+        "replacement": {
+          "type": "boolean"
+        },
+        "initialSpecification": {
+          "type": "boolean"
         }
       }
     },
@@ -1521,6 +1562,496 @@
           "minLength": 1
         }
       }
+    },
+    "UpgradeBaseline": {
+      "type": "object",
+      "properties": {
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "project": {
+          "$ref": "#/$defs/ProjectInfo"
+        },
+        "validationIssues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ValidationIssue"
+          }
+        },
+        "changeLogLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Settings"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "collections": {
+          "type": "object",
+          "properties": {
+            "locations": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Location"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            },
+            "subLocations": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SubLocation"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            },
+            "racks": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Rack"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            },
+            "views": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ProjectView"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            },
+            "devices": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Device"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            },
+            "portGroups": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/PortGroup"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            },
+            "ports": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Port"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            },
+            "cables": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Cable"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            },
+            "numberingLedgers": {
+              "type": "object",
+              "properties": {
+                "originals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/NumberingLedger"
+                  }
+                },
+                "added": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["originals", "added", "order"],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}$"
+        }
+      },
+      "required": [
+        "startedAt",
+        "project",
+        "validationIssues",
+        "changeLogLength",
+        "settings",
+        "collections",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    "UpgradeChange": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": ["Added", "Removed", "Modified", "Connected", "Rerouted", "Retired", "Disconnected"]
+        },
+        "objectType": {
+          "enum": ["device", "portGroup", "port", "cable"]
+        },
+        "objectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        },
+        "deviceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "cableNumber": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "objectType",
+        "objectId",
+        "label",
+        "before",
+        "after",
+        "deviceIds",
+        "devices",
+        "cableNumber"
+      ],
+      "additionalProperties": false
+    },
+    "UpgradeReport": {
+      "type": "object",
+      "properties": {
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UpgradeChange"
+          }
+        }
+      },
+      "required": ["startedAt", "completedAt", "changes"],
+      "additionalProperties": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "project": {
+            "properties": {
+              "mode": {
+                "const": "upgrade"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "upgrade": {
+            "$ref": "#/$defs/UpgradeBaseline"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "upgrade": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
 }

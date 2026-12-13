@@ -1,3 +1,4 @@
+import { STUDIOWIRE_CURRENT_VERSION } from '../../src/domain/version';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -22,8 +23,8 @@ test('boots empty and loads the sample project', async ({ page }) => {
   await loadSample(page);
   await expectProject(page, 'StudioWire Engineering Demo');
   await page.getByRole('button', { name: 'Open frame Main Frame', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Slots 3–4: Audio Card' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Slots 6–9: Wide Card' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Slots 1–2: Audio Card' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Slots 5–8: Wide Card' })).toBeVisible();
   const project = await exportProject(page);
   expect(project.portGroups.find((group: any) => group.deviceId === 'acceptance-card')).toMatchObject({
     count: 8,
@@ -123,8 +124,8 @@ test('creates a device through Add Device defaults and port-group edits', async 
   await page.getByRole('tab', { name: 'I/O' }).click();
   await expect(page.getByText('SDI IN')).toBeVisible();
   await expect(page.getByText('SDI OUT')).toBeVisible();
-  await expect(page.getByText('V-003 -> V-006')).toBeVisible();
-  await expect(page.getByText('V-007 -> V-010')).toBeVisible();
+  await expect(page.getByText('V-125 -> V-128')).toBeVisible();
+  await expect(page.getByText('V-129 -> V-132')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Create Device' })).toBeDisabled();
 
   await page.getByRole('tab', { name: 'General' }).click();
@@ -240,7 +241,7 @@ test('exports and re-imports JSON', async ({ page }) => {
   await loadSample(page);
   const exported = await exportProject(page);
 
-  expect(exported.schemaVersion).toBe('0.2.10.4');
+  expect(exported.schemaVersion).toBe(STUDIOWIRE_CURRENT_VERSION);
   await importProject(page, exported.path);
   await expectProject(page, 'StudioWire Engineering Demo');
 });

@@ -71,8 +71,8 @@ export type ViewAnnotationInput =
 export type ViewCanvasInput = Pick<ProjectView, 'placements' | 'lines' | 'annotations'>;
 export type AddDeviceInput = { device: DeviceDraft; portGroups: DevicePortGroupDraft[] };
 export type { EditDeviceInput };
-export type ConnectPortsInput = { fromPortId: string; toPortId: string };
-export type DisconnectPortInput = { portId: string };
+export type ConnectPortsInput = import('../domain/connections').ConnectPortsInput;
+export type DisconnectPortInput = import('../domain/connections').DisconnectPortInput;
 export type MoveMountedDeviceInput = { deviceId: string; targetRackId: string; targetBottomRu: number };
 export type MoveNavigatorItemToFolderInput = {
   itemType: 'device' | 'rack';
@@ -82,6 +82,10 @@ export type MoveNavigatorItemToFolderInput = {
 };
 
 export interface ProjectCommands {
+  changeMode: (
+    operation: import('../domain/projectModes').ModeOperation,
+    expected: import('../domain/types').ProjectRoot,
+  ) => void;
   addCableType: (categoryId: string, name: string) => string;
   renameCableType: (id: string, name: string) => void;
   deleteCableType: (id: string) => void;

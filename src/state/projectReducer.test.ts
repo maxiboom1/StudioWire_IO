@@ -432,7 +432,7 @@ describe('projectReducer ADD_DEVICE safety', () => {
     expect(portGroup).toMatchObject({
       firstCableNumber: null,
       lastCableNumber: null,
-      numberingRangeId: null,
+      numberingRangeIds: [],
       createPlannedCables: false,
     });
     expect(ports).toHaveLength(2);
@@ -485,7 +485,7 @@ describe('projectReducer ADD_TERMINAL_BLOCK', () => {
     expect(rearPorts.every((port) => port.plannedCableId === null)).toBe(true);
     expect(frontPorts.every((port) => port.plannedCableId === null)).toBe(true);
     expect(portGroups.every((group) => group.createPlannedCables === false)).toBe(true);
-    expect(portGroups.every((group) => group.numberingRangeId === null)).toBe(true);
+    expect(portGroups.every((group) => group.numberingRangeIds.length === 0)).toBe(true);
     expect(result.project.cables).toHaveLength(state.project.cables.length);
     expect(result.project.numberingLedgers).toEqual(state.project.numberingLedgers);
   });
@@ -514,7 +514,7 @@ describe('projectReducer ADD_TERMINAL_BLOCK', () => {
 
     expect(ports).toHaveLength(4);
     expect(ports.every((port) => port.plannedCableId === null)).toBe(true);
-    expect(portGroups.every((group) => group.numberingRangeId === null)).toBe(true);
+    expect(portGroups.every((group) => group.numberingRangeIds.length === 0)).toBe(true);
     expect(result.project.cables).toHaveLength(state.project.cables.length);
     expect(result.project.numberingLedgers).toEqual(state.project.numberingLedgers);
   });

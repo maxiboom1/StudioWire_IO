@@ -14,6 +14,21 @@ function withProject(overrides: Partial<ProjectRoot>): ProjectRoot {
 }
 
 describe('validateRackPlacement', () => {
+  it('checks installed equipment in Production but refuses moves of existing devices', () => {
+    const project = withProject({});
+    project.project.mode = 'production';
+    const installed = {
+      deviceId: mountedDevice.id,
+      targetRackId: mountedDevice.rackId!,
+      targetBottomRu: mountedDevice.rackBottomRu!,
+    };
+    expect(validateRackPlacement(project, installed).ok).toBe(true);
+    expect(validateRackPlacement(project, { ...installed, targetBottomRu: 10 })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining('Start Upgrade'),
+    });
+  });
+
   it('allows moving a mounted device to empty cells in the same rack', () => {
     const result = validateRackPlacement(baseProject, {
       deviceId: mountedDevice.id,

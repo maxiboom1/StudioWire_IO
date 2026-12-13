@@ -1,3 +1,6 @@
+import { changeProjectMode, trackUpgradeEdit } from '../src/domain/projectModes';
+import { deleteNormalDeviceFromProject } from '../src/domain/deviceDeletion';
+import { STUDIOWIRE_CURRENT_VERSION } from '../src/domain/version';
 import { connectPorts } from '../src/domain/connections';
 import { createEmptyProject, createLocation, createRack } from '../src/domain/projectFactory';
 import { importProjectJsonText } from '../src/domain/projectImport';
@@ -20,7 +23,7 @@ let project = createEmptyProject({
   id: 'project-scale-check',
   name: 'Synthetic Scale Check',
   customer: 'Local release verification',
-  revision: '0.2.10.3',
+  revision: STUDIOWIRE_CURRENT_VERSION,
   status: 'draft',
 });
 
@@ -192,6 +195,9 @@ if (roundTripMs > MAX_ROUND_TRIP_MS) {
   fail(`Synthetic serialize/import took ${Math.round(roundTripMs)}ms, expected <= ${MAX_ROUND_TRIP_MS}ms.`);
 }
 
+const upgradeStartedAt = performance.now();
+const extraChars = verifyUpgradeRoundTrip(project);
+const upgradeMs = performance.now() - upgradeStartedAt;
 const totalMs = performance.now() - startedAt;
 
 console.log(
@@ -203,9 +209,39 @@ console.log(
     `${serialized.length} JSON chars`,
     `${Math.round(validationMs)}ms validation`,
     `${Math.round(roundTripMs)}ms serialize/import`,
+    `${extraChars} extra JSON chars during Upgrade`,
+    `${Math.round(upgradeMs)}ms Upgrade cycle`,
     `${Math.round(totalMs)}ms total`,
   ].join(' '),
 );
+
+// Exercise a real broken link at scale and ensure untouched collections stay out of the backup.
+function verifyUpgradeRoundTrip(planning: ProjectRoot) {
+  const timestamp = new Date().toISOString();
+  const production = changeProjectMode(planning, 'startProduction', timestamp);
+  if (!production.ok) fail(production.error);
+  const original = serializeProjectJson(production.project);
+  const upgrade = changeProjectMode(production.project, 'startUpgrade', timestamp);
+  if (!upgrade.ok) fail(upgrade.error);
+  const port = requireEntity(planning.ports.find((p) => p.label === 'SC002-IN-001'));
+  const removed = deleteNormalDeviceFromProject(upgrade.project, port.deviceId);
+  if (!removed.ok) fail(removed.error);
+  const active = trackUpgradeEdit(upgrade.project, removed.project);
+  if (active.upgrade?.collections.ports?.originals.length !== DEVICE_PORTS_PER_DIRECTION * 2 + 1)
+    fail('Upgrade must retain only removed ports and the surviving port with a new number.');
+  const serializedUpgrade = serializeProjectJson(active);
+  const reloaded = importProjectJsonText(serializedUpgrade);
+  if (!reloaded.ok) fail(reloaded.error);
+  if (reloaded.validationIssues.some((issue) => issue.severity === 'error'))
+    fail('Invalid Upgrade at scale.');
+  const discard = changeProjectMode(reloaded.project, 'discardUpgrade', timestamp);
+  if (!discard.ok || serializeProjectJson(discard.project) !== original)
+    fail('Scale Upgrade failed exact rollback.');
+  const accepted = changeProjectMode(reloaded.project, 'completeUpgrade', timestamp);
+  if (!accepted.ok || !accepted.project.lastUpgradeReport?.changes.some((row) => row.kind === 'Retired'))
+    fail('Missing retirement in the completed Upgrade report.');
+  return serializedUpgrade.length - original.length;
+}
 
 function nextCableNumber(projectRoot: ProjectRoot, prefix: string): number {
   return projectRoot.numberingLedgers.find((ledger) => ledger.prefix === prefix)?.nextSuggested ?? 1;

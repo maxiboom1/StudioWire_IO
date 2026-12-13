@@ -86,6 +86,7 @@ export interface TerminalBlockDraft {
 }
 
 export interface TerminalBlockEditInput {
+  expectedProject?: ProjectRoot;
   deviceId: string;
   name: string;
   labelPrefix: string;
@@ -119,6 +120,7 @@ export interface DeviceEditUpdate extends DeviceUpdate {
 }
 
 export interface ExistingDevicePortGroupEdit {
+  topology?: DevicePortGroupDraft;
   id: string;
   name: string;
   portLabelPattern: string;
@@ -136,6 +138,8 @@ export type EditDevicePortGroupOrderItem =
   | { kind: 'new'; localId: string };
 
 export interface EditDeviceInput {
+  expectedProject?: ProjectRoot;
+  removedPortGroupIds?: string[];
   deviceId: string;
   deviceUpdates: DeviceEditUpdate;
   existingPortGroups: ExistingDevicePortGroupEdit[];
@@ -144,6 +148,10 @@ export interface EditDeviceInput {
 }
 
 export type ProjectAction =
+  | {
+      type: 'CHANGE_MODE';
+      payload: { operation: import('../domain/projectModes').ModeOperation; expected: ProjectRoot };
+    }
   | { type: 'ADD_CABLE_TYPE'; payload: import('../domain/types').CableType }
   | { type: 'RENAME_CABLE_TYPE'; payload: { id: string; name: string } }
   | { type: 'DELETE_CABLE_TYPE'; payload: { id: string } }
@@ -262,8 +270,8 @@ export type ProjectAction =
   | { type: 'ADD_TERMINAL_BLOCK'; payload: { terminalBlock: TerminalBlockDraft } }
   | { type: 'EDIT_TERMINAL_BLOCK'; payload: TerminalBlockEditInput }
   | { type: 'DELETE_TERMINAL_BLOCK'; payload: { id: string } }
-  | { type: 'CONNECT_PORTS'; payload: { fromPortId: string; toPortId: string } }
-  | { type: 'DISCONNECT_PORT'; payload: { portId: string } }
+  | { type: 'CONNECT_PORTS'; payload: import('../domain/connections').ConnectPortsInput }
+  | { type: 'DISCONNECT_PORT'; payload: import('../domain/connections').DisconnectPortInput }
   | { type: 'UPDATE_DEVICE'; payload: { id: string; updates: DeviceUpdate } }
   | { type: 'EDIT_DEVICE'; payload: EditDeviceInput }
   | {

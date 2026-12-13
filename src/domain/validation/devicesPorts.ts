@@ -122,21 +122,20 @@ export function validatePortsAndGroups(
       );
     }
 
-    if (portGroup.numberingRangeId && !rangesById.has(portGroup.numberingRangeId)) {
+    const numberingRanges = portGroup.numberingRangeIds.flatMap((id) => rangesById.get(id) ?? []);
+    if (numberingRanges.length !== portGroup.numberingRangeIds.length) {
       issues.push(
         issue(
           'error',
           'port-group-numbering-range-missing',
-          `Port group ${portGroup.name} references missing numbering range ${portGroup.numberingRangeId}.`,
+          `Port group ${portGroup.name} references missing numbering range ${portGroup.numberingRangeIds.join(', ')}.`,
           'portGroup',
           portGroup.id,
         ),
       );
     }
 
-    const numberingRange = portGroup.numberingRangeId ? rangesById.get(portGroup.numberingRangeId) : null;
-
-    if (numberingRange && numberingRange.status === 'reserved_gap') {
+    if (numberingRanges.some((r) => r.status === 'reserved_gap')) {
       issues.push(
         issue(
           'error',
@@ -154,7 +153,7 @@ export function validatePortsAndGroups(
         generatedPorts,
         project.cables,
         cablesById,
-        numberingRange,
+        numberingRanges,
         issue,
       ),
     );
@@ -198,7 +197,7 @@ function validatePortGroupPlannedCableMode(
   generatedPorts: Port[],
   cables: Cable[],
   cablesById: Map<string, Cable>,
-  numberingRange: ProjectRoot['numberingLedgers'][number]['ranges'][number] | null | undefined,
+  numberingRanges: ProjectRoot['numberingLedgers'][number]['ranges'],
   issue: ValidationIssueBuilder,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -208,7 +207,7 @@ function validatePortGroupPlannedCableMode(
     if (
       portGroup.firstCableNumber !== null ||
       portGroup.lastCableNumber !== null ||
-      portGroup.numberingRangeId !== null
+      portGroup.numberingRangeIds.length > 0
     ) {
       issues.push(
         issue(
@@ -280,12 +279,12 @@ function validatePortGroupPlannedCableMode(
     );
   }
 
-  if (portGroup.numberingRangeId === null) {
+  if (portGroup.numberingRangeIds.length === 0) {
     issues.push(
       issue(
         'error',
         'port-group-planned-cables-range-required',
-        `Port group ${portGroup.name} creates planned cables and requires numberingRangeId.`,
+        `Port group ${portGroup.name} creates planned cables and requires numberingRangeIds.`,
         'portGroup',
         portGroup.id,
       ),
@@ -322,12 +321,16 @@ function validatePortGroupPlannedCableMode(
     }
   }
 
-  if (numberingRange && numberingRange.status === 'allocated') {
+  if (numberingRanges.length) {
     for (const cable of linkedPlannedCables) {
       if (
-        cable.prefix !== numberingRange.prefix ||
-        cable.index < numberingRange.from ||
-        cable.index > numberingRange.to
+        !numberingRanges.some(
+          (range) =>
+            range.status === 'allocated' &&
+            cable.prefix === range.prefix &&
+            cable.index >= range.from &&
+            cable.index <= range.to,
+        )
       ) {
         issues.push(
           issue(
@@ -390,7 +393,7 @@ function validateTerminalBlockPortGroups(
       portGroup.createPlannedCables ||
       portGroup.firstCableNumber !== null ||
       portGroup.lastCableNumber !== null ||
-      portGroup.numberingRangeId !== null
+      portGroup.numberingRangeIds.length > 0
     ) {
       issues.push(
         issue(

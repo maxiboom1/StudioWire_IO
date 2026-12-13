@@ -27,6 +27,7 @@ export function RackElevationGrid({
   const previewRows = dropPreview
     ? getPreviewRows(model.displayRus, dropPreview.bottomRu, dropPreview.topRu)
     : null;
+  const canDrag = !readOnly && Boolean(onDeviceDragStart);
 
   return (
     <div
@@ -92,15 +93,16 @@ export function RackElevationGrid({
               device.kind === 'terminal_block' ? 'terminal-block-rack-device' : '',
               diagnostics.length > 0 ? 'invalid-placement' : '',
               draggingDeviceId === device.id ? 'is-dragging' : '',
-              readOnly ? 'is-readonly' : '',
+              canDrag ? '' : 'is-readonly',
             ]
               .filter(Boolean)
               .join(' ')}
-            data-canvas-draggable={readOnly ? undefined : 'true'}
-            draggable={!readOnly}
+            data-canvas-draggable={canDrag ? 'true' : undefined}
+            draggable={canDrag}
+            title={!readOnly && !canDrag ? 'Start Upgrade to move installed equipment' : undefined}
             key={device.id}
             style={{ gridRow: `${rowStart} / ${rowEnd}` }}
-            onDragEnd={readOnly ? undefined : onDeviceDragEnd}
+            onDragEnd={canDrag ? onDeviceDragEnd : undefined}
             onDragStart={
               readOnly || !onDeviceDragStart ? undefined : (event) => onDeviceDragStart(event, device)
             }

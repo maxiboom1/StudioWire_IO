@@ -49,6 +49,7 @@ function createContext(
     statusMessage: '',
     importError: null,
     persistenceState: 'saved',
+    changeMode: vi.fn(),
     createNewProject: vi.fn(),
     loadSampleProject: vi.fn(),
     importProjectJson: vi.fn(async () => true),

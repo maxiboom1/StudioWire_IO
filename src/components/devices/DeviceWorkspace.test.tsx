@@ -45,6 +45,7 @@ function createContext(): ProjectContextValue {
     statusMessage: '',
     importError: null,
     persistenceState: 'saved',
+    changeMode: vi.fn(),
     createNewProject: vi.fn(),
     loadSampleProject: vi.fn(),
     importProjectJson: vi.fn(async () => true),
@@ -171,7 +172,7 @@ describe('DeviceWorkspace', () => {
       portLabelPattern: '{DEVICE}-IN-{000}',
       firstCableNumber: null,
       lastCableNumber: null,
-      numberingRangeId: null,
+      numberingRangeIds: [],
       createPlannedCables: false,
       colorOverride: '#00AAFF',
     });

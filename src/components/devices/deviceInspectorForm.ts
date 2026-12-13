@@ -119,10 +119,12 @@ export function createInspectorEditInput(
   portGroups: PortGroup[],
   effectiveLocationId: string,
 ): EditDeviceInput {
-  const normalizedCode = normalizeDeviceToken(form.code || form.name);
+  const codeChanged = form.code !== device.code;
+  const normalizedCode = codeChanged ? normalizeDeviceToken(form.code || form.name) : form.code;
   const locationId = device.mountType === 'rack' ? device.locationId : form.locationId;
 
   return {
+    expectedProject: project,
     deviceId: device.id,
     deviceUpdates: {
       name: form.name.trim(),
@@ -132,8 +134,8 @@ export function createInspectorEditInput(
       categoryId: device.categoryId,
       locationId,
       subLocationId: normalizeSubLocationForLocation(project, device.subLocationId, effectiveLocationId),
-      role: '',
-      labelPrefix: normalizeDeviceToken(normalizedCode || form.name),
+      role: device.role ?? '',
+      labelPrefix: codeChanged ? normalizedCode : device.labelPrefix,
       notes: form.notes,
       rackSizeRu: form.rackSizeRu ? Number(form.rackSizeRu) : null,
     },

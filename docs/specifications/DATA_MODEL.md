@@ -1,12 +1,18 @@
 # StudioWire IO Data Model
 
-Project data is the source of truth. StudioWire IO imports and exports one JSON document using current schema version `0.2.10.5`. Application and project schema versions match and use four numeric components. The independent current device-template schema is `0.4.0`.
+Project data is the source of truth. StudioWire IO imports and exports one JSON document using current schema version `0.2.11.00`. Application and project schema versions match and use four numeric components. The independent current device-template schema is `0.4.0`.
 
 Development imports accept only these current formats. Unsupported versions are rejected without migration or mutation; rejected autosave contents remain recoverable. See [versions and compatibility](../agent-rules/studiowire/versions-and-compatibility.md).
 
 IDs are stable strings. References use IDs, not display names. Dates use ISO 8601 strings. Connector channels have no pin-level representation or electrical compatibility semantics.
 
-Version `0.2.10.5` preserves the engineering shape. Multi-channel group icons/range labels do not replace or renumber child Ports. Frame drag sessions/previews and navigator collapse state are transient, not JSON. An ordinary drop uses frame-card assignment; a swap exchanges two installed cards' original starting slots in one transaction while preserving identities, spans and wiring. Both resulting spans must fit without overlap. Load Sample replaces the active project with the bundled current engineering example through the normal guarded persistence lifecycle.
+Version `0.2.10.5` preserved the engineering shape. Multi-channel group icons/range labels do not replace or renumber child Ports. Frame drag sessions/previews and navigator collapse state are transient, not JSON. An ordinary drop uses frame-card assignment; a swap exchanges two installed cards' original starting slots in one transaction while preserving identities, spans and wiring. Both resulting spans must fit without overlap. Load Sample replaces the active project with the bundled current engineering example through the normal guarded persistence lifecycle.
+
+## Project lifecycle — 0.2.11.00
+
+ProjectInfo.mode is planning, production or upgrade, independently of status. ProjectRoot.upgrade holds a sparse UpgradeBaseline only during Upgrade. ProjectRoot.lastUpgradeReport holds the latest completed UpgradeReport or null. Baselines capture startedAt, a checksum of the original Production project to detect incomplete recovery data, the Production ProjectInfo, validationIssues, changeLogLength, original settings on first edit and per-collection originals, added IDs and original ordering when required. Ledgers use prefix as identity. Restore uses these original values without changing the previous report. A report stores startedAt, completedAt and immutable hardware and wiring differences with identity, kind, device, cable and before/after details. Metadata, catalog, placement and View edits participate in rollback only.
+
+Device.initialPlacement and Cable.initialSpecification are optional one-time permissions for Production additions. Cable.replacement marks a freshly issued slot that takes priority on the next connection. These flags do not indicate physical installation. Independent IDs survive display-number changes. A connected cable can be connection-owned if a direct reroute preserves a cable that no longer touches its former owner. Each AUTO group lists allocated numberingRangeIds in port order. First and last numbers summarize the first and last port and do not imply a continuous range. Retired numbers remain allocated to the archived cable, with no live endpoints. Standby keeps a temporarily unused port allocation tied to a connected port.
 
 ## Device Templates
 
@@ -22,8 +28,10 @@ Templates use semantic names rather than project-local IDs. Loading resolves cat
 
 Top-level project object:
 
-- `schemaVersion`: current fixed string `0.2.10.5`.
+- `schemaVersion`: current fixed string `0.2.11.00`.
 - `project`: `ProjectInfo`.
+- `upgrade`: `UpgradeBaseline` or null.
+- `lastUpgradeReport`: `UpgradeReport` or null.
 - `settings`: `Settings`.
 - `locations`: `Location[]`.
 - `subLocations`: `SubLocation[]`.
@@ -43,6 +51,7 @@ Fields:
 
 - `id`
 - `name`
+- `mode`: `planning`, `production` or `upgrade`
 - `customer`
 - `revision`
 - `status`: `draft`, `approved`, or `as_built`
@@ -221,7 +230,7 @@ A card is `kind: device`, `equipmentType: frame_card`, has a valid family, posit
 
 Moving or unassigning a card preserves its device/port IDs, cables, labels and numbering. Moving a frame or its rack propagates valid location/folder context to installed cards atomically; installed cards cannot be moved independently through location/rack workflows. Occupied frames cannot be deleted. Family/capacity edits are blocked if they would invalidate installed cards. Replacing a card means unassigning/deleting one identity and assigning another; wiring is never implicitly transferred.
 
-Standard-device deletion removes its groups, ports, device-owned planned cables and allocated ranges, and removes attached View references. Surviving owner cables reset to planned; their category/type metadata survives. Released allocations may be reused, while reserved gaps remain blocked. Empty frames use the same source-safe topology cleanup. TB deletion preserves surviving owner slots; TB edits retain IDs by face/index, append matching ports on count increase, and reject removing referenced ports.
+In Planning, standard-device deletion removes its groups, ports, device-owned planned cables and allocated ranges, and removes attached View references. Surviving owner cables reset to planned; their category/type metadata survives. Released allocations may be reused, while reserved gaps remain blocked. Empty frames use the same source-safe topology cleanup. TB deletion preserves surviving owner slots; TB edits retain IDs by face/index, append matching ports on count increase, and reject removing referenced ports.
 
 ## ProjectView
 
@@ -347,7 +356,7 @@ Fields:
 - `cablePrefix`
 - `firstCableNumber`
 - `lastCableNumber`
-- `numberingRangeId`
+- `numberingRangeIds`
 - `createPlannedCables`
 - `locked`
 - `colorOverride`
@@ -370,14 +379,14 @@ cable endpoint labels, cable numbers, or numbering ledgers.
 
 Standard devices and frames may use uniform input/output/bidirectional groups or `mixed` groups. Every actual Port retains input/output/bidirectional direction. All channels share the interface category and parent connector reference. Expansion is connector-major then channel-major: two eight-channel connectors produce 16 ordered channels. `count = connectorCount * ConnectorType.channelCount`; physical identity is group ID plus connector index. No separate trunk cable or fitted connector type is assigned to a child channel.
 
-Terminal blocks use exactly one rear and one front group with matching count, category and connector type, and support single-channel connectors only. Existing I/O topology remains locked during normal edits; labels/colors are editable and new interfaces may be appended.
+Terminal blocks use exactly one rear and one front group with matching count, category and connector type, and support single-channel connectors only. Production protects existing interfaces and labels. Additional interfaces may be appended on devices and frames. Use Planning or Upgrade to edit existing topology.
 
-Both terminal-block groups always use `createPlannedCables: false`, null allocation fields, and ports with `plannedCableId: null`.
+Both terminal-block groups always use `createPlannedCables: false`, null first and last numbers and empty range lists, and ports with `plannedCableId: null`.
 
 PortGroup allocation semantics are mode-specific:
 
-- If `createPlannedCables` is `true`, `firstCableNumber`, `lastCableNumber`, and `numberingRangeId` must be set. The range must reference an allocated ledger range, generated ports must link to planned cables, and planned cable numbers must be covered by that range.
-- If `createPlannedCables` is `false`, `firstCableNumber`, `lastCableNumber`, and `numberingRangeId` must be `null`. Generated ports must keep `plannedCableId` as `null`, no planned cables are created, and no cable ledger allocation is made.
+- If `createPlannedCables` is `true`, `firstCableNumber`, `lastCableNumber`, and `numberingRangeIds` must be set. Each ID must reference an allocated ledger range, generated ports must link to planned cables, and planned cable numbers must be covered by those ranges.
+- If `createPlannedCables` is `false`, `firstCableNumber` and `lastCableNumber` must be null and `numberingRangeIds` must be empty. Generated ports must keep `plannedCableId` as `null`, no planned cables are created, and no cable ledger allocation is made.
 
 `colorOverride` is either `null` or a `#RRGGBB` display color. `null` means the group inherits its category color.
 
@@ -410,7 +419,7 @@ Fields:
 - `number`
 - `prefix`
 - `index`
-- `status`: `planned`, `connected`, or `retired`
+- `status`: `planned`, `connected`, `standby`, or `retired`
 - `sideAEndpoint`: `Endpoint`
 - `sideBEndpoint`: `Endpoint`
 - `labelTop`
@@ -428,11 +437,11 @@ Planned cable labels use this rule:
 
 Output and bidirectional planned cables use the device port as the source and unknown destination. Input planned cables use unknown source and the device port as the destination.
 
-Terminal block ports never generate planned cables or reserve numbering ranges. Connecting two TB front ports allocates one cable number from the category default prefix at connection time. Disconnecting that patch retires the connection-owned number so it is not reused.
+Terminal block ports never generate planned cables or reserve numbering ranges. Connecting two TB front ports allocates one cable number from the category default prefix at connection time. Disconnecting releases the patch in Planning and permanently retires it in Upgrade.
 
-Connected cables use `sideAEndpoint` and `sideBEndpoint` as neutral physical ends. When two ports are connected, the selected/clicked port is written to side A and the chosen target is written to side B. If both ports have planned cable numbers, the lower cable number becomes `connected` and the higher cable becomes `retired`.
+Connected cables use `sideAEndpoint` and `sideBEndpoint` as neutral physical ends. The selected port is side A and the target is side B. When both ports have planned numbers, the lower normally becomes `connected` and the other becomes `standby`. Replacement slots have priority. A retained rerouted cable can be owned by the connection independently of both port reservations.
 
-Cable category must resolve and match every known endpoint channel. The selected cable type must belong to that category. New allocations use the category's General type; assignment is edited only in the Cables workspace for planned/connected records. Retired rows retain read-only type history. A cable's category/type stays attached to its numbered record through connect, retirement, reconnect and disconnect. When lower-number ownership wins a connection, its type wins as well; the retired record retains its previous choice. Type changes never renumber or alter connectivity.
+Cable category must resolve and match every known endpoint channel. The selected cable type must belong to that category. New allocations use the category's General type; assignment is edited only in the Cables workspace for planned/connected records. Retired rows retain read-only type history. A cable's category/type stays attached to its numbered record through connect, retirement, reconnect and disconnect. When lower-number ownership wins a connection, its type wins as well; the standby record retains its previous choice. Type changes never renumber or alter connectivity.
 
 Endpoint categories and parent connector assignments must agree. Single-to-single uses exact type or category compatibility group; multi-channel endpoints use the channel rules described under Settings.
 
@@ -460,7 +469,9 @@ Fields:
 - `reason`
 - `createdAt`
 
-Reserved gaps cannot be reused. Allocated ranges owned by a deleted standard device's port groups are removed during hard delete so those cable numbers may be reused.
+Port groups own ordered runs of allocated indices. A group can have multiple runs, for example V-021 to V-040 and V-125 to V-144. `numberingRangeIds` resolves these in port order. The summary fields give the first and last slot and cannot be used to infer coverage. Each connection-owned or retired cable owns one allocation with the cable ID as owner and `ownerType` of `connection` or `retiredCable`.
+
+Explicit reserved gaps survive every mode transition. Planning repacks affected prefixes, preserving cable IDs independently of their display numbers. In Production and Upgrade no existing cable number can be reassigned. Upgrade retires withdrawn numbers, clears their endpoint ownership and immediately gives surviving AUTO channels new slots. Reset to Planning removes retired allocations.
 
 ## Endpoint
 

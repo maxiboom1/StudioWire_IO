@@ -232,9 +232,11 @@ export function handleDeleteDevice(
   return {
     project: stampProject(result.project, `Device deleted: ${action.payload.id}`, context.dependencies),
     statusMessage:
-      result.affectedViewCount > 0
-        ? `Device deleted; cable numbers released; removed from ${result.affectedViewCount} View(s)`
-        : 'Device deleted; cable numbers released',
+      state.project.project.mode === 'upgrade'
+        ? 'Device removed. Affected cable numbers retired.'
+        : result.affectedViewCount > 0
+          ? `Device deleted; cable numbers released; removed from ${result.affectedViewCount} View(s)`
+          : 'Device deleted; cable numbers released',
     importError: null,
   };
 }

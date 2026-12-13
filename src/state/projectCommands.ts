@@ -58,6 +58,7 @@ export function createProjectCommands(dependencies: ProjectCommandDependencies):
   const dispatch = dependencies.dispatch;
 
   return {
+    changeMode: (operation, expected) => dispatch({ type: 'CHANGE_MODE', payload: { operation, expected } }),
     addCableType: (categoryId, name) => {
       const id = dependencies.makeUniqueId('cable-type', `${categoryId}-${name}`);
       dispatch({ type: 'ADD_CABLE_TYPE', payload: { id, categoryId, name, isGeneral: false } });

@@ -35,11 +35,13 @@ describe('bundled Load Sample engineering demo', () => {
       status: 'connected',
       cableTypeId: 'acceptance-audio-cable',
     });
-    expect(project.cables.find((cable) => cable.number === 'V-001')).toMatchObject({
+    expect(project.cables.find((cable) => cable.number === 'V-123')).toMatchObject({
       status: 'connected',
       cableTypeId: 'sample-video-cable',
     });
     expect(project.cables.find((cable) => cable.number === 'N-002')).toBeDefined();
+    expect(project.project.mode).toBe('planning');
+    expect(project.cables.find((c) => c.number === 'V-021')?.status).toBe('connected');
     expect(project.views).toHaveLength(2);
     expect(validateProject(project)).toEqual([]);
     const imported = importProjectJsonText(JSON.stringify(project));

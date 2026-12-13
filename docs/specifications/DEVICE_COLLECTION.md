@@ -1,6 +1,6 @@
 # Device Collection
 
-StudioWire IO bundles reusable device/card templates under `collections/devices`. The current-only template schema is `0.4.0`, independent of project format `0.2.10.5`. Older formats are rejected without migration. Templates populate Add Device for review and never bypass normal validation or cable allocation.
+StudioWire IO bundles reusable device/card templates under `collections/devices`. The current-only template schema is `0.4.0`, independent of project format `0.2.11.00`. Older formats are rejected without migration. Templates populate Add Device for review and never bypass normal validation or cable allocation.
 
 ## Folder Structure
 

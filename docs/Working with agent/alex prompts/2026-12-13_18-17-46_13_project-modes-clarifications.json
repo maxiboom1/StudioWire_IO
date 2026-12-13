@@ -1,0 +1,16 @@
+{
+  "production_scope": "Additions only (Recommended)",
+  "switcher": "Always issue new numbers",
+  "delta_style": "Net differences (Recommended)",
+  "apply_history": "Keep latest report (Recommended)",
+  "back_to_plan": "Confirmed full reset (Recommended)",
+  "delta_coverage": "Hardware and wiring",
+  "cancel_upgrade": "Restore Production exactly (Recommended)",
+  "new_wiring": "mmm. I think this should be resolved by operator - we need to give him to decide",
+  "retired_reset": "Release them (Recommended)",
+  "rewire_choice": "During direct rerouting (Recommended)",
+  "busy_target": "Show both, choose one (Recommended)",
+  "upgrade_only_numbers": "Never reuse in Upgrade (Recommended)",
+  "surviving_port": "Allocate immediately (Recommended)",
+  "production_detail": "Require Upgrade (Recommended)"
+}

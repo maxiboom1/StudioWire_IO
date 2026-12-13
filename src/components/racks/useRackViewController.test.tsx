@@ -94,6 +94,42 @@ function allowRackMove() {
 }
 
 describe('useRackViewController', () => {
+  it('protects Production rack moves and previews while allowing initial placement from the navigator', async () => {
+    const project = projectFixture();
+    project.project.mode = 'production';
+    const old = project.devices[0];
+    project.devices.push({ ...old, id: 'new', initialPlacement: true });
+    const selectedRack = project.racks[0];
+    const moveMountedDevice = vi.fn();
+    const { result } = renderHook(() =>
+      useRackViewController({
+        project,
+        selectedRack,
+        moveMountedDevice,
+        confirmRackMove: allowRackMove(),
+      }),
+    );
+    const existing = dragEvent({ transfer: dataTransfer(old.id) });
+    act(() => result.current.handleDeviceDragStart(existing, old));
+    expect(existing.preventDefault).toHaveBeenCalled();
+    act(() => result.current.handleRackDragOver(existing, selectedRack, [1]));
+    expect(result.current.dropPreview).toMatchObject({
+      ok: false,
+      message: expect.stringContaining('Start Upgrade'),
+    });
+    await act(() => result.current.handleRackDrop(existing, selectedRack, [1]));
+    expect(moveMountedDevice).not.toHaveBeenCalled();
+    const fresh = dragEvent({ transfer: dataTransfer('new') });
+    act(() => result.current.handleRackDragOver(fresh, selectedRack, [1]));
+    expect(result.current.dropPreview?.ok).toBe(true);
+    await act(() => result.current.handleRackDrop(fresh, selectedRack, [1]));
+    expect(moveMountedDevice).toHaveBeenCalledWith({
+      deviceId: 'new',
+      targetRackId: selectedRack.id,
+      targetBottomRu: 1,
+    });
+  });
+
   it('initializes from the selected rack, resets on selected rack change, and clears stale drag state', () => {
     const project = projectFixture();
     const moveMountedDevice = vi.fn();

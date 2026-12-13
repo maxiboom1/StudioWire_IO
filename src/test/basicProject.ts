@@ -92,7 +92,7 @@ const routerOutputs = createPortGroup({
   cablePrefix: 'V',
   firstCableNumber: 1,
   lastCableNumber: 4,
-  numberingRangeId: 'range-v-router-outputs',
+  numberingRangeIds: ['range-v-router-outputs'],
   createPlannedCables: true,
   locked: false,
 });
@@ -109,7 +109,7 @@ const multiviewerInputs = createPortGroup({
   cablePrefix: 'V',
   firstCableNumber: null,
   lastCableNumber: null,
-  numberingRangeId: null,
+  numberingRangeIds: [],
   createPlannedCables: false,
   locked: false,
 });
@@ -119,6 +119,7 @@ const multiviewerPorts = createPortsForGroup(multiviewerInputs, multiviewer.labe
 const { ports: routerPorts, cables: routerCables } = createLinkedPlannedCablesForPortGroup({
   portGroup: routerOutputs,
   ports: routerPortsDraft,
+  cableIdForPort: (port) => 'cable-v-' + String(port.index).padStart(3, '0'),
 });
 
 const videoLedger = createNumberingLedger({

@@ -180,12 +180,14 @@ export function allocateCableRange(
     };
   }
 
-  const updatedProject: ProjectRoot = structuredClone(project);
-  const ledger = getLedgerForPrefix(updatedProject, preview.prefix);
-
-  if (!updatedProject.numberingLedgers.some((item) => item.prefix === ledger.prefix)) {
-    updatedProject.numberingLedgers.push(ledger);
-  }
+  // Draft previews can allocate many groups. Copy only the ledger being changed.
+  const previous = getLedgerForPrefix(project, preview.prefix);
+  const ledger = { ...previous, ranges: [...previous.ranges] };
+  const numberingLedgers = [...project.numberingLedgers];
+  const index = numberingLedgers.indexOf(previous);
+  if (index < 0) numberingLedgers.push(ledger);
+  else numberingLedgers[index] = ledger;
+  const updatedProject = { ...project, numberingLedgers };
 
   const timestamp = nowIso();
   const reservedGapRange = preview.reservedGap

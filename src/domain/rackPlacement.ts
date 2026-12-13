@@ -1,4 +1,5 @@
 import type { Device, ProjectRoot, Rack } from './types';
+import { canPlaceDevice, PRODUCTION_LOCK } from './modePolicy';
 
 export interface RackPlacementRequest {
   deviceId: string;
@@ -24,11 +25,17 @@ export type RackPlacementResult = RackPlacementSuccess | RackPlacementFailure;
 export function validateRackPlacement(
   project: ProjectRoot,
   request: RackPlacementRequest,
+  intent: 'validate' | 'move' = 'validate',
 ): RackPlacementResult {
   const device = project.devices.find((candidate) => candidate.id === request.deviceId);
 
   if (!device) {
     return { ok: false, message: 'Device no longer exists.' };
+  }
+
+  const unchanged = device.rackId === request.targetRackId && device.rackBottomRu === request.targetBottomRu;
+  if ((intent === 'move' || !unchanged) && !canPlaceDevice(project, device)) {
+    return { ok: false, message: PRODUCTION_LOCK };
   }
 
   if (device.equipmentType === 'frame_card') {

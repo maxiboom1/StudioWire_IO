@@ -1,12 +1,30 @@
 # Engineering model acceptance walkthrough
 
-Target: StudioWire IO application/project schema **0.2.10.5**, device-template schema **0.4.0**.
+StudioWire IO **0.2.11.00** uses project format **0.2.11.00** and device-template format **0.4.0**.
 
-Use **Project actions → Load Sample**. The bundled StudioWire Engineering Demo is the current example; no external demo import is required. Its production builder is `src/domain/engineeringSampleProject.ts`, and its checked JSON lives in `docs/samples/sample-project.studiowire.json`.
+Use **Project actions → Load Sample**. The bundled StudioWire Engineering Demo opens in Planning with MTX output 1 wired to ATEM input 1. The sample builder lives in `src/domain/engineeringSampleProject.ts` and the checked project lives in `docs/samples/sample-project.studiowire.json`.
 
-## Walkthrough
+## Project modes
 
-1. Load the sample project. Validate: expect no errors or warnings. The navigator contains Main Frame, Audio Card, Audio Destination GPIO Device, Wide Card, SDI Source and SDI Monitor.
+### Resize the MTX in Planning
+
+1. Right-click MTX, choose **Edit Device** and open **I/O**. Expand IN and OUT in turn and change each Count from 20 to 40.
+2. Check the preview before saving. The multiviewer should shift to V-081 through V-098 and the ATEM to V-099 through V-162.
+3. Save. MTX output 1 should still reach ATEM input 1, now over V-041. The sample has two more SDI source channels, so the next free video number is V-165.
+4. Open the mode menu and choose **Start Production**. Save a JSON backup if desired. Confirm the transition. Reopen MTX. The existing groups are protected. Appending a single AUTO video channel should use V-165.
+
+### Replace a switcher in Upgrade
+
+1. Load the original sample again. Choose **Start Production**, then **Start Upgrade**. Open ATEM and delete the device. Review the warning before confirming.
+2. Open **Upgrade Changes**. Check the removed device and 65 retirements, comprising V-021 and V-059 through V-122. MTX output 1 should already have the new reservation V-125.
+3. Add another video switcher called ATEM with a BNC video input. Wire MTX output 1 to it. Verify V-125 supplies the connection. The original switcher and its replacement should appear separately in the comparison.
+4. Reload and inspect the comparison again. On a test copy, choose **Discard Upgrade**. The old ATEM and its original V-021 connection should return. Discard cannot undo physical work.
+5. Start a fresh Upgrade. Try changing an occupied crosspoint directly. Compare the options to retain a connected cable or issue a fresh one, then cancel and check that the original connection remains intact. Repeat and apply the chosen route.
+6. Choose **Complete Upgrade**, then **Last Upgrade Report**. Confirm the dated change list. For testing only, use **Reset to Planning** on a copy. The warning explains that the report and retired-number protection will be cleared.
+
+## Other engineering checks
+
+1. Load the sample again and run validation. Expect no errors or warnings. Locate Main Frame, Audio Card, Audio Destination, GPIO Device, Wide Card, SDI Source and SDI Monitor in the navigator.
 2. Open Audio Card: one DB25 fans out to eight independently numbered branches A-001 through A-008. The shared D-sub icon is enlarged and vertical, with no visible DB25/# caption. The first two channels connect to Audio Destination; other branches are planned. Connect or disconnect one branch and confirm its siblings retain their numbers and connections.
 3. Open GPIO Device: one configured D15 has eight input channels on the left and seven output channels on the right. Both shared connector labels identify the same physical connector. Each line has its own C-prefixed number.
 4. Open Main Frame: its ten-slot overview shows Audio Card occupying slots 1–2. Open I/O: the frame's own Ethernet and reference interfaces appear independently from the card.

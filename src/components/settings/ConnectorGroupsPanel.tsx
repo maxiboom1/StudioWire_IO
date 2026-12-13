@@ -8,6 +8,7 @@ import type {
 import { VerticalTabs } from '../common/AppTabs';
 
 export function ConnectorGroupsPanel({
+  protectedMode = false,
   activeCategoryId,
   activeGroupId,
   categories,
@@ -23,6 +24,7 @@ export function ConnectorGroupsPanel({
   onRemoveConnectorFromGroup,
   onUpdateConnectorGroup,
 }: {
+  protectedMode?: boolean;
   activeCategoryId: string;
   activeGroupId: string;
   categories: Category[];
@@ -108,6 +110,7 @@ export function ConnectorGroupsPanel({
                   <label>
                     <span>Group name</span>
                     <input
+                      disabled={protectedMode}
                       defaultValue={selectedGroup.name}
                       onBlur={(event) => {
                         const name = event.target.value.trim();
@@ -125,6 +128,7 @@ export function ConnectorGroupsPanel({
                   ) : (
                     groupConnectors.map((connectorType) => (
                       <button
+                        disabled={protectedMode}
                         key={connectorType.id}
                         type="button"
                         onClick={() =>

@@ -1,3 +1,4 @@
+import { useStartUpgrade } from '../layout/useStartUpgrade';
 import { useMemo, useState } from 'react';
 import { STUDIOWIRE_CURRENT_VERSION } from '../../domain/version';
 import { useProject } from '../../state/ProjectContext';
@@ -36,6 +37,8 @@ export function SettingsWorkspace() {
     updateConnectorType,
     addCablePrefix,
   } = useProject();
+  const startUpgrade = useStartUpgrade();
+  const protectedMode = project.project.mode === 'production';
   const [activeTab, setActiveTab] = useState<SettingsTab>('connectors');
   const [activeCategoryId, setActiveCategoryId] = useState(project.settings.categories[0]?.id ?? '');
   const [activeGroupCategoryId, setActiveGroupCategoryId] = useState(
@@ -77,6 +80,16 @@ export function SettingsWorkspace() {
   return (
     <section className="workspace" aria-label="Project settings">
       <WorkspaceHeader eyebrow="Settings" title="Project Settings" badge={`v${STUDIOWIRE_CURRENT_VERSION}`} />
+      {protectedMode && activeTab !== 'project' && (
+        <p className="rounded-md border bg-white px-3 py-2 text-sm">
+          Production protects existing catalog entries. New entries remain available.{' '}
+          {startUpgrade && (
+            <button type="button" onClick={startUpgrade} className="font-semibold underline">
+              Start Upgrade
+            </button>
+          )}
+        </p>
+      )}
       <SettingsTabs activeTab={activeTab} onActiveTabChange={setActiveTab} />
       {activeTab === 'frames' ? <FrameTypesPanel /> : null}
       {activeTab === 'cables' ? <CableTypesPanel /> : null}
@@ -94,6 +107,7 @@ export function SettingsWorkspace() {
 
       {activeTab === 'connectors' ? (
         <ConnectorsPanel
+          protectedMode={protectedMode}
           connectorTypes={project.settings.connectorTypes}
           usedConnectorIds={new Set(project.portGroups.map((group) => group.connectorTypeId))}
           onAddConnectorType={addConnectorType}
@@ -103,6 +117,7 @@ export function SettingsWorkspace() {
 
       {activeTab === 'categories' ? (
         <CategoriesPanel
+          protectedMode={protectedMode}
           activeCategoryId={selectedCategoryId}
           cablePrefixes={project.settings.cablePrefixes}
           categories={project.settings.categories}
@@ -124,6 +139,7 @@ export function SettingsWorkspace() {
 
       {activeTab === 'groups' ? (
         <ConnectorGroupsPanel
+          protectedMode={protectedMode}
           activeCategoryId={selectedGroupCategory?.id ?? ''}
           activeGroupId={selectedGroupId}
           categories={project.settings.categories}

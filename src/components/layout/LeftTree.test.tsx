@@ -108,6 +108,7 @@ function createContext(
     statusMessage: '',
     importError: null,
     persistenceState: 'saved',
+    changeMode: vi.fn(),
     createNewProject: vi.fn(),
     loadSampleProject: vi.fn(),
     importProjectJson: vi.fn(async () => true),
@@ -198,6 +199,27 @@ afterEach(() => {
 });
 
 describe('LeftTree', () => {
+  it('keeps View drag data in Production while protecting folders and TBs', async () => {
+    const project = projectFixture();
+    project.project.mode = 'production';
+    const moveNavigatorItemToFolder = vi.fn();
+    renderTree(project, { moveNavigatorItemToFolder });
+    const transfer = createDataTransfer();
+    const row = screen.getByRole('button', { name: /Router 1 Device RTR1/ });
+    fireEvent.dragStart(row, { dataTransfer: transfer });
+    expect(transfer.getData('application/x-studiowire-device-id')).toBe('device-router-1');
+    const folder = screen.getByRole('button', { name: /Front Table 1/ });
+    fireEvent.drop(folder, { dataTransfer: transfer });
+    fireEvent.drop(screen.getByRole('button', { name: /Machine Room 5/ }), { dataTransfer: transfer });
+    fireEvent.dragEnd(row);
+    expect(moveNavigatorItemToFolder).not.toHaveBeenCalled();
+    fireEvent.contextMenu(screen.getByRole('button', { name: /TB 1 TB/ }));
+    expect(screen.queryByText('Edit TB')).toBeNull();
+    fireEvent.contextMenu(folder);
+    expect(await screen.findByText('Add Device')).toBeTruthy();
+    expect(screen.queryByText('Rename Folder')).toBeNull();
+  });
+
   it('shows installed cards once under an expanded frame and separates keyboard disclosure from selection', async () => {
     const user = userEvent.setup();
     const project = createEngineeringSampleProject();

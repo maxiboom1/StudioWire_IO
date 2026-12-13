@@ -1,10 +1,12 @@
-import { cableReferencesPort } from './connections';
-import { arePortConnectorsCompatible, isConnectorAssignedToCategory } from './connectorCompatibility';
-import { makeIndexedId } from './id';
+import { PRODUCTION_LOCK } from './modePolicy';
+import { isConnectorAssignedToCategory } from './connectorCompatibility';
+import { makeUniqueId } from './id';
+import { reconcileTopology } from './numberingPolicy';
+import { relabelCableEndpoints } from './cableEndpointLabels';
 import { formatPortLabel } from './portLabels';
 import { findProjectItemNameConflict, formatProjectItemNameConflict } from './projectItemNames';
 import { validateRackPlacement } from './rackPlacement';
-import type { Cable, Device, Endpoint, Port, PortGroup, ProjectRoot } from './types';
+import type { Device, Port, PortGroup, ProjectRoot } from './types';
 import type { TerminalBlockEditInput } from '../state/projectTypes';
 
 export type EditTerminalBlockResult = { ok: true; project: ProjectRoot } | { ok: false; error: string };
@@ -14,6 +16,9 @@ export function editTerminalBlockInProject(
   input: TerminalBlockEditInput,
   timestamp: string,
 ): EditTerminalBlockResult {
+  if (project.project.mode === 'production') return { ok: false, error: PRODUCTION_LOCK };
+  if (input.expectedProject && project !== input.expectedProject)
+    return { ok: false, error: 'The project changed. Reopen Edit TB before saving.' };
   if (
     project.settings.connectorTypes.find((connector) => connector.id === input.connectorTypeId)?.mode ===
     'multi'
@@ -67,6 +72,7 @@ export function editTerminalBlockInProject(
     name: input.name.trim(),
     categoryId: input.categoryId,
     locationId: rack.locationId,
+    subLocationId: device.locationId === rack.locationId ? device.subLocationId : null,
     labelPrefix: normalizeTerminalBlockPrefix(input.labelPrefix || input.name),
     rackId: rack.id,
     rackSizeRu: 1,
@@ -96,17 +102,6 @@ export function editTerminalBlockInProject(
     return { ok: false, error: 'TB edit blocked: rear or front interface is missing.' };
   }
 
-  const removedPorts = project.ports.filter(
-    (port) => port.deviceId === device.id && port.index > input.count,
-  );
-
-  if (removedPorts.some((port) => project.cables.some((cable) => cableReferencesPort(cable, port.id)))) {
-    return {
-      ok: false,
-      error: 'TB edit blocked: disconnect ports above the new connector count first.',
-    };
-  }
-
   const cablePrefix = category.defaultCablePrefix;
   const nextGroups = project.portGroups.map((group) => {
     if (group.id !== rearGroup.id && group.id !== frontGroup.id) {
@@ -122,7 +117,7 @@ export function editTerminalBlockInProject(
       cablePrefix,
       firstCableNumber: null,
       lastCableNumber: null,
-      numberingRangeId: null,
+      numberingRangeIds: [],
       createPlannedCables: false,
       locked: true,
     };
@@ -156,24 +151,26 @@ export function editTerminalBlockInProject(
       .map((index) => createTerminalBlockPort(group, nextDevice, index));
   });
   const nextPorts = [...keptPorts, ...appendedPorts];
-  const nextPortsById = new Map(nextPorts.map((port) => [port.id, port] as const));
-  const compatibilityError = findConnectionCompatibilityError(project, device.id, nextPortsById);
 
-  if (compatibilityError) {
-    return { ok: false, error: `TB edit blocked: ${compatibilityError}` };
+  const edited = { ...placementProject, portGroups: nextGroups, ports: nextPorts };
+  if (
+    rearGroup.count !== input.count ||
+    rearGroup.connectorTypeId !== input.connectorTypeId ||
+    rearGroup.categoryId !== input.categoryId
+  ) {
+    try {
+      return { ok: true, project: reconcileTopology(project, edited) };
+    } catch (error) {
+      return {
+        ok: false,
+        error: `TB edit blocked: ${error instanceof Error ? error.message : 'Invalid I/O configuration.'}`,
+      };
+    }
   }
-
-  const labelsById = new Map(nextPorts.map((port) => [port.id, port.label] as const));
-
+  const labels = new Map(nextPorts.filter((port) => port.deviceId === device.id).map((p) => [p.id, p.label]));
   return {
     ok: true,
-    project: {
-      ...project,
-      devices: project.devices.map((candidate) => (candidate.id === device.id ? nextDevice : candidate)),
-      portGroups: nextGroups,
-      ports: nextPorts,
-      cables: project.cables.map((cable) => relabelCable(cable, labelsById)),
-    },
+    project: { ...edited, cables: project.cables.map((cable) => relabelCableEndpoints(cable, labels)) },
   };
 }
 
@@ -192,7 +189,7 @@ function updateTerminalBlockPort(port: Port, group: PortGroup, device: Device): 
 function createTerminalBlockPort(group: PortGroup, device: Device, index: number): Port {
   return updateTerminalBlockPort(
     {
-      id: makeIndexedId(`${group.id}-port`, index),
+      id: makeUniqueId('port', group.id),
       deviceId: device.id,
       portGroupId: group.id,
       index,
@@ -210,77 +207,6 @@ function createTerminalBlockPort(group: PortGroup, device: Device, index: number
     group,
     device,
   );
-}
-
-function findConnectionCompatibilityError(
-  project: ProjectRoot,
-  deviceId: string,
-  nextPortsById: ReadonlyMap<string, Port>,
-): string | null {
-  const currentPortIds = new Set(
-    project.ports.filter((port) => port.deviceId === deviceId).map((port) => port.id),
-  );
-
-  for (const cable of project.cables) {
-    const endpointIds = [cable.sideAEndpoint.id, cable.sideBEndpoint.id].filter((id): id is string =>
-      Boolean(id),
-    );
-    const terminalBlockPortId = endpointIds.find((id) => currentPortIds.has(id));
-    const otherPortId = endpointIds.find((id) => id !== terminalBlockPortId);
-
-    if (!terminalBlockPortId || !otherPortId) {
-      continue;
-    }
-
-    const terminalBlockPort = nextPortsById.get(terminalBlockPortId);
-    const otherPort = nextPortsById.get(otherPortId) ?? project.ports.find((port) => port.id === otherPortId);
-
-    if (!terminalBlockPort || !otherPort) {
-      continue;
-    }
-
-    const compatibility = arePortConnectorsCompatible(project, terminalBlockPort, otherPort);
-
-    if (!compatibility.ok) {
-      return `existing connection ${cable.number} would be incompatible.`;
-    }
-  }
-
-  return null;
-}
-
-function relabelCable(cable: Cable, labelsById: ReadonlyMap<string, string>): Cable {
-  const sideAEndpoint = relabelEndpoint(cable.sideAEndpoint, labelsById);
-  const sideBEndpoint = relabelEndpoint(cable.sideBEndpoint, labelsById);
-
-  if (sideAEndpoint === cable.sideAEndpoint && sideBEndpoint === cable.sideBEndpoint) {
-    return cable;
-  }
-
-  return {
-    ...cable,
-    sideAEndpoint,
-    sideBEndpoint,
-    labelTop:
-      sideAEndpoint.type === 'device_port' || sideAEndpoint.type === 'tb_port'
-        ? sideAEndpoint.label
-        : cable.labelTop,
-    labelMiddle: cable.number,
-    labelBottom:
-      sideBEndpoint.type === 'device_port' || sideBEndpoint.type === 'tb_port'
-        ? sideBEndpoint.label
-        : cable.labelBottom,
-  };
-}
-
-function relabelEndpoint(endpoint: Endpoint, labelsById: ReadonlyMap<string, string>): Endpoint {
-  if ((endpoint.type !== 'device_port' && endpoint.type !== 'tb_port') || !endpoint.id) {
-    return endpoint;
-  }
-
-  const label = labelsById.get(endpoint.id);
-
-  return label && label !== endpoint.label ? { ...endpoint, label } : endpoint;
 }
 
 export function normalizeTerminalBlockPrefix(value: string): string {

@@ -1,3 +1,4 @@
+import { canAssignCableType, PRODUCTION_LOCK } from './modePolicy';
 import { isConnectorAssignedToCategory } from './connectorCompatibility';
 import type { CableType, ProjectRoot } from './types';
 
@@ -35,6 +36,11 @@ export function assignCableType(
   const cable = project.cables.find((item) => item.id === cableId);
   const type = project.settings.cableTypes.find((item) => item.id === cableTypeId);
   if (!cable || cable.status === 'retired') return { ok: false, error: 'Select a current cable.' };
+  if (!canAssignCableType(project, cable))
+    return {
+      ok: false,
+      error: project.project.mode === 'production' ? PRODUCTION_LOCK : 'Select a current cable.',
+    };
   if (!type || type.categoryId !== cable.categoryId)
     return { ok: false, error: 'Cable type must belong to the cable category.' };
   for (const endpoint of [cable.sideAEndpoint, cable.sideBEndpoint]) {
@@ -52,7 +58,12 @@ export function assignCableType(
     ok: true,
     project: {
       ...project,
-      cables: project.cables.map((item) => (item.id === cableId ? { ...item, cableTypeId } : item)),
+      cables: project.cables.map((item) => {
+        if (item.id !== cableId) return item;
+        const next = { ...item, cableTypeId };
+        delete next.initialSpecification;
+        return next;
+      }),
     },
   };
 }

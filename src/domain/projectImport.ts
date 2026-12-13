@@ -47,6 +47,20 @@ export function importProjectValue(payload: unknown): ProjectImportResult {
     }
 
     const validationIssues = validateProject(structuralResult.project);
+    // Ordinary engineering errors remain editable. A damaged lifecycle record cannot be
+    // recovered in the editor, so preserve the original autosave and offer raw recovery.
+    const historyErrors = validationIssues.filter(
+      (issue) => issue.code === 'upgrade-baseline-invalid' || issue.code === 'upgrade-report-invalid',
+    );
+    if (historyErrors.length) {
+      return importFailure(
+        historyErrors.map(({ code, message }) => ({
+          code,
+          path: code === 'upgrade-baseline-invalid' ? '$.upgrade' : '$.lastUpgradeReport',
+          message,
+        })),
+      );
+    }
 
     return {
       ok: true,

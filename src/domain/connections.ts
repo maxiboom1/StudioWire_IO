@@ -5,27 +5,33 @@ import {
   type ConnectorCompatibilityLookup,
 } from './connectorCompatibility';
 import { allocateCableRange, formatCableNumber, getNextSuggestedForPrefix } from './cableNumbers';
-import { makeId } from './id';
-import type { Cable, Device, Endpoint, Port, ProjectRoot } from './types';
+import { makeUniqueId } from './id';
+import { activeLinks, breakLinks, getCablePortIds, slotCable } from './connectionLifecycle';
+import { rebuildAllocations, replenishSlots } from './numberingPolicy';
+import type { Cable, Endpoint, Port, ProjectRoot } from './types';
+import {
+  areChainDirectionsCompatible,
+  areStandardDirectionsCompatible,
+  createConnectionPaths,
+  type ConnectionPaths,
+} from './connectionPaths';
 
-const UNKNOWN_ENDPOINT: Endpoint = {
-  type: 'unknown',
-  id: null,
-  label: 'Unknown',
-};
+export { areStandardDirectionsCompatible } from './connectionPaths';
+
+export { getCablePortIds } from './connectionLifecycle';
 
 export interface ConnectPortsInput {
   fromPortId: string;
   toPortId: string;
+  reroute?: { expectedCableIds: string[]; keepCableId: string | null; expectedProject: ProjectRoot };
 }
 
 export interface DisconnectPortInput {
+  expectedProject?: ProjectRoot;
   portId: string;
 }
 
-export interface ConnectionTargetLookup {
-  portsById: ReadonlyMap<string, Port>;
-  devicesById: ReadonlyMap<string, Device>;
+export interface ConnectionTargetLookup extends ConnectionPaths {
   cablesById: ReadonlyMap<string, Cable>;
   connectorCompatibility: ConnectorCompatibilityLookup;
 }
@@ -53,216 +59,171 @@ export type PortConnectionChainPart =
       portId: string;
     };
 
+export type ConnectionResult =
+  | { ok: true; project: ProjectRoot; message: string }
+  | { ok: false; error: string };
+
+function connectedCable(project: ProjectRoot, cable: Cable, from: Port, to: Port): Cable {
+  const connected: Cable = {
+    ...cable,
+    status: 'connected',
+    sideAEndpoint: createPortEndpoint(project, from),
+    sideBEndpoint: createPortEndpoint(project, to),
+    labelTop: from.label,
+    labelMiddle: cable.number,
+    labelBottom: to.label,
+  };
+  delete connected.replacement;
+  return connected;
+}
+
 export function connectPorts(
   project: ProjectRoot,
   input: ConnectPortsInput,
-): { ok: true; project: ProjectRoot; message: string } | { ok: false; error: string } {
+  makeCableId = () => makeUniqueId('cable', 'connection'),
+): ConnectionResult {
   const targetStatus = getConnectionTargetStatus(project, input);
-
-  if (!targetStatus.ok) {
-    return { ok: false, error: targetStatus.reason };
-  }
-
-  let nextProject = structuredClone(project);
-  let connectionCableId: string | null = null;
-  const sourceFromPort = project.ports.find((port) => port.id === input.fromPortId);
-  const sourceToPort = project.ports.find((port) => port.id === input.toPortId);
-
+  if (!targetStatus.ok) return { ok: false, error: targetStatus.reason };
+  const links = activeLinks(project, input.fromPortId, input.toPortId);
+  const linkIds = new Set(links.map((cable) => cable.id));
+  const upgrading = project.project.mode === 'upgrade' && links.length > 0;
+  const choice = input.reroute;
   if (
-    sourceFromPort &&
-    sourceToPort &&
-    !sourceFromPort.plannedCableId &&
-    !sourceToPort.plannedCableId &&
-    isTerminalBlockFrontPair(project, sourceFromPort, sourceToPort)
+    (upgrading || choice) &&
+    (!upgrading ||
+      !choice ||
+      choice.expectedProject !== project ||
+      choice.expectedCableIds.length !== links.length ||
+      links.some((link) => !choice.expectedCableIds.includes(link.id)) ||
+      (choice.keepCableId !== null && !linkIds.has(choice.keepCableId)))
   ) {
-    const category = project.settings.categories.find(
-      (candidate) => candidate.id === sourceFromPort.categoryId,
-    );
+    return { ok: false, error: 'Review the current connections and choose which cable to use.' };
+  }
 
-    if (!category) {
-      return { ok: false, error: 'Connection blocked: port category is missing.' };
+  try {
+    const retainedId = choice?.keepCableId ?? undefined;
+    let next = breakLinks(project, linkIds, retainedId);
+    if (upgrading) {
+      // A physical cable can outlive its original owner. Once the owner leaves
+      // the pair, the retained cable belongs to the connection itself.
+      if (retainedId) {
+        const source = project.ports.find((port) => port.id === input.fromPortId)!;
+        const target = project.ports.find((port) => port.id === input.toPortId)!;
+        next = {
+          ...next,
+          cables: next.cables.map((cable) =>
+            cable.id === retainedId ? connectedCable(project, cable, source, target) : cable,
+          ),
+          ports: next.ports.map((port) =>
+            port.plannedCableId === retainedId && port.id !== input.fromPortId && port.id !== input.toPortId
+              ? { ...port, plannedCableId: null }
+              : port,
+          ),
+        };
+      }
+      next = replenishSlots(next);
+    } else if (links.length) {
+      next = rebuildAllocations(next);
     }
-    const generalError = getGeneralCableTypeError(project, category.id);
-    if (generalError) return { ok: false, error: `Connection blocked: ${generalError}` };
 
-    const index = getNextSuggestedForPrefix(project, category.defaultCablePrefix);
-    const number = formatCableNumber(category.defaultCablePrefix, index);
-    connectionCableId = makeId('cable', number);
-    const allocation = allocateCableRange(project, {
-      prefix: category.defaultCablePrefix,
-      firstCableNumber: index,
-      count: 1,
-      ownerType: 'connection',
-      ownerId: connectionCableId,
-      reason: `TB front patch ${sourceFromPort.label} to ${sourceToPort.label}`,
+    const from = next.ports.find((port) => port.id === input.fromPortId)!;
+    const to = next.ports.find((port) => port.id === input.toPortId)!;
+    const slots = new Map<string, Port>();
+    for (const port of [from, to]) if (port.plannedCableId) slots.set(port.plannedCableId, port);
+    const candidates = next.cables.filter((cable) => slots.has(cable.id));
+    if (candidates.some((cable) => cable.status === 'retired' || cable.categoryId !== from.categoryId)) {
+      return { ok: false, error: 'The selected port has an invalid cable allocation.' };
+    }
+    const originalIds = upgrading ? new Set(project.cables.map((cable) => cable.id)) : null;
+    // "Use new cable" must never silently select a pre-existing spare on the other end.
+    let winner = retainedId
+      ? links.find((link) => link.id === retainedId)
+      : candidates.filter((cable) => !originalIds?.has(cable.id)).sort(compareCableNumbers)[0];
+
+    if (!winner && !retainedId && (upgrading || isTerminalBlockFrontPair(next, from, to))) {
+      const category = next.settings.categories.find((item) => item.id === from.categoryId);
+      if (!category) return { ok: false, error: 'Connection blocked: port category is missing.' };
+      const generalError = getGeneralCableTypeError(next, category.id);
+      if (generalError) return { ok: false, error: `Connection blocked: ${generalError}` };
+      const prefix = category.defaultCablePrefix;
+      const index = getNextSuggestedForPrefix(next, prefix);
+      const number = formatCableNumber(prefix, index);
+      const id = makeCableId();
+      const allocation = allocateCableRange(next, {
+        prefix,
+        firstCableNumber: index,
+        count: 1,
+        ownerType: 'connection',
+        ownerId: id,
+        reason: `Connection ${from.label} to ${to.label}`,
+      });
+      if (!allocation.allocatedRange) return { ok: false, error: 'Connection allocation failed.' };
+      winner = {
+        id,
+        prefix,
+        index,
+        number,
+        categoryId: category.id,
+        cableTypeId: getGeneralCableTypeId(next, category.id),
+        status: 'connected',
+        sideAEndpoint: createPortEndpoint(next, from),
+        sideBEndpoint: createPortEndpoint(next, to),
+        labelTop: from.label,
+        labelMiddle: number,
+        labelBottom: to.label,
+        notes: '',
+        ...(project.project.mode === 'production' ? { initialSpecification: true } : {}),
+      };
+      next = { ...allocation.project, cables: [...allocation.project.cables, winner] };
+    }
+
+    if (
+      !winner ||
+      winner.categoryId !== from.categoryId ||
+      !next.settings.cableTypes.some(
+        (type) => type.id === winner.cableTypeId && type.categoryId === from.categoryId,
+      )
+    ) {
+      return { ok: false, error: 'No compatible cable is available for this connection.' };
+    }
+    const connected = connectedCable(next, winner, from, to);
+    const cables = next.cables.map((cable) => {
+      if (cable.id === connected.id) return connected;
+      const owner = slots.get(cable.id);
+      return owner ? slotCable(cable, owner, 'standby') : cable;
     });
-
-    if (!allocation.allocatedRange) {
-      return { ok: false, error: 'Connection blocked: cable number allocation failed.' };
-    }
-
-    nextProject = allocation.project;
-    nextProject.cables.push({
-      id: connectionCableId,
-      categoryId: category.id,
-      cableTypeId: getGeneralCableTypeId(project, category.id),
-      number,
-      prefix: category.defaultCablePrefix,
-      index,
-      status: 'planned',
-      sideAEndpoint: UNKNOWN_ENDPOINT,
-      sideBEndpoint: UNKNOWN_ENDPOINT,
-      labelTop: '',
-      labelMiddle: number,
-      labelBottom: '',
-      notes: '',
-    });
-  }
-
-  const portsById = new Map(nextProject.ports.map((port) => [port.id, port]));
-  const cablesById = new Map(nextProject.cables.map((cable) => [cable.id, cable]));
-  const fromPort = portsById.get(input.fromPortId);
-  const toPort = portsById.get(input.toPortId);
-
-  if (!fromPort || !toPort) {
-    return { ok: false, error: 'Connection blocked: selected port no longer exists.' };
-  }
-
-  const affectedPortIds = new Set([fromPort.id, toPort.id]);
-  const activeCables = nextProject.cables.filter(
-    (cable) =>
-      cable.status === 'connected' &&
-      (cableReferencesPort(cable, fromPort.id) || cableReferencesPort(cable, toPort.id)),
-  );
-
-  for (const cable of activeCables) {
-    for (const portId of getCablePortIds(cable)) {
-      affectedPortIds.add(portId);
-    }
-  }
-
-  for (const portId of affectedPortIds) {
-    const port = portsById.get(portId);
-    const cable = port?.plannedCableId ? cablesById.get(port.plannedCableId) : null;
-
-    if (port && cable) {
-      resetCableToPortSlot(cable, port, 'planned');
-    }
-  }
-
-  for (const cable of activeCables) {
-    const hasOwner = nextProject.ports.some(
-      (port) => affectedPortIds.has(port.id) && port.plannedCableId === cable.id,
-    );
-
-    if (!hasOwner) {
-      cable.status = 'retired';
-      cable.sideAEndpoint = UNKNOWN_ENDPOINT;
-      cable.sideBEndpoint = UNKNOWN_ENDPOINT;
-      cable.labelTop = '';
-      cable.labelMiddle = cable.number;
-      cable.labelBottom = '';
-    }
-  }
-
-  const slots = [fromPort, toPort]
-    .map((port) => (port.plannedCableId ? (cablesById.get(port.plannedCableId) ?? null) : null))
-    .filter((cable): cable is Cable => cable !== null);
-  const connectionCable = connectionCableId ? (cablesById.get(connectionCableId) ?? null) : null;
-
-  if (connectionCable) {
-    slots.push(connectionCable);
-  }
-
-  if (slots.length === 0) {
     return {
-      ok: false,
-      error: 'Connection blocked: at least one selected port needs a planned cable number.',
+      ok: true,
+      project: { ...next, cables },
+      message: `${connected.number} connected ${from.label} to ${to.label}`,
     };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Cable allocation failed.' };
   }
-
-  const sortedSlots = [...slots].sort(compareCableNumbers);
-  const winner = sortedSlots[0];
-  const loser = sortedSlots.find((candidate) => candidate.id !== winner.id) ?? null;
-  const loserOwner = loser
-    ? (nextProject.ports.find((port) => port.plannedCableId === loser.id) ?? null)
-    : null;
-
-  if (loser && loserOwner) {
-    resetCableToPortSlot(loser, loserOwner, 'retired');
-  }
-
-  winner.status = 'connected';
-  winner.sideAEndpoint = createPortEndpoint(nextProject, fromPort);
-  winner.sideBEndpoint = createPortEndpoint(nextProject, toPort);
-  winner.labelTop = fromPort.label;
-  winner.labelMiddle = winner.number;
-  winner.labelBottom = toPort.label;
-
-  return {
-    ok: true,
-    project: nextProject,
-    message: `${winner.number} connected ${fromPort.label} to ${toPort.label}`,
-  };
 }
 
-export function disconnectPort(
-  project: ProjectRoot,
-  input: DisconnectPortInput,
-): { ok: true; project: ProjectRoot; message: string } | { ok: false; error: string } {
-  const originPort = project.ports.find((port) => port.id === input.portId);
-
-  if (!originPort) {
-    return { ok: false, error: 'Disconnect blocked: selected port no longer exists.' };
+export function disconnectPort(project: ProjectRoot, input: DisconnectPortInput): ConnectionResult {
+  if (project.project.mode === 'production') {
+    return { ok: false, error: 'Start Upgrade to disconnect installed wiring.' };
   }
-
-  const activeCables = project.cables.filter(
-    (cable) => cable.status === 'connected' && cableReferencesPort(cable, originPort.id),
-  );
-
-  if (activeCables.length === 0) {
-    return { ok: false, error: 'No active connection to clear.' };
+  if ((project.project.mode === 'upgrade' || input.expectedProject) && input.expectedProject !== project) {
+    return { ok: false, error: 'Review the current cable before clearing this connection.' };
   }
+  const origin = project.ports.find((port) => port.id === input.portId);
+  if (!origin) return { ok: false, error: 'Disconnect blocked: selected port no longer exists.' };
+  const links = activeLinks(project, input.portId);
+  if (!links.length) return { ok: false, error: 'No active connection to clear.' };
 
-  const nextProject = structuredClone(project);
-  const portsById = new Map(nextProject.ports.map((port) => [port.id, port]));
-  const cablesById = new Map(nextProject.cables.map((cable) => [cable.id, cable]));
-  const affectedPortIds = new Set<string>();
-
-  for (const cable of activeCables) {
-    const nextCable = cablesById.get(cable.id);
-
-    if (!nextCable) {
-      continue;
-    }
-
-    for (const portId of getCablePortIds(nextCable)) {
-      affectedPortIds.add(portId);
-    }
-
-    const ownerPort = nextProject.ports.find((port) => port.plannedCableId === nextCable.id) ?? null;
-
-    if (ownerPort) {
-      resetCableToPortSlot(nextCable, ownerPort, 'planned');
-    } else {
-      resetCableToUnknownSlot(nextCable, 'retired');
-    }
+  try {
+    const detached = breakLinks(project, new Set(links.map((cable) => cable.id)));
+    return {
+      ok: true,
+      project: project.project.mode === 'upgrade' ? replenishSlots(detached) : rebuildAllocations(detached),
+      message: `Connection cleared for ${origin.label}`,
+    };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Cable allocation failed.' };
   }
-
-  for (const portId of affectedPortIds) {
-    const port = portsById.get(portId);
-    const cable = port?.plannedCableId ? cablesById.get(port.plannedCableId) : null;
-
-    if (port && cable) {
-      resetCableToPortSlot(cable, port, 'planned');
-    }
-  }
-
-  return {
-    ok: true,
-    project: nextProject,
-    message: `Connection cleared for ${originPort.label}`,
-  };
 }
 
 export function getConnectionTargetStatus(
@@ -282,6 +243,14 @@ export function getConnectionTargetStatus(
     return { ok: false, reason: 'Port is missing.' };
   }
 
+  const { connectedTo } = effectiveLookup;
+  if (project.project.mode === 'production' && (connectedTo.has(fromPort.id) || connectedTo.has(toPort.id))) {
+    return { ok: false, reason: 'Start Upgrade to change installed wiring.' };
+  }
+  if (connectedTo.get(fromPort.id) === toPort.id) {
+    return { ok: false, reason: 'These ports are already connected.' };
+  }
+
   const connectorStatus = arePortConnectorsCompatible(
     project,
     fromPort,
@@ -297,6 +266,10 @@ export function getConnectionTargetStatus(
 
   if (!segmentStatus.ok) {
     return segmentStatus;
+  }
+
+  if (!areChainDirectionsCompatible(fromPort, toPort, effectiveLookup)) {
+    return { ok: false, reason: 'The resulting terminal-block chain would have incompatible directions.' };
   }
 
   const hasCableSlot = Boolean(
@@ -374,12 +347,6 @@ export function endpointReferencesPort(endpoint: Endpoint, portId: string): bool
   return (endpoint.type === 'device_port' || endpoint.type === 'tb_port') && endpoint.id === portId;
 }
 
-export function getCablePortIds(cable: Cable): string[] {
-  return [cable.sideAEndpoint, cable.sideBEndpoint]
-    .map((endpoint) => (endpoint.type === 'device_port' || endpoint.type === 'tb_port' ? endpoint.id : null))
-    .filter((id): id is string => Boolean(id));
-}
-
 export function createPortEndpoint(project: ProjectRoot, port: Port): Endpoint {
   return {
     type: isTerminalBlockPort(project, port) ? 'tb_port' : 'device_port',
@@ -416,29 +383,10 @@ function isTerminalBlockFrontPair(
 
 export function createConnectionTargetLookup(project: ProjectRoot): ConnectionTargetLookup {
   return {
-    portsById: new Map(project.ports.map((port) => [port.id, port])),
-    devicesById: new Map(project.devices.map((device) => [device.id, device])),
+    ...createConnectionPaths(project),
     cablesById: new Map(project.cables.map((cable) => [cable.id, cable])),
     connectorCompatibility: createConnectorCompatibilityLookup(project.settings),
   };
-}
-
-export function areStandardDirectionsCompatible(left: Port, right: Port): boolean {
-  const directions = new Set([left.direction, right.direction]);
-
-  if (directions.has('rear') || directions.has('front')) {
-    return true;
-  }
-
-  if (directions.has('bidirectional')) {
-    return true;
-  }
-
-  if (directions.has('input') && directions.has('output')) {
-    return true;
-  }
-
-  return false;
 }
 
 export function getTbInlineLabel(project: ProjectRoot, port: Port): string {
@@ -448,42 +396,8 @@ export function getTbInlineLabel(project: ProjectRoot, port: Port): string {
   return `${prefix}-${String(port.index).padStart(2, '0')}`;
 }
 
-function resetCableToPortSlot(cable: Cable, port: Port, status: Cable['status']) {
-  const endpoint: Endpoint = {
-    type: port.direction === 'rear' || port.direction === 'front' ? 'tb_port' : 'device_port',
-    id: port.id,
-    label: port.label,
-  };
-
-  cable.status = status;
-  cable.labelMiddle = cable.number;
-
-  if (port.direction === 'input') {
-    cable.sideAEndpoint = UNKNOWN_ENDPOINT;
-    cable.sideBEndpoint = endpoint;
-    cable.labelTop = '';
-    cable.labelBottom = port.label;
-    return;
-  }
-
-  // Planned cable slots for bidirectional ports use side A by convention until a real connection is made.
-  cable.sideAEndpoint = endpoint;
-  cable.sideBEndpoint = UNKNOWN_ENDPOINT;
-  cable.labelTop = port.label;
-  cable.labelMiddle = cable.number;
-  cable.labelBottom = '';
-}
-
-function resetCableToUnknownSlot(cable: Cable, status: Cable['status']) {
-  cable.status = status;
-  cable.sideAEndpoint = UNKNOWN_ENDPOINT;
-  cable.sideBEndpoint = UNKNOWN_ENDPOINT;
-  cable.labelTop = '';
-  cable.labelMiddle = cable.number;
-  cable.labelBottom = '';
-}
-
 function compareCableNumbers(left: Cable, right: Cable): number {
+  if (Boolean(left.replacement) !== Boolean(right.replacement)) return left.replacement ? -1 : 1;
   if (left.prefix === right.prefix) {
     return left.index - right.index;
   }

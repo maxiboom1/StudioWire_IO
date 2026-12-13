@@ -2563,6 +2563,11 @@ button.view-tree-add:focus-visible {
   color: #16613f;
 }
 
+.cables-status-standby {
+  background: #fff5d9;
+  color: #79510c;
+}
+
 .cables-status-retired {
   background: #f5e9e6;
   color: #8a2e1f;

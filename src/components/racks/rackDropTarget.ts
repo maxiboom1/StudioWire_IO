@@ -44,11 +44,15 @@ export function buildRackDropPreview(
   deviceId: string,
   bottomRu: number,
 ): RackDropPreview {
-  const result = validateRackPlacement(project, {
-    deviceId,
-    targetRackId: rack.id,
-    targetBottomRu: bottomRu,
-  });
+  const result = validateRackPlacement(
+    project,
+    {
+      deviceId,
+      targetRackId: rack.id,
+      targetBottomRu: bottomRu,
+    },
+    'move',
+  );
 
   return result.ok
     ? {

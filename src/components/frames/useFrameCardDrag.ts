@@ -44,7 +44,14 @@ export function useFrameCardDrag({
     return () => {
       active.current = null;
     };
-  }, [project.project.id, lifecycleRevision, frame.id, frame.frameTypeId, frame.slotCount]);
+  }, [
+    project.project.id,
+    project.project.mode,
+    lifecycleRevision,
+    frame.id,
+    frame.frameTypeId,
+    frame.slotCount,
+  ]);
 
   function begin(event: DragEvent<HTMLButtonElement>, card: Device) {
     if (card.frameId !== frame.id || card.frameStartSlot === null) {

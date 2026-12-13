@@ -1,6 +1,6 @@
 import { formatCableNumber } from './cableNumbers';
 import { generalCableTypeId } from './cableTypes';
-import { makeId } from './id';
+import { makeUniqueId } from './id';
 import type { Cable, CableStatus, Endpoint, Port } from './types';
 
 const UNKNOWN_ENDPOINT: Endpoint = {
@@ -27,7 +27,7 @@ export function createPlannedCableForPort(
   return {
     categoryId: port.categoryId,
     cableTypeId,
-    id: makeId('cable', cableNumber),
+    id: makeUniqueId('cable', 'slot'),
     number: cableNumber,
     prefix,
     index,
@@ -65,8 +65,13 @@ export function createLinkedPlannedCablesForPorts(
   firstCableNumber: number,
   status: CableStatus = 'planned',
   getCableTypeId: (categoryId: string) => string = generalCableTypeId,
+  cableIdForPort?: (port: Port) => string,
 ): { ports: Port[]; cables: Cable[] } {
   const cables = createPlannedCablesForPorts(ports, prefix, firstCableNumber, status, getCableTypeId);
+  if (cableIdForPort)
+    cables.forEach((cable, i) => {
+      cable.id = cableIdForPort(ports[i]);
+    });
   const cableIdsByPortId = new Map<string, string>();
 
   for (const cable of cables) {

@@ -36,7 +36,7 @@ export function CableTypesPanel() {
                   key={`${item.id}-${item.name}`}
                   aria-label={`${item.name} cable type name`}
                   defaultValue={item.name}
-                  disabled={item.isGeneral}
+                  disabled={item.isGeneral || project.project.mode === 'production'}
                   onBlur={(event) => {
                     if (event.target.value.trim() !== item.name) renameCableType(item.id, event.target.value);
                     event.currentTarget.value = item.name;
@@ -45,7 +45,11 @@ export function CableTypesPanel() {
                 {item.isGeneral ? (
                   <span>Unspecified specification</span>
                 ) : (
-                  <Button variant="outline" onClick={() => deleteCableType(item.id)}>
+                  <Button
+                    disabled={project.project.mode === 'production'}
+                    variant="outline"
+                    onClick={() => deleteCableType(item.id)}
+                  >
                     Delete
                   </Button>
                 )}

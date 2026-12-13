@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createDevice, createEmptyProject, createLocation } from '../../domain/projectFactory';
 import type { ProjectRoot } from '../../domain/types';
 import { FrameWorkspace } from './FrameWorkspace';
+import { StartUpgradeContext } from '../layout/useStartUpgrade';
 
 const harness = vi.hoisted(() => ({
   project: null as ProjectRoot | null,
@@ -69,6 +70,37 @@ function setup(installed = false) {
 }
 
 describe('Frame workspace', () => {
+  it('protects existing cards in Production and keeps new card placement and Upgrade available', () => {
+    const frame = setup(true);
+    const project = harness.project!;
+    project.project.mode = 'production';
+    const free = {
+      ...project.devices[1],
+      frameId: null,
+      frameStartSlot: null,
+      mountType: 'non_rack' as const,
+    };
+    project.devices.push(
+      { ...free, id: 'old', name: 'Old card' },
+      { ...free, id: 'new', name: 'New card', initialPlacement: true },
+    );
+    const start = vi.fn();
+    render(
+      <StartUpgradeContext.Provider value={start}>
+        <FrameWorkspace frame={frame} onOpenDevice={vi.fn()} />
+      </StartUpgradeContext.Provider>,
+    );
+    expect(screen.getByRole('button', { name: 'Slots 1–2: Audio Card' }).draggable).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Unassign Card' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Slot 3: Empty' }));
+    expect(screen.queryByRole('option', { name: /Old card/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Compatible card'), { target: { value: 'new' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Assign Card' }));
+    expect(harness.assign).toHaveBeenCalledWith({ cardId: 'new', frameId: 'frame', startSlot: 3 });
+    fireEvent.click(screen.getByRole('button', { name: 'Start Upgrade' }));
+    expect(start).toHaveBeenCalledOnce();
+  });
+
   it('offers compatible cards, validates fit and assigns selected slot', () => {
     const frame = setup();
     render(<FrameWorkspace frame={frame} onOpenDevice={vi.fn()} />);

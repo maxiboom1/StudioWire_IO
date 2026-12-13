@@ -22,6 +22,7 @@ export function FrameTypesPanel() {
           return (
             <div key={type.id} className="flex items-center gap-3">
               <Input
+                disabled={project.project.mode === 'production'}
                 aria-label={`${type.name} frame type name`}
                 defaultValue={type.name}
                 onBlur={(event) => {
@@ -43,7 +44,7 @@ export function FrameTypesPanel() {
               <Button
                 type="button"
                 variant="outline"
-                disabled={inUse}
+                disabled={inUse || project.project.mode === 'production'}
                 title={inUse ? 'Frame type is in use' : 'Delete frame type'}
                 onClick={() => deleteFrameType(type.id)}
               >

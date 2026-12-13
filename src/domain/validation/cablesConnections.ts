@@ -16,11 +16,12 @@ export function validateCables(
   issue: ValidationIssueBuilder,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const cableNumberCounts = countBy(project.cables, (cable) => cable.number);
+  const numericKey = (cable: Cable) => cable.number.replace(/-0+(?=\d)/, '-');
+  const cableNumberCounts = countBy(project.cables, numericKey);
   const cableById = new Map(project.cables.map((cable) => [cable.id, cable]));
 
   for (const cable of project.cables) {
-    if ((cableNumberCounts.get(cable.number) ?? 0) > 1) {
+    if ((cableNumberCounts.get(numericKey(cable)) ?? 0) > 1) {
       issues.push(
         issue(
           'error',
@@ -32,7 +33,7 @@ export function validateCables(
       );
     }
 
-    if (cable.status === 'planned' && (cableNumberCounts.get(cable.number) ?? 0) > 1) {
+    if (cable.status === 'planned' && (cableNumberCounts.get(numericKey(cable)) ?? 0) > 1) {
       issues.push(
         issue(
           'error',

@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
+import { deviceEditImpact } from '../../domain/deviceEditImpact';
+import { createDeviceInProject } from '../../state/projectDeviceCommands';
 import { buildCableReservationConfirmation, type ConfirmationCopy } from '../../domain/prompts';
 import type { DeviceTemplate, DeviceTemplateCompatibility } from '../../domain/deviceTemplates/types';
 import { mapDeviceTemplateToFormDraft } from '../../domain/deviceTemplates/templateMapping';
@@ -14,6 +16,7 @@ import {
   getAddDeviceValidation,
   normalizeDeviceToken,
   removePortGroupDraft,
+  rebalancePlannedCableRanges,
   togglePortGroupPlannedCables,
   updatePortGroupCategory,
   updatePortGroupDrafts,
@@ -29,6 +32,10 @@ export interface AddDeviceFormController {
   effectiveLabelPrefix: string;
   hasUnsavedChanges: boolean;
   portGroups: DevicePortGroupForm[];
+  preview: {
+    changes: ReturnType<typeof deviceEditImpact>['allocations'];
+    groups: { firstCableNumber: number | null; lastCableNumber: number | null; range?: string }[];
+  } | null;
   validation: ReturnType<typeof getAddDeviceValidation>;
   addPortGroup: () => void;
   removePortGroup: (localId: string) => void;
@@ -101,10 +108,42 @@ export function useAddDeviceForm({
   }
 
   const hasUnsavedChanges = baselineFingerprint.current !== currentFingerprint;
-  const validation = useMemo(() => {
+  const latest = useRef(project);
+  latest.current = project;
+  const { validation, preview } = useMemo(() => {
     const result = getAddDeviceValidation(project, device, portGroups);
     const error = getEquipmentDraftError(project, device);
-    return error ? { ...result, errors: [...result.errors, error] } : result;
+    if (error) result.errors.push(error);
+    if (
+      result.errors.length ||
+      (project.project.mode !== 'planning' &&
+        !project.numberingLedgers.some((l) => l.ranges.some((r) => r.status === 'reserved_gap'))) ||
+      !portGroups.some((g) => g.createPlannedCables)
+    )
+      return { validation: result, preview: null };
+    const created = createDeviceInProject(project, createAddDeviceCommandInput(device, portGroups));
+    if (!created.ok) return { validation: { ...result, errors: [created.error] }, preview: null };
+    const next = created.project;
+    const { ranges, allocations } = deviceEditImpact(project, next);
+    return {
+      validation: result,
+      preview: {
+        groups: next.portGroups.slice(project.portGroups.length).map((g, i) => {
+          const group = portGroups[i];
+          const sameRange =
+            g.numberingRangeIds.length === 1 &&
+            group.firstCableNumber === g.firstCableNumber &&
+            g.firstCableNumber !== null &&
+            g.lastCableNumber === g.firstCableNumber + g.count - 1;
+          return {
+            firstCableNumber: g.firstCableNumber,
+            lastCableNumber: g.lastCableNumber,
+            range: sameRange ? undefined : ranges.get(g.id),
+          };
+        }),
+        changes: allocations.filter((item) => item.from !== '—'),
+      },
+    };
   }, [device, portGroups, project]);
   const effectiveLabelPrefix = normalizeDeviceToken(device.code || device.name);
 
@@ -148,11 +187,21 @@ export function useAddDeviceForm({
   }
 
   function movePortGroup(localId: string, targetLocalId: string) {
-    setPortGroups((current) => reorderById(current, localId, targetLocalId, (group) => group.localId));
+    setPortGroups((current) =>
+      rebalancePlannedCableRanges(
+        project,
+        reorderById(current, localId, targetLocalId, (group) => group.localId),
+      ),
+    );
   }
 
   function movePortGroupByOffset(localId: string, offset: -1 | 1) {
-    setPortGroups((current) => moveByOffset(current, localId, offset, (group) => group.localId));
+    setPortGroups((current) =>
+      rebalancePlannedCableRanges(
+        project,
+        moveByOffset(current, localId, offset, (group) => group.localId),
+      ),
+    );
   }
 
   function loadTemplate(template: DeviceTemplate, compatibility: DeviceTemplateCompatibility): boolean {
@@ -181,7 +230,9 @@ export function useAddDeviceForm({
       }
     }
 
+    if (latest.current !== project) return false;
     const id = addDevice(createAddDeviceCommandInput(device, portGroups));
+    if (!id) return false;
     onCreated(id);
 
     return true;
@@ -192,6 +243,7 @@ export function useAddDeviceForm({
     effectiveLabelPrefix,
     hasUnsavedChanges,
     portGroups,
+    preview,
     validation,
     addPortGroup,
     removePortGroup,

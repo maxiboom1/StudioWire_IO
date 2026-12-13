@@ -26,8 +26,8 @@ function createRandomSuffix(): string {
   const randomUuid = globalThis.crypto?.randomUUID?.();
 
   if (randomUuid) {
-    return randomUuid.slice(0, 8);
+    return randomUuid;
   }
 
-  return Math.random().toString(36).slice(2, 10);
+  return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 }

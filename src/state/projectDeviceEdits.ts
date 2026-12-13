@@ -1,15 +1,14 @@
-import { getGeneralCableTypeError, getGeneralCableTypeId } from '../domain/cableTypes';
-import { createDevicePorts, resolveConnectorTopology } from '../domain/connectorTopology';
-import { allocateCableRange } from '../domain/cableNumbers';
+import { relabelCableEndpoints } from '../domain/cableEndpointLabels';
 import { getFrameDeviceError, syncFrameCardLocations } from '../domain/frameOperations';
-import { getConnectorsForCategory } from '../domain/connectorCompatibility';
-import { makeId } from '../domain/id';
-import { formatPortLabel } from '../domain/portLabels';
-import { createLinkedPlannedCablesForPorts } from '../domain/plannedCables';
+import { makeUniqueId } from '../domain/id';
+import { cleanEditedDeviceViews, editInterface } from '../domain/deviceTopology';
+import { reconcileTopology } from '../domain/numberingPolicy';
+import { validateRackPlacement } from '../domain/rackPlacement';
 import { findProjectItemNameConflict, formatProjectItemNameConflict } from '../domain/projectItemNames';
 import { normalizeSubLocationForLocation } from '../domain/subLocations';
-import type { Cable, Device, Endpoint, Port, PortGroup, ProjectRoot } from '../domain/types';
-import type { EditDeviceInput, DevicePortGroupDraft } from './projectTypes';
+import { PRODUCTION_LOCK } from '../domain/modePolicy';
+import type { Device, ProjectRoot } from '../domain/types';
+import type { EditDeviceInput } from './projectTypes';
 
 export function editDeviceInProject(
   project: ProjectRoot,
@@ -44,52 +43,14 @@ export function editDeviceInProject(
     return { ok: false, error: 'Device edit blocked: select a valid location.' };
   }
 
-  const existingGroupsById = new Map(
-    project.portGroups
-      .filter((group) => group.deviceId === input.deviceId)
-      .map((group) => [group.id, group] as const),
-  );
-  const editedGroupIds = new Set(input.existingPortGroups.map((group) => group.id));
-
-  for (const group of input.existingPortGroups) {
-    const current = existingGroupsById.get(group.id);
-
-    if (!current) {
-      return { ok: false, error: `Device edit blocked: interface ${group.id} no longer exists.` };
-    }
-
-    if (!group.name.trim()) {
-      return { ok: false, error: 'Device edit blocked: I/O Name is required.' };
-    }
-
-    if (!group.portLabelPattern.trim()) {
-      return { ok: false, error: `Device edit blocked: label pattern is required for ${group.name}.` };
-    }
-  }
-
-  for (const group of existingGroupsById.values()) {
-    if (!editedGroupIds.has(group.id)) {
-      return { ok: false, error: `Device edit blocked: interface ${group.name} is missing.` };
-    }
-  }
-
-  for (const draft of input.newPortGroups) {
-    if (draft.createPlannedCables) {
-      const generalError = getGeneralCableTypeError(project, draft.categoryId);
-      if (generalError) return { ok: false, error: `Device edit blocked: ${generalError}` };
-    }
-    const topology = resolveConnectorTopology(project.settings, draft);
-    if (
-      topology.errors.length ||
-      topology.directions.some((direction) => direction === 'rear' || direction === 'front')
-    )
-      return { ok: false, error: topology.errors[0] ?? 'Invalid channel direction.' };
-    const error = validateNewPortGroup(project, draft);
-
-    if (error) {
-      return { ok: false, error: `Device edit blocked: ${error}` };
-    }
-  }
+  if (input.expectedProject && input.expectedProject !== project)
+    return { ok: false, error: 'The project changed. Reopen Edit Device before saving.' };
+  if (
+    !input.deviceUpdates.name.trim() ||
+    !input.deviceUpdates.code.trim() ||
+    !project.settings.categories.some((item) => item.id === input.deviceUpdates.categoryId)
+  )
+    return { ok: false, error: 'Enter a Device Name, sub-name and valid category.' };
 
   const assignedRack = device.rackId ? project.racks.find((rack) => rack.id === device.rackId) : null;
   const labelPrefix =
@@ -126,306 +87,116 @@ export function editDeviceInProject(
   };
   const frameError = getFrameDeviceError(project, nextDevice);
   if (frameError) return { ok: false, error: frameError };
-  const existingEditsById = new Map(input.existingPortGroups.map((group) => [group.id, group] as const));
-  const relabeledPortIds = new Set<string>();
-  const nextExistingGroups = project.portGroups.map((group) => {
-    const edit = existingEditsById.get(group.id);
 
-    if (!edit) {
-      return group;
-    }
-
-    return {
-      ...group,
-      name: edit.name.trim(),
-      portLabelPattern: edit.portLabelPattern,
-      devicePortLabelPattern:
-        edit.devicePortLabelPattern === undefined
-          ? group.devicePortLabelPattern
-          : edit.devicePortLabelPattern?.trim() || null,
-      devicePortLabelMode:
-        edit.devicePortLabels === undefined
-          ? group.devicePortLabelMode
-          : edit.devicePortLabels
-            ? ('manual' as const)
-            : ('pattern' as const),
-      colorOverride: edit.colorOverride ?? null,
-    };
-  });
-  const reorderedExistingGroups = reorderDevicePortGroups(
-    nextExistingGroups,
-    input.deviceId,
-    input.existingPortGroups.map((group) => group.id),
-  );
-  const groupsById = new Map(nextExistingGroups.map((group) => [group.id, group] as const));
-  const nextExistingPorts = project.ports.map((port) => {
-    if (port.deviceId !== input.deviceId) {
-      return port;
-    }
-
-    const group = groupsById.get(port.portGroupId);
-
-    if (!group) {
-      return port;
-    }
-
-    const nextLabel = formatPortLabel(group.portLabelPattern, nextDevice.labelPrefix, port.index, group.name);
-
-    if (nextLabel !== port.label) {
-      relabeledPortIds.add(port.id);
-    }
-
-    return {
-      ...port,
-      name: `${group.name} ${port.index}`,
-      label: nextLabel,
-      devicePortLabelOverride:
-        existingEditsById.get(group.id)?.devicePortLabels === undefined
-          ? port.devicePortLabelOverride
-          : (existingEditsById
-              .get(group.id)
-              ?.devicePortLabels?.find((candidate) => candidate.portId === port.id)
-              ?.label.trim() ?? null),
-    };
-  });
-  let nextProject: ProjectRoot = {
-    ...project,
-    devices: project.devices.map((candidate) => (candidate.id === nextDevice.id ? nextDevice : candidate)),
-    portGroups: reorderedExistingGroups,
-    ports: nextExistingPorts,
-  };
-  const newPortGroups: PortGroup[] = [];
-  const newPorts: Port[] = [];
-  const newCables: Cable[] = [];
-
-  for (const draft of input.newPortGroups) {
-    const portGroupId = makeUniquePortGroupId(nextProject, input.deviceId, draft.name);
-    const firstCableNumber = draft.createPlannedCables ? draft.firstCableNumber : null;
-    const lastCableNumber =
-      draft.createPlannedCables && firstCableNumber !== null ? firstCableNumber + draft.count - 1 : null;
-    let numberingRangeId: string | null = null;
-
-    if (draft.createPlannedCables && firstCableNumber === null) {
-      return { ok: false, error: `Device edit blocked: missing first cable number for ${draft.name}.` };
-    }
-
-    if (draft.createPlannedCables && firstCableNumber !== null) {
-      const allocation = allocateCableRange(nextProject, {
-        prefix: draft.cablePrefix,
-        firstCableNumber,
-        count: draft.count,
-        ownerType: 'portGroup',
-        ownerId: portGroupId,
-        reason: `Planned cables for ${nextDevice.name} ${draft.name}`,
-      });
-
-      if (allocation.preview.errors.length > 0 || !allocation.allocatedRange) {
-        return { ok: false, error: `Device edit blocked: cable allocation failed for ${draft.name}.` };
-      }
-
-      nextProject = allocation.project;
-      numberingRangeId = allocation.allocatedRange.id;
-    }
-
-    const topology = resolveConnectorTopology(project.settings, draft);
-    let groupPorts = createDevicePorts(project.settings, nextDevice, portGroupId, draft);
-
-    if (draft.createPlannedCables && firstCableNumber !== null) {
-      const linked = createLinkedPlannedCablesForPorts(
-        groupPorts,
-        draft.cablePrefix,
-        firstCableNumber,
-        undefined,
-        (categoryId) => getGeneralCableTypeId(project, categoryId),
-      );
-
-      groupPorts = linked.ports;
-      newCables.push(...linked.cables);
-    }
-
-    newPortGroups.push({
-      id: portGroupId,
-      deviceId: input.deviceId,
-      name: draft.name.trim(),
-      direction: topology.direction,
-      categoryId: draft.categoryId,
-      connectorTypeId: draft.connectorTypeId,
-      count: draft.count,
-      connectorCount: topology.connectorCount,
-      portLabelPattern: draft.portLabelPattern,
-      devicePortLabelPattern: draft.devicePortLabelPattern?.trim() || null,
-      devicePortLabelMode: draft.devicePortLabels ? 'manual' : 'pattern',
-      cablePrefix: draft.cablePrefix,
-      firstCableNumber,
-      lastCableNumber,
-      numberingRangeId,
-      createPlannedCables: draft.createPlannedCables,
-      locked: true,
-      colorOverride: draft.colorOverride ?? null,
+  const updated = { ...project, devices: project.devices.map((d) => (d.id === device.id ? nextDevice : d)) };
+  if (nextDevice.mountType === 'rack' && nextDevice.rackId && nextDevice.rackSizeRu !== device.rackSizeRu) {
+    const placement = validateRackPlacement(updated, {
+      deviceId: device.id,
+      targetRackId: nextDevice.rackId,
+      targetBottomRu: nextDevice.rackBottomRu ?? 0,
     });
-    newPorts.push(...groupPorts);
+    if (!placement.ok) return { ok: false, error: placement.message };
   }
-
-  const newPortGroupsByLocalId = new Map(
-    input.newPortGroups.map((draft, index) => [draft.localId, newPortGroups[index]] as const),
-  );
-  const combinedPortGroupOrder = input.portGroupOrder
-    ?.map((item) =>
-      item.kind === 'existing' ? item.id : (newPortGroupsByLocalId.get(item.localId)?.id ?? null),
-    )
-    .filter((id): id is string => Boolean(id));
-  const orderedPortGroups = reorderDevicePortGroups(
-    [...nextProject.portGroups, ...newPortGroups],
-    input.deviceId,
-    combinedPortGroupOrder && combinedPortGroupOrder.length > 0
-      ? combinedPortGroupOrder
-      : [...input.existingPortGroups.map((group) => group.id), ...newPortGroups.map((group) => group.id)],
-  );
-  const portLabelsById = new Map(
-    [...nextProject.ports, ...newPorts].map((port) => [port.id, port.label] as const),
-  );
-
-  return {
-    ok: true,
-    project: syncFrameCardLocations({
-      ...nextProject,
-      portGroups: orderedPortGroups,
-      ports: [...nextProject.ports, ...newPorts],
-      cables: [
-        ...nextProject.cables.map((cable) =>
-          relabeledPortIds.size > 0 ? relabelCableEndpoints(cable, portLabelsById) : cable,
-        ),
-        ...newCables,
-      ],
-    }),
-  };
+  try {
+    return { ok: true, project: editInterfaces(project, syncFrameCardLocations(updated), nextDevice, input) };
+  } catch (error) {
+    return {
+      ok: false,
+      error: `Device edit blocked: ${error instanceof Error ? error.message : 'Invalid I/O configuration.'}`,
+    };
+  }
 }
 
-function validateNewPortGroup(project: ProjectRoot, draft: DevicePortGroupDraft): string | null {
-  if (!draft.name.trim()) {
-    return 'new I/O Name is required.';
-  }
-
-  if (!Number.isSafeInteger(draft.count) || draft.count <= 0) {
-    return `${draft.name} count must be positive.`;
-  }
-
-  if (!project.settings.categories.some((category) => category.id === draft.categoryId)) {
-    return `${draft.name} uses an unknown category.`;
-  }
-
-  if (!project.settings.connectorTypes.some((connector) => connector.id === draft.connectorTypeId)) {
-    return `${draft.name} uses an unknown connector.`;
-  }
-
+function editInterfaces(
+  before: ProjectRoot,
+  updated: ProjectRoot,
+  device: Device,
+  input: EditDeviceInput,
+): ProjectRoot {
+  const existing = before.portGroups.filter((group) => group.deviceId === device.id);
+  const byId = new Map(existing.map((group) => [group.id, group]));
+  const allIds = [...input.existingPortGroups.map(({ id }) => id), ...(input.removedPortGroupIds ?? [])];
   if (
-    !getConnectorsForCategory(project.settings, draft.categoryId).some(
-      (connector) => connector.id === draft.connectorTypeId,
-    )
+    allIds.length !== existing.length ||
+    new Set(allIds).size !== existing.length ||
+    allIds.some((id) => !byId.has(id))
   ) {
-    return `${draft.name} connector must be assigned to the selected category.`;
+    throw new Error('The interface list changed. Reopen Edit Device.');
   }
-
-  if (!project.settings.cablePrefixes.some((prefix) => prefix.prefix === draft.cablePrefix)) {
-    return `${draft.name} uses an unknown cable prefix.`;
-  }
-
-  if (draft.createPlannedCables && (!draft.firstCableNumber || draft.firstCableNumber < 1)) {
-    return `${draft.name} needs a positive first cable number.`;
-  }
-
-  if (
-    draft.devicePortLabels &&
-    (draft.devicePortLabels.length !== draft.count || draft.devicePortLabels.some((label) => !label.trim()))
-  ) {
-    return `${draft.name} manual device labels must include one non-empty label per port.`;
-  }
-
-  return null;
-}
-
-function reorderDevicePortGroups(
-  groups: PortGroup[],
-  deviceId: string,
-  orderedGroupIds: string[],
-): PortGroup[] {
-  const orderedIds = new Set(orderedGroupIds);
-  const orderedDeviceGroups = orderedGroupIds
-    .map((id) => groups.find((group) => group.id === id && group.deviceId === deviceId))
-    .filter((group): group is PortGroup => Boolean(group));
-
-  const firstDeviceGroupIndex = groups.findIndex((group) => group.deviceId === deviceId);
-
-  if (firstDeviceGroupIndex < 0) {
-    return groups;
-  }
-
-  const withoutDeviceGroups = groups.filter(
-    (group) => group.deviceId !== deviceId || !orderedIds.has(group.id),
+  const kept = new Map(
+    input.existingPortGroups.map((edit) => [edit.id, editInterface(before, device, edit, byId.get(edit.id))]),
   );
-  const insertIndex = withoutDeviceGroups.findIndex((_group, index) => index >= firstDeviceGroupIndex);
-  const boundedInsertIndex = insertIndex < 0 ? withoutDeviceGroups.length : insertIndex;
+  const added = new Map(
+    input.newPortGroups.map((draft) => [
+      draft.localId,
+      editInterface(before, device, {
+        id: makeUniqueId('port-group', device.id),
+        name: draft.name,
+        portLabelPattern: draft.portLabelPattern,
+        colorOverride: draft.colorOverride,
+        devicePortLabelPattern: draft.devicePortLabelPattern,
+        topology: draft,
+      }),
+    ]),
+  );
+  const ordered = input.portGroupOrder?.map((item) => {
+    const entry = item.kind === 'existing' ? kept.get(item.id) : added.get(item.localId);
+    if (!entry) throw new Error('Invalid interface order.');
+    return entry;
+  }) ?? [...kept.values(), ...added.values()];
+  if (ordered.length !== kept.size + input.newPortGroups.length || new Set(ordered).size !== ordered.length) {
+    throw new Error('Each interface must appear exactly once.');
+  }
 
-  return [
-    ...withoutDeviceGroups.slice(0, boundedInsertIndex),
-    ...orderedDeviceGroups,
-    ...withoutDeviceGroups.slice(boundedInsertIndex),
-  ];
+  const production = before.project.mode === 'production';
+  const originalDevice = before.devices.find((d) => d.id === device.id)!;
+  const originalPorts = new Map(
+    before.ports.filter((port) => port.deviceId === device.id).map((port) => [port.id, port]),
+  );
+  if (
+    production &&
+    (differentFields({ ...device, updatedAt: originalDevice.updatedAt }, originalDevice) ||
+      existing.some(
+        (group, i) =>
+          ordered[i]?.group.id !== group.id || ordered[i].changed || differentFields(ordered[i].group, group),
+      ) ||
+      [...kept.values()].some(({ ports }) =>
+        ports.some((port) => {
+          const prior = originalPorts.get(port.id);
+          return (
+            prior?.devicePortLabelOverride !== port.devicePortLabelOverride || prior.label !== port.label
+          );
+        }),
+      ))
+  )
+    throw new Error(PRODUCTION_LOCK);
+
+  const changed =
+    ordered.length !== existing.length ||
+    ordered.some((row, i) => row.changed || row.group.id !== existing[i]?.id);
+  const index = before.portGroups.findIndex((group) => group.deviceId === device.id);
+  const portGroups = before.portGroups.filter((group) => group.deviceId !== device.id);
+  portGroups.splice(index < 0 ? portGroups.length : index, 0, ...ordered.map(({ group }) => group));
+
+  // Preserve the stored order of surviving ports. Display order comes from the interface and channel indices.
+  const byPort = new Map(ordered.flatMap(({ ports }) => ports.map((p) => [p.id, p] as const)));
+  const ports = before.ports.flatMap((port) => {
+    if (port.deviceId !== device.id) return [port];
+    const keptPort = byPort.get(port.id);
+    byPort.delete(port.id);
+    return keptPort ? [keptPort] : [];
+  });
+  ports.push(...byPort.values());
+  const after = { ...updated, portGroups, ports };
+  if (changed) {
+    return reconcileTopology(before, { ...after, views: cleanEditedDeviceViews(before, after, device.id) });
+  }
+  const portLabels = new Map(ports.filter((port) => port.deviceId === device.id).map((p) => [p.id, p.label]));
+  return { ...after, cables: before.cables.map((cable) => relabelCableEndpoints(cable, portLabels)) };
 }
 
-function makeUniquePortGroupId(project: ProjectRoot, deviceId: string, name: string): string {
-  const existingIds = new Set(project.portGroups.map((group) => group.id));
-  const base = makeId('port-group', `${deviceId}-${name}`);
-  let candidate = base;
-  let index = 2;
-
-  while (existingIds.has(candidate)) {
-    candidate = `${base}-${index}`;
-    index += 1;
-  }
-
-  return candidate;
-}
-
-function relabelCableEndpoints(cable: Cable, portLabelsById: Map<string, string>): Cable {
-  const sideAEndpoint = relabelEndpoint(cable.sideAEndpoint, portLabelsById);
-  const sideBEndpoint = relabelEndpoint(cable.sideBEndpoint, portLabelsById);
-  const sideALabelChanged = sideAEndpoint !== cable.sideAEndpoint;
-  const sideBLabelChanged = sideBEndpoint !== cable.sideBEndpoint;
-
-  if (!sideALabelChanged && !sideBLabelChanged) {
-    return cable;
-  }
-
-  return {
-    ...cable,
-    sideAEndpoint,
-    sideBEndpoint,
-    labelTop:
-      sideAEndpoint.type === 'device_port' || sideAEndpoint.type === 'tb_port'
-        ? sideAEndpoint.label
-        : cable.labelTop,
-    labelMiddle: cable.number,
-    labelBottom:
-      sideBEndpoint.type === 'device_port' || sideBEndpoint.type === 'tb_port'
-        ? sideBEndpoint.label
-        : cable.labelBottom,
-  };
-}
-
-function relabelEndpoint(endpoint: Endpoint, portLabelsById: Map<string, string>): Endpoint {
-  if ((endpoint.type !== 'device_port' && endpoint.type !== 'tb_port') || !endpoint.id) {
-    return endpoint;
-  }
-
-  const label = portLabelsById.get(endpoint.id);
-
-  if (!label || label === endpoint.label) {
-    return endpoint;
-  }
-
-  return {
-    ...endpoint,
-    label,
-  };
+// Records here contain only scalar metadata or references to unchanged range lists.
+// JSON imports may have any property order.
+function differentFields<T extends object>(proposed: T, original: T): boolean {
+  return (Object.keys(proposed) as (keyof T)[]).some((key) => proposed[key] !== original[key]);
 }

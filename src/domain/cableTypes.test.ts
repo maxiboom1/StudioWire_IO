@@ -148,7 +148,7 @@ describe('physical cable types', () => {
       cableTypeId: 'type-vk7',
     });
     expect(connected.project.cables.find((item) => item.id === input.plannedCableId)).toMatchObject({
-      status: 'retired',
+      status: 'standby',
       cableTypeId: 'type-canare',
     });
     const disconnected = disconnectPort(connected.project, { portId: input.id });

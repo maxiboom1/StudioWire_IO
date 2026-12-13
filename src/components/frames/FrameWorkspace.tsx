@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Device } from '../../domain/types';
 import { getFrameCards, getFramePlacementError } from '../../domain/frameOperations';
+import { canPlaceDevice } from '../../domain/modePolicy';
 import { useProject } from '../../state/ProjectContext';
 import { HorizontalTabs } from '../common/AppTabs';
 import { Button } from '../ui/button';
@@ -25,7 +26,11 @@ export function FrameWorkspace({
       (card.frameStartSlot ?? 0) + card.slotSpan - 1 >= selectedSlot,
   );
   const candidates = project.devices.filter(
-    (card) => card.equipmentType === 'frame_card' && card.frameTypeId === frame.frameTypeId && !card.frameId,
+    (card) =>
+      card.equipmentType === 'frame_card' &&
+      card.frameTypeId === frame.frameTypeId &&
+      !card.frameId &&
+      canPlaceDevice(project, card),
   );
   const placementError = cardId
     ? getFramePlacementError(project, { cardId, frameId: frame.id, startSlot: selectedSlot })
@@ -62,9 +67,11 @@ export function FrameWorkspace({
                 <Button type="button" onClick={() => onOpenDevice(selectedCard.id)}>
                   Open Device
                 </Button>
-                <Button type="button" variant="outline" onClick={() => unassignFrameCard(selectedCard.id)}>
-                  Unassign Card
-                </Button>
+                {canPlaceDevice(project, selectedCard) ? (
+                  <Button type="button" variant="outline" onClick={() => unassignFrameCard(selectedCard.id)}>
+                    Unassign Card
+                  </Button>
+                ) : null}
               </div>
             ) : (
               <div className="grid gap-3">

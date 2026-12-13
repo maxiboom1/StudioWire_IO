@@ -1,0 +1,21 @@
+ok, create an plan please for this feature.
+Lets call it 0.02.11.00
+One thing that i not sure about is...
+Hmm, well, once i swaped to production - you say its one way...
+But what will happened if after the project is built - we change the existing video switcher with other model?
+So i will need to delete the old and add another hardware.
+So in this case - i will need to change the state to planning
+I want to have option to return from production to plan.&#x20;
+But this, should be third state - Maintanence or Upgrade state.
+In this state - we allowed to do the same as in the plan - but studio wire should manage some delta compared to production stata - so this delta list will contain all the changes done in maintanence mode.
+
+So, new project starts in plan mode
+Its possible to swap to prod mode once
+Then
+Its possible to swap to Upgrade mode, or to plan mode (lets say somebody clicked swap to production by mistake - and for testings - maybe in the end we will prohibit this)
+
+In upgrade mode - like in production mode - we cannot reuse the cables. but we can modify devices, add remove devices /io etc.
+
+
+
+Please implement plan for 0.2.11.00&#x20;

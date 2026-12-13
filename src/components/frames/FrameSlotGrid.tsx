@@ -1,5 +1,7 @@
 import type { Device } from '../../domain/types';
 import { useProject } from '../../state/ProjectContext';
+import { useStartUpgrade } from '../layout/useStartUpgrade';
+import { Button } from '../ui/button';
 import { buildFrameSlotItems } from './frameSlotDrag';
 import { useFrameCardDrag } from './useFrameCardDrag';
 
@@ -15,6 +17,8 @@ export function FrameSlotGrid({
   onSelectSlot: (slot: number) => void;
 }) {
   const { project, projectLifecycleRevision = 0, assignFrameCard, swapFrameCards } = useProject();
+  const production = project.project.mode === 'production';
+  const startUpgrade = useStartUpgrade();
   const drag = useFrameCardDrag({
     project,
     frame,
@@ -39,10 +43,21 @@ export function FrameSlotGrid({
   const type = project.settings.frameTypes.find((item) => item.id === frame.frameTypeId);
   return (
     <div className="my-6">
-      <p className="mb-3 text-sm text-studio-muted">
-        Drag to an empty slot to move, or onto another card to swap positions. Use Device Details to assign or
-        move cards with the keyboard.
-      </p>
+      {production ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-studio-muted">
+          <span>Production allows first placement of new cards. Start Upgrade to move or remove cards.</span>
+          {startUpgrade ? (
+            <Button type="button" variant="outline" size="sm" onClick={startUpgrade}>
+              Start Upgrade
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <p className="mb-3 text-sm text-studio-muted">
+          Drag to an empty slot to move, or onto another card to swap positions. Use Device Details to assign
+          or move cards with the keyboard.
+        </p>
+      )}
       <div
         className="overflow-x-auto rounded-xl border-2 border-slate-400 bg-slate-50 p-4"
         aria-label="Frame slots"
@@ -68,29 +83,30 @@ export function FrameSlotGrid({
           className="relative grid gap-2"
           style={columns}
           data-frame-slot-grid="true"
-          onDragOver={drag.over}
-          onDrop={drag.drop}
-          onDragLeave={drag.leave}
+          onDragOver={production ? undefined : drag.over}
+          onDrop={production ? undefined : drag.drop}
+          onDragLeave={production ? undefined : drag.leave}
         >
           {items.map(({ startSlot, slotSpan, card }) => {
             const label =
               slotSpan > 1 ? `Slots ${startSlot}–${startSlot + slotSpan - 1}` : `Slot ${startSlot}`;
             const selected = selectedSlot >= startSlot && selectedSlot < startSlot + slotSpan;
+            const movable = Boolean(card) && !production;
             return (
               <button
                 type="button"
                 key={card?.id ?? `slot-${startSlot}`}
-                draggable={Boolean(card)}
+                draggable={movable}
                 aria-label={`${label}: ${card?.name ?? 'Empty'}`}
                 aria-pressed={selected}
                 data-frame-card-id={card?.id}
                 data-frame-start-slot={startSlot}
                 data-frame-slot-span={slotSpan}
                 style={{ gridColumn: `${startSlot} / span ${slotSpan}`, gridRow: 1 }}
-                className={`flex min-h-40 min-w-0 flex-col items-center gap-4 rounded border p-3 ${selected ? 'border-blue-600 ring-2 ring-blue-200' : 'border-slate-400'} ${card ? 'cursor-grab bg-slate-200 active:cursor-grabbing' : 'bg-white'} ${drag.draggingId === card?.id ? 'opacity-50' : ''}`}
+                className={`flex min-h-40 min-w-0 flex-col items-center gap-4 rounded border p-3 ${selected ? 'border-blue-600 ring-2 ring-blue-200' : 'border-slate-400'} ${card ? 'bg-slate-200' : 'bg-white'} ${movable ? 'cursor-grab active:cursor-grabbing' : ''} ${drag.draggingId === card?.id ? 'opacity-50' : ''}`}
                 onClick={() => onSelectSlot(startSlot)}
                 onDragStart={(event) => {
-                  if (card) drag.begin(event, card);
+                  if (card && movable) drag.begin(event, card);
                   else event.preventDefault();
                 }}
                 onDragEnd={drag.cancel}

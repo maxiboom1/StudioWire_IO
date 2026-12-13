@@ -1,3 +1,9 @@
+import { canPlaceDevice } from '../../domain/modePolicy';
+import { deleteFrameFromProject, deleteNormalDeviceFromProject } from '../../domain/deviceDeletion';
+import { explainDeletion } from '../../domain/deviceEditImpact';
+import { formatGroupAllocations } from '../../domain/allocationRuns';
+import { editDeviceInProject } from '../../state/projectDeviceEdits';
+import { ProductionNotice } from './ProductionNotice';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_IO_PORT_LABEL_PATTERN } from '../../domain/portLabels';
 import { buildDeleteDeviceConfirmation, buildRackUnassignConfirmation } from '../../domain/prompts';
@@ -33,6 +39,8 @@ export function StandardDeviceInspector({
 }) {
   const { project, editDevice, deleteDevice, deleteFrame, unassignDeviceFromRack } = useProject();
   const confirm = useConfirmation();
+  const production = project.project.mode === 'production';
+  const ranges = useMemo(() => formatGroupAllocations(project), [project]);
   const portGroups = useMemo(
     () => project.portGroups.filter((group) => group.deviceId === device.id),
     [device.id, project.portGroups],
@@ -60,8 +68,19 @@ export function StandardDeviceInspector({
     ? form.locationId
     : (placementLocation?.id ?? device.locationId);
   const category = project.settings.categories.find((candidate) => candidate.id === device.categoryId);
-  const error = getDeviceInspectorError(project, device, form);
+
   const isDirty = JSON.stringify(form) !== JSON.stringify(baseline);
+  const input = useMemo(
+    () => createInspectorEditInput(project, device, form, portGroups, effectiveLocationId),
+    [device, effectiveLocationId, form, portGroups, project],
+  );
+  const error = useMemo(() => {
+    if (!isDirty || production) return null;
+    const issue = getDeviceInspectorError(project, device, form);
+    if (issue) return issue;
+    const preview = editDeviceInProject(project, input, device.updatedAt);
+    return preview.ok ? null : preview.error;
+  }, [isDirty, production, device, form, input, project]);
 
   useEffect(() => {
     setForm(baseline);
@@ -71,13 +90,10 @@ export function StandardDeviceInspector({
 
   const discard = useCallback(() => setForm(baseline), [baseline]);
   const save = useCallback(() => {
-    if (getDeviceInspectorError(project, device, form)) {
-      return false;
-    }
-
-    editDevice(createInspectorEditInput(project, device, form, portGroups, effectiveLocationId));
+    if (error || production) return false;
+    editDevice(input);
     return true;
-  }, [device, editDevice, effectiveLocationId, form, portGroups, project]);
+  }, [input, editDevice, error, production]);
 
   useEffect(() => {
     onDirtyGuardChange?.({ isDirty, save, discard });
@@ -148,7 +164,16 @@ export function StandardDeviceInspector({
 
   async function handleDelete() {
     if (
-      await confirm(buildDeleteDeviceConfirmation(device, getViewSourceImpact(project, 'device', device.id)))
+      await confirm(
+        explainDeletion(
+          buildDeleteDeviceConfirmation(device, getViewSourceImpact(project, 'device', device.id)),
+          project,
+          (device.kind === 'frame' ? deleteFrameFromProject : deleteNormalDeviceFromProject)(
+            project,
+            device.id,
+          ),
+        ),
+      )
     ) {
       if (device.kind === 'frame') deleteFrame(device.id);
       else deleteDevice(device.id);
@@ -162,7 +187,7 @@ export function StandardDeviceInspector({
   }
 
   const editContent = (
-    <div className="editor-form inspector-form">
+    <fieldset disabled={production} className="editor-form inspector-form">
       <Field label="Device Name" id="inspector-device-name">
         <Input
           id="inspector-device-name"
@@ -186,7 +211,11 @@ export function StandardDeviceInspector({
       </Field>
       {canEditLocation ? (
         <Field label="Location" id="inspector-device-location">
-          <Select value={form.locationId} onValueChange={(value) => setForm({ ...form, locationId: value })}>
+          <Select
+            disabled={production}
+            value={form.locationId}
+            onValueChange={(value) => setForm({ ...form, locationId: value })}
+          >
             <SelectTrigger id="inspector-device-location">
               <SelectValue placeholder="Select location" />
             </SelectTrigger>
@@ -218,7 +247,7 @@ export function StandardDeviceInspector({
         />
       </Field>
       {error ? <p className="inspector-form-error">{error}</p> : null}
-    </div>
+    </fieldset>
   );
   const detailsContent = (
     <>
@@ -239,10 +268,10 @@ export function StandardDeviceInspector({
           value={`${portGroups.length} group(s), ${project.ports.filter((port) => port.deviceId === device.id).length} port(s)`}
         />
       </dl>
-      {device.equipmentType === 'frame_card' ? (
+      {device.equipmentType === 'frame_card' && canPlaceDevice(project, device) ? (
         <FrameCardPlacement device={device} disabled={isDirty} />
       ) : null}
-      {device.mountType === 'rack' ? (
+      {!production && device.mountType === 'rack' ? (
         <Button variant="outline" type="button" onClick={() => void handleUnassign()}>
           Unassign From Rack
         </Button>
@@ -262,82 +291,87 @@ export function StandardDeviceInspector({
             title={group.name || 'I/O Interface'}
             onToggle={() => toggleIoGroup(group.id)}
           >
-            <Field label="I/O Name" id={`inspector-io-name-${group.id}`}>
-              <Input
-                id={`inspector-io-name-${group.id}`}
-                value={group.name}
-                onChange={(event) => updateIoGroup(group.id, { name: event.target.value })}
-              />
-            </Field>
-            <Field label="Cable Label Pattern" id={`inspector-io-pattern-${group.id}`}>
-              <Input
-                id={`inspector-io-pattern-${group.id}`}
-                placeholder={DEFAULT_IO_PORT_LABEL_PATTERN}
-                value={group.portLabelPattern}
-                onChange={(event) =>
-                  updateIoGroup(group.id, {
-                    portLabelPattern: event.target.value,
-                  })
-                }
-              />
-            </Field>
-            <Field label="Device Port Label Pattern" id={`inspector-device-io-pattern-${group.id}`}>
-              <Input
-                id={`inspector-device-io-pattern-${group.id}`}
-                placeholder="Same as cable label"
-                value={group.devicePortLabelPattern}
-                onChange={(event) =>
-                  updateIoGroup(group.id, {
-                    devicePortLabelPattern: event.target.value,
-                  })
-                }
-              />
-            </Field>
-            <div className="device-port-label-editor-header">
-              <span>Device labels · {group.devicePortLabelMode === 'manual' ? 'Manual' : 'Pattern'}</span>
-              <Button
-                disabled={group.devicePortLabelMode === 'pattern'}
-                size="sm"
-                type="button"
-                variant="outline"
-                onClick={() => resetDevicePortLabels(group.id)}
-              >
-                Reset to Pattern
-              </Button>
-            </div>
-            <div className="device-port-label-editor-list">
-              {group.devicePortLabels.map((item) => (
-                <Field
-                  key={item.portId}
-                  label={`Port ${item.index}`}
-                  id={`inspector-device-port-label-${item.portId}`}
-                >
-                  <Input
-                    id={`inspector-device-port-label-${item.portId}`}
-                    value={item.label}
-                    onChange={(event) => updateDevicePortLabel(group.id, item.portId, event.target.value)}
-                  />
-                </Field>
-              ))}
-            </div>
-            <div className="device-inspector-color-row">
-              <Field label="Color" id={`inspector-io-color-${group.id}`}>
-                <input
-                  id={`inspector-io-color-${group.id}`}
-                  type="color"
-                  value={group.colorOverride ?? inheritedColor}
-                  onChange={(event) => updateIoGroup(group.id, { colorOverride: event.target.value })}
+            {sourceGroup?.createPlannedCables && (
+              <span className="text-xs font-medium text-slate-600">{ranges.get(sourceGroup.id)}</span>
+            )}
+            <fieldset className="contents" disabled={production}>
+              <Field label="I/O Name" id={`inspector-io-name-${group.id}`}>
+                <Input
+                  id={`inspector-io-name-${group.id}`}
+                  value={group.name}
+                  onChange={(event) => updateIoGroup(group.id, { name: event.target.value })}
                 />
               </Field>
-              <Button
-                disabled={!group.colorOverride}
-                type="button"
-                variant="outline"
-                onClick={() => updateIoGroup(group.id, { colorOverride: null })}
-              >
-                Clear
-              </Button>
-            </div>
+              <Field label="Cable Label Pattern" id={`inspector-io-pattern-${group.id}`}>
+                <Input
+                  id={`inspector-io-pattern-${group.id}`}
+                  placeholder={DEFAULT_IO_PORT_LABEL_PATTERN}
+                  value={group.portLabelPattern}
+                  onChange={(event) =>
+                    updateIoGroup(group.id, {
+                      portLabelPattern: event.target.value,
+                    })
+                  }
+                />
+              </Field>
+              <Field label="Device Port Label Pattern" id={`inspector-device-io-pattern-${group.id}`}>
+                <Input
+                  id={`inspector-device-io-pattern-${group.id}`}
+                  placeholder="Same as cable label"
+                  value={group.devicePortLabelPattern}
+                  onChange={(event) =>
+                    updateIoGroup(group.id, {
+                      devicePortLabelPattern: event.target.value,
+                    })
+                  }
+                />
+              </Field>
+              <div className="device-port-label-editor-header">
+                <span>Device labels · {group.devicePortLabelMode === 'manual' ? 'Manual' : 'Pattern'}</span>
+                <Button
+                  disabled={group.devicePortLabelMode === 'pattern'}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                  onClick={() => resetDevicePortLabels(group.id)}
+                >
+                  Reset to Pattern
+                </Button>
+              </div>
+              <div className="device-port-label-editor-list">
+                {group.devicePortLabels.map((item) => (
+                  <Field
+                    key={item.portId}
+                    label={`Port ${item.index}`}
+                    id={`inspector-device-port-label-${item.portId}`}
+                  >
+                    <Input
+                      id={`inspector-device-port-label-${item.portId}`}
+                      value={item.label}
+                      onChange={(event) => updateDevicePortLabel(group.id, item.portId, event.target.value)}
+                    />
+                  </Field>
+                ))}
+              </div>
+              <div className="device-inspector-color-row">
+                <Field label="Color" id={`inspector-io-color-${group.id}`}>
+                  <input
+                    id={`inspector-io-color-${group.id}`}
+                    type="color"
+                    value={group.colorOverride ?? inheritedColor}
+                    onChange={(event) => updateIoGroup(group.id, { colorOverride: event.target.value })}
+                  />
+                </Field>
+                <Button
+                  disabled={!group.colorOverride}
+                  type="button"
+                  variant="outline"
+                  onClick={() => updateIoGroup(group.id, { colorOverride: null })}
+                >
+                  Clear
+                </Button>
+              </div>
+            </fieldset>
           </InspectorSubCollapsible>
         );
       })}
@@ -348,20 +382,26 @@ export function StandardDeviceInspector({
     <InspectorShell
       title={device.kind === 'frame' ? 'Frame Inspector' : 'Device Inspector'}
       actions={
-        <>
-          <Button disabled={!isDirty || Boolean(error)} type="button" onClick={save}>
-            {device.kind === 'frame' ? 'Save Frame' : 'Save Device'}
-          </Button>
-          <Button
-            variant="destructive"
-            type="button"
-            onClick={() => void handleDelete()}
-            disabled={device.kind === 'frame' && project.devices.some((card) => card.frameId === device.id)}
-            title={device.kind === 'frame' ? 'Unassign installed cards before deleting the frame' : undefined}
-          >
-            {device.kind === 'frame' ? 'Delete Frame' : 'Delete Device'}
-          </Button>
-        </>
+        production ? (
+          <ProductionNotice />
+        ) : (
+          <>
+            <Button disabled={!isDirty || Boolean(error)} type="button" onClick={save}>
+              {device.kind === 'frame' ? 'Save Frame' : 'Save Device'}
+            </Button>
+            <Button
+              variant="destructive"
+              type="button"
+              onClick={() => void handleDelete()}
+              disabled={device.kind === 'frame' && project.devices.some((card) => card.frameId === device.id)}
+              title={
+                device.kind === 'frame' ? 'Unassign installed cards before deleting the frame' : undefined
+              }
+            >
+              {device.kind === 'frame' ? 'Delete Frame' : 'Delete Device'}
+            </Button>
+          </>
+        )
       }
     >
       <InspectorAccordion

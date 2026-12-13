@@ -1,3 +1,8 @@
+import { getCablePortIds } from '../../domain/connectionLifecycle';
+import {
+  arePortConnectorsCompatible,
+  createConnectorCompatibilityLookup,
+} from '../../domain/connectorCompatibility';
 import { stampProject } from '../projectStamping';
 import { createGeneralCableType } from '../../domain/cableTypes';
 import type { ProjectState } from '../projectTypes';
@@ -14,7 +19,9 @@ export function handleUpdateProjectInfo(
         ...state.project,
         project: {
           ...state.project.project,
-          ...action.payload,
+          name: action.payload.name,
+          customer: action.payload.customer,
+          revision: action.payload.revision,
         },
       },
       'Project settings updated',
@@ -116,6 +123,10 @@ export function handleRemoveCategoryConnectorAssignment(
   action: ActionOf<'REMOVE_CATEGORY_CONNECTOR_ASSIGNMENT'>,
   context: ProjectHandlerContext,
 ): ProjectState {
+  const used = state.project.portGroups.some(
+    (g) => g.categoryId === action.payload.categoryId && g.connectorTypeId === action.payload.connectorTypeId,
+  );
+  if (used) return { ...state, statusMessage: 'This connector is used by an existing interface.' };
   const groupsInCategory = new Set(
     state.project.settings.connectorCompatibilityGroups
       .filter((group) => group.categoryId === action.payload.categoryId)
@@ -241,18 +252,35 @@ export function handleRemoveConnectorGroupMember(
   action: ActionOf<'REMOVE_CONNECTOR_GROUP_MEMBER'>,
   context: ProjectHandlerContext,
 ): ProjectState {
+  const members = state.project.settings.connectorCompatibilityGroupMembers.filter(
+    (member) =>
+      member.groupId !== action.payload.groupId || member.connectorTypeId !== action.payload.connectorTypeId,
+  );
+  const lookup = createConnectorCompatibilityLookup({
+    ...state.project.settings,
+    connectorCompatibilityGroupMembers: members,
+  });
+  const ports = new Map(state.project.ports.map((p) => [p.id, p]));
+  for (const cable of state.project.cables) {
+    if (cable.status !== 'connected') continue;
+    const [a, b] = getCablePortIds(cable).map((id) => ports.get(id));
+    if (
+      a &&
+      b &&
+      (a.connectorTypeId === action.payload.connectorTypeId ||
+        b.connectorTypeId === action.payload.connectorTypeId) &&
+      !arePortConnectorsCompatible(state.project, a, b, lookup).ok &&
+      arePortConnectorsCompatible(state.project, a, b).ok
+    )
+      return { ...state, statusMessage: 'This connector group is required by ' + cable.number + '.' };
+  }
   return {
     project: stampProject(
       {
         ...state.project,
         settings: {
           ...state.project.settings,
-          connectorCompatibilityGroupMembers:
-            state.project.settings.connectorCompatibilityGroupMembers.filter(
-              (member) =>
-                member.groupId !== action.payload.groupId ||
-                member.connectorTypeId !== action.payload.connectorTypeId,
-            ),
+          connectorCompatibilityGroupMembers: members,
         },
       },
       `Connector removed from group: ${action.payload.connectorTypeId}`,
